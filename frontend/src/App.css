@@ -1,34 +1,131 @@
-.App-logo {
-    height: 40vmin;
-    pointer-events: none;
+/* Panel animations */
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .App-logo {
-        animation: App-logo-spin infinite 20s linear;
-    }
+.panel-enter {
+  animation: fadeSlideIn 0.4s ease-out forwards;
 }
 
-.App-header {
-    background-color: #0f0f10;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: calc(10px + 2vmin);
-    color: white;
+/* Flow diagram styles */
+.flow-connector {
+  display: flex;
+  align-items: center;
+  color: #94A3B8;
+  font-size: 1.5rem;
+  padding: 0 0.25rem;
 }
 
-.App-link {
-    color: #61dafb;
+.flow-node {
+  background: white;
+  border: 1px solid #E2E8F0;
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  text-align: center;
+  min-width: 130px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  transition: all 0.3s ease;
 }
 
-@keyframes App-logo-spin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
+.flow-node:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  transform: translateY(-2px);
+}
+
+.flow-node.highlighted {
+  background: #EFF6FF;
+  border-color: #93C5FD;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.flow-node.manual {
+  background: #FEF2F2;
+  border-color: #FECACA;
+}
+
+/* Monospace field styling */
+.mono-field {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  background: #F1F5F9;
+  color: #334155;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.sf-field {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  background: #EFF6FF;
+  color: #1D4ED8;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+/* Pipeline rule row */
+.pipeline-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: white;
+  border: 1px solid #E2E8F0;
+  border-radius: 0.75rem;
+  transition: all 0.3s ease;
+}
+
+.pipeline-row:hover {
+  border-color: #93C5FD;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.pipeline-arrow {
+  color: #94A3B8;
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+/* Status badge animations */
+.status-badge {
+  transition: all 0.2s ease;
+  cursor: pointer;
+  user-select: none;
+}
+
+.status-badge:hover {
+  transform: scale(1.05);
+}
+
+/* Staggered card entrance */
+.stagger-1 { animation-delay: 0.05s; }
+.stagger-2 { animation-delay: 0.1s; }
+.stagger-3 { animation-delay: 0.15s; }
+.stagger-4 { animation-delay: 0.2s; }
+.stagger-5 { animation-delay: 0.25s; }
+
+/* Quote card styles */
+.quote-card {
+  position: relative;
+  padding-left: 1.5rem;
+}
+
+.quote-card::before {
+  content: '\201C';
+  position: absolute;
+  top: -0.5rem;
+  left: 1.5rem;
+  font-size: 4rem;
+  font-family: 'Outfit', sans-serif;
+  color: #00D4C8;
+  opacity: 0.2;
+  line-height: 1;
 }
