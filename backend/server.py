@@ -182,6 +182,18 @@ async def root():
     return {"message": "CAS Enhancements PRD API"}
 
 # Dashboard
+@api_router.get("/project-goal")
+async def get_project_goal():
+    doc = await db.settings.find_one({"key": "project_goal"}, {"_id": 0})
+    default = "The CAS Enhancements project automates the population of References, Degrees, and Observation Hours fields from the WebAdmit CAS API into Salesforce Lead records. By eliminating manual transcription of structured data, advisors can focus their time and cognitive bandwidth on prerequisite review — the most judgment-intensive part of the application evaluation process. The integration targets CSDCAS, OTCAS, and PTCAS program configurations across four campus setups (FLSA, CASM, TXAU, TXDA)."
+    return {"text": doc["value"] if doc else default}
+
+@api_router.put("/project-goal")
+async def update_project_goal(data: dict):
+    text = data.get("text", "")
+    await db.settings.update_one({"key": "project_goal"}, {"$set": {"key": "project_goal", "value": text}}, upsert=True)
+    return {"text": text}
+
 @api_router.get("/dashboard")
 async def get_dashboard():
     painpoints = await db.painpoints.count_documents({})
