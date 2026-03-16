@@ -147,6 +147,8 @@ class UATItem(BaseModel):
     priority: str = "P1"
     status: str = "Not Started"
     assigned_to: str = ""
+    tester_name: str = ""
+    tested_at: str = ""
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 class UATItemUpdate(BaseModel):
@@ -155,6 +157,8 @@ class UATItemUpdate(BaseModel):
     priority: Optional[str] = None
     status: Optional[str] = None
     assigned_to: Optional[str] = None
+    tester_name: Optional[str] = None
+    tested_at: Optional[str] = None
 
 class GoNoGoVoteCreate(BaseModel):
     stakeholder_id: str
@@ -433,6 +437,8 @@ async def update_uat(uid: str, update: UATItemUpdate):
     d = {k: v for k, v in update.model_dump().items() if v is not None}
     if not d:
         raise HTTPException(status_code=400, detail="No fields")
+    if "tester_name" in d and d["tester_name"]:
+        d["tested_at"] = datetime.now(timezone.utc).isoformat()
     result = await db.uat.find_one_and_update({"id": uid}, {"$set": d}, return_document=True, projection={"_id": 0})
     if not result:
         raise HTTPException(status_code=404, detail="Not found")
