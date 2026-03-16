@@ -10,7 +10,7 @@ const navItems = [
   { id: "asis-mapping", label: "As-Is Field Mapping", icon: Table2 },
   { id: "tobe-flow", label: "To-Be Process Flow", icon: Workflow },
   { id: "tobe-mapping", label: "To-Be Field Mapping", icon: Table2 },
-  { id: "tobe-enhancements", label: "To-Be Enhancements", icon: Sparkles },
+  { id: "tobe-enhancements", label: "Requirements", icon: Sparkles },
   { id: "uat", label: "UAT", icon: FlaskConical },
   { id: "gonogo", label: "Go / No-Go", icon: ShieldCheck },
   { id: "feedback", label: "Stakeholder Communications", icon: MessageSquare },
