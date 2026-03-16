@@ -168,34 +168,30 @@ export const EnhancementsMapping = () => {
         </div>
       </div>
 
-      {/* Section filter bubbles */}
+      {/* Section filter dropdown */}
       {!loading && sectionNames.length > 0 && (
-        <div className="flex items-center gap-2 mb-6 flex-wrap" data-testid="enh-section-filters">
-          <button
-            onClick={() => setActiveSection(null)}
-            className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 ${
-              !activeSection
-                ? "bg-slate-800 text-white shadow-sm"
-                : "bg-white text-slate-500 border border-slate-200 hover:border-slate-300 hover:text-slate-700"
-            }`}
-            data-testid="enh-section-filter-all"
+        <div className="flex items-center gap-3 mb-6" data-testid="enh-section-filters">
+          <span className="text-xs font-medium text-slate-500">Filter by section:</span>
+          <select
+            value={activeSection || ""}
+            onChange={(e) => setActiveSection(e.target.value || null)}
+            className="h-8 px-3 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 cursor-pointer appearance-auto"
+            data-testid="enh-section-filter-select"
           >
-            All
-          </button>
-          {sectionNames.map((name) => (
+            <option value="">All Sections ({sectionNames.length})</option>
+            {sectionNames.map((name) => (
+              <option key={name} value={name}>{name}</option>
+            ))}
+          </select>
+          {activeSection && (
             <button
-              key={name}
-              onClick={() => setActiveSection(activeSection === name ? null : name)}
-              data-testid={`enh-section-filter-${name}`}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 ${
-                activeSection === name
-                  ? "bg-blue-600 text-white shadow-sm"
-                  : "bg-white text-slate-500 border border-slate-200 hover:border-slate-300 hover:text-slate-700"
-              }`}
+              onClick={() => setActiveSection(null)}
+              className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-600 text-white hover:bg-blue-700 transition-colors"
+              data-testid="enh-section-filter-clear"
             >
-              {name}
+              Clear
             </button>
-          ))}
+          )}
         </div>
       )}
 
