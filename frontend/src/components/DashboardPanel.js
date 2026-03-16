@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
-import { BarChart3, AlertCircle, CheckCircle2, Users, MessageSquare, Table2, ThumbsUp, ThumbsDown, FlaskConical } from "lucide-react";
+import { BarChart3, AlertCircle, CheckCircle2, Users, MessageSquare, ThumbsUp, ThumbsDown, FlaskConical, Milestone } from "lucide-react";
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -21,8 +21,9 @@ export const DashboardPanel = () => {
     { label: "Pain Points", value: `${data.painpoints.completed}/${data.painpoints.total}`, sub: "resolved", icon: AlertCircle, color: "#FF6B6B", bg: "bg-red-50" },
     { label: "Requirements", value: `${data.requirements.completed}/${data.requirements.total}`, sub: "done", icon: CheckCircle2, color: "#39D98A", bg: "bg-green-50" },
     { label: "UAT Items", value: `${data.uat.completed}/${data.uat.total}`, sub: "passed", icon: FlaskConical, color: "#A78BFA", bg: "bg-violet-50" },
-    { label: "As-Is Fields", value: data.asis_mappings, icon: Table2, color: "#F5B731", bg: "bg-amber-50" },
-    { label: "To-Be Fields", value: data.tobe_mappings, icon: Table2, color: "#3B82F6", bg: "bg-blue-50" },
+    { label: "Milestones", value: `${data.milestones.completed}/${data.milestones.total}`, sub: "completed", icon: Milestone, color: "#F59E0B", bg: "bg-amber-50" },
+    { label: "In Progress", value: data.milestones.in_progress, sub: "milestones", icon: Milestone, color: "#3B82F6", bg: "bg-blue-50" },
+    { label: "Delayed/At Risk", value: data.milestones.delayed, sub: "milestones", icon: Milestone, color: "#EF4444", bg: "bg-red-50" },
     { label: "Feedback", value: data.feedback, icon: MessageSquare, color: "#64748B", bg: "bg-slate-100" },
   ];
 
@@ -36,7 +37,7 @@ export const DashboardPanel = () => {
 
       <Separator className="my-8 bg-slate-200" />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8" data-testid="dashboard-cards">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8" data-testid="dashboard-cards">
         {cards.map((c) => {
           const Icon = c.icon;
           return (

@@ -235,6 +235,11 @@ async def get_dashboard():
     feedback_total = await db.feedback.count_documents({})
     asis_mappings = await db.mappings.count_documents({"enhancement_status": {"$ne": "New Enhancement"}})
     tobe_mappings = await db.mappings.count_documents({"enhancement_status": "New Enhancement"})
+    ms_total = await db.milestones.count_documents({})
+    ms_completed = await db.milestones.count_documents({"status": "Completed"})
+    ms_in_progress = await db.milestones.count_documents({"status": "In Progress"})
+    ms_delayed = await db.milestones.count_documents({"status": {"$in": ["Delayed", "At Risk"]}})
+    ms_not_started = await db.milestones.count_documents({"status": "Not Started"})
     votes = await db.gonogo.find({}, {"_id": 0}).to_list(100)
     go_count = sum(1 for v in votes if v.get("vote") == "Go")
     nogo_count = sum(1 for v in votes if v.get("vote") == "No Go")
@@ -246,6 +251,7 @@ async def get_dashboard():
         "feedback": feedback_total,
         "asis_mappings": asis_mappings,
         "tobe_mappings": tobe_mappings,
+        "milestones": {"total": ms_total, "completed": ms_completed, "in_progress": ms_in_progress, "delayed": ms_delayed, "not_started": ms_not_started},
         "gonogo": {"go": go_count, "nogo": nogo_count, "total": len(votes)},
     }
 
