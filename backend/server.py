@@ -116,17 +116,22 @@ class RequirementUpdate(BaseModel):
 class StakeholderCreate(BaseModel):
     name: str
     position: str = ""
+    type: str = "business"
 
 class Stakeholder(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     name: str
     position: str = ""
+    type: str = "business"
+    order: int = 0
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 class StakeholderUpdate(BaseModel):
     name: Optional[str] = None
     position: Optional[str] = None
+    type: Optional[str] = None
+    order: Optional[int] = None
 
 class UATItemCreate(BaseModel):
     title: str
@@ -328,11 +333,12 @@ async def delete_requirement(rid: str):
 # Stakeholders
 @api_router.get("/stakeholders")
 async def get_stakeholders():
-    return await db.stakeholders.find({}, {"_id": 0}).sort("created_at", -1).to_list(100)
+    return await db.stakeholders.find({}, {"_id": 0}).sort("order", 1).to_list(100)
 
 @api_router.post("/stakeholders")
 async def create_stakeholder(data: StakeholderCreate):
-    s = Stakeholder(**data.model_dump())
+    count = await db.stakeholders.count_documents({"type": data.type})
+    s = Stakeholder(**data.model_dump(), order=count)
     await db.stakeholders.insert_one(s.model_dump())
     return s
 
@@ -352,6 +358,19 @@ async def delete_stakeholder(sid: str):
     if r.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Not found")
     return {"status": "deleted"}
+
+class ReorderItem(BaseModel):
+    id: str
+    order: int
+
+class ReorderRequest(BaseModel):
+    items: List[ReorderItem]
+
+@api_router.post("/stakeholders/reorder")
+async def reorder_stakeholders(data: ReorderRequest):
+    for item in data.items:
+        await db.stakeholders.update_one({"id": item.id}, {"$set": {"order": item.order}})
+    return {"status": "ok"}
 
 # UAT
 @api_router.get("/uat")
