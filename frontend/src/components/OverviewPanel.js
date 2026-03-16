@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
-import { Pencil, Check, X, Bold, Italic, List } from "lucide-react";
+import { Pencil, Check, X, Bold, Italic, List, AArrowUp, AArrowDown } from "lucide-react";
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -59,6 +59,11 @@ export const OverviewPanel = () => {
                 <ToolbarBtn onClick={() => exec("italic")} title="Italic"><Italic className="w-4 h-4" /></ToolbarBtn>
                 <div className="w-px h-5 bg-slate-200 mx-1" />
                 <ToolbarBtn onClick={() => exec("insertUnorderedList")} title="Bullet List"><List className="w-4 h-4" /></ToolbarBtn>
+                <div className="w-px h-5 bg-slate-200 mx-1" />
+                <ToolbarBtn onClick={() => exec("fontSize", "3")} title="Small"><span className="text-[10px] font-bold">A</span></ToolbarBtn>
+                <ToolbarBtn onClick={() => exec("fontSize", "4")} title="Normal"><span className="text-xs font-bold">A</span></ToolbarBtn>
+                <ToolbarBtn onClick={() => exec("fontSize", "5")} title="Large"><span className="text-sm font-bold">A</span></ToolbarBtn>
+                <ToolbarBtn onClick={() => exec("fontSize", "6")} title="Extra Large"><span className="text-base font-bold">A</span></ToolbarBtn>
               </div>
               {/* Editable area */}
               <div ref={editorRef} contentEditable suppressContentEditableWarning data-testid="project-goal-editor"
