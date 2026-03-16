@@ -221,6 +221,30 @@ async def update_feedback_status(fid: str, update: FeedbackStatusUpdate):
         raise HTTPException(status_code=404, detail="Not found")
     return result
 
+class FeedbackUpdate(BaseModel):
+    stakeholder_name: Optional[str] = None
+    role: Optional[str] = None
+    category: Optional[str] = None
+    comment: Optional[str] = None
+    status: Optional[str] = None
+
+@api_router.patch("/feedback/{fid}")
+async def update_feedback(fid: str, update: FeedbackUpdate):
+    d = {k: v for k, v in update.model_dump().items() if v is not None}
+    if not d:
+        raise HTTPException(status_code=400, detail="No fields")
+    result = await db.feedback.find_one_and_update({"id": fid}, {"$set": d}, return_document=True, projection={"_id": 0})
+    if not result:
+        raise HTTPException(status_code=404, detail="Not found")
+    return result
+
+@api_router.delete("/feedback/{fid}")
+async def delete_feedback(fid: str):
+    r = await db.feedback.delete_one({"id": fid})
+    if r.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Not found")
+    return {"status": "deleted"}
+
 @api_router.get("/feedback/summary")
 async def get_feedback_summary():
     total = await db.feedback.count_documents({})
