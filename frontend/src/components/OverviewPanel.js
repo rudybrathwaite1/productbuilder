@@ -1,33 +1,46 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Pencil, Check, X } from "lucide-react";
+import { Pencil, Check, X, Bold, Italic, List } from "lucide-react";
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
+const ToolbarBtn = ({ active, onClick, children, title }) => (
+  <button type="button" onMouseDown={(e) => { e.preventDefault(); onClick(); }} title={title}
+    className={`p-1.5 rounded transition-colors ${active ? "bg-slate-200 text-slate-800" : "text-slate-400 hover:text-slate-600 hover:bg-slate-100"}`}>
+    {children}
+  </button>
+);
+
 export const OverviewPanel = () => {
-  const [goalText, setGoalText] = useState("");
+  const [goalHtml, setGoalHtml] = useState("");
   const [editing, setEditing] = useState(false);
-  const [editText, setEditText] = useState("");
   const [saving, setSaving] = useState(false);
+  const editorRef = useRef(null);
 
   const fetchGoal = useCallback(async () => {
-    try { const r = await axios.get(`${API}/project-goal`); setGoalText(r.data.text); } catch (e) { console.error(e); }
+    try { const r = await axios.get(`${API}/project-goal`); setGoalHtml(r.data.text); } catch (e) { console.error(e); }
   }, []);
 
   useEffect(() => { fetchGoal(); }, [fetchGoal]);
 
-  const startEdit = () => { setEditText(goalText); setEditing(true); };
-  const cancelEdit = () => { setEditing(false); setEditText(""); };
+  const startEdit = () => {
+    setEditing(true);
+    setTimeout(() => { if (editorRef.current) { editorRef.current.innerHTML = goalHtml; editorRef.current.focus(); } }, 50);
+  };
+
+  const cancelEdit = () => { setEditing(false); };
 
   const saveGoal = async () => {
     setSaving(true);
-    try { await axios.put(`${API}/project-goal`, { text: editText }); setGoalText(editText); setEditing(false); } catch (e) { console.error(e); }
+    const html = editorRef.current?.innerHTML || "";
+    try { await axios.put(`${API}/project-goal`, { text: html }); setGoalHtml(html); setEditing(false); } catch (e) { console.error(e); }
     setSaving(false);
   };
+
+  const exec = (cmd, val) => { document.execCommand(cmd, false, val); editorRef.current?.focus(); };
 
   return (
     <div data-testid="overview-panel">
@@ -38,17 +51,23 @@ export const OverviewPanel = () => {
 
       <Card className="border border-slate-200 shadow-sm bg-white" data-testid="overview-summary">
         <CardContent className="p-6">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-lg font-semibold text-slate-800 font-['Outfit']">Project Goal</h3>
-            {!editing && (
-              <button onClick={startEdit} className="p-1.5 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all" data-testid="project-goal-edit-btn">
-                <Pencil className="w-4 h-4" />
-              </button>
-            )}
-          </div>
           {editing ? (
             <div className="space-y-3">
-              <Textarea value={editText} onChange={(e) => setEditText(e.target.value)} rows={6} className="text-sm" data-testid="project-goal-textarea" />
+              {/* Toolbar */}
+              <div className="flex items-center gap-1 border border-slate-200 rounded-lg px-2 py-1 bg-slate-50" data-testid="editor-toolbar">
+                <ToolbarBtn onClick={() => exec("bold")} title="Bold"><Bold className="w-4 h-4" /></ToolbarBtn>
+                <ToolbarBtn onClick={() => exec("italic")} title="Italic"><Italic className="w-4 h-4" /></ToolbarBtn>
+                <div className="w-px h-5 bg-slate-200 mx-1" />
+                <ToolbarBtn onClick={() => exec("insertUnorderedList")} title="Bullet List"><List className="w-4 h-4" /></ToolbarBtn>
+              </div>
+              {/* Editable area */}
+              <div ref={editorRef} contentEditable suppressContentEditableWarning data-testid="project-goal-editor"
+                className="min-h-[200px] p-4 border border-slate-200 rounded-lg text-sm text-slate-700 leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#00D4C8]/30 focus:border-[#00D4C8] prose prose-sm max-w-none
+                  [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-2
+                  [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-2
+                  [&_li]:my-0.5
+                  [&_b]:font-bold [&_strong]:font-bold
+                  [&_i]:italic [&_em]:italic" />
               <div className="flex gap-2">
                 <Button onClick={saveGoal} disabled={saving} size="sm" className="bg-[#0F172A] hover:bg-slate-800 text-white" data-testid="project-goal-save-btn">
                   <Check className="w-4 h-4 mr-1" />{saving ? "Saving..." : "Save"}
@@ -57,7 +76,19 @@ export const OverviewPanel = () => {
               </div>
             </div>
           ) : (
-            <p className="text-slate-600 leading-relaxed whitespace-pre-wrap" data-testid="project-goal-text">{goalText}</p>
+            <div className="relative group">
+              <button onClick={startEdit} className="absolute top-0 right-0 p-1.5 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all opacity-0 group-hover:opacity-100" data-testid="project-goal-edit-btn">
+                <Pencil className="w-4 h-4" />
+              </button>
+              {goalHtml ? (
+                <div className="text-sm text-slate-600 leading-relaxed prose prose-sm max-w-none
+                  [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-2
+                  [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-2
+                  [&_li]:my-0.5" data-testid="project-goal-text" dangerouslySetInnerHTML={{ __html: goalHtml }} />
+              ) : (
+                <p className="text-sm text-slate-400 italic cursor-pointer" onClick={startEdit} data-testid="project-goal-empty">Click to add project overview content...</p>
+              )}
+            </div>
           )}
         </CardContent>
       </Card>
