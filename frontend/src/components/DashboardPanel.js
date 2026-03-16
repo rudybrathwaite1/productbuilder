@@ -19,10 +19,11 @@ export const DashboardPanel = () => {
   const cards = [
     { label: "Stakeholders", value: data.stakeholders, icon: Users, color: "#00D4C8", bg: "bg-teal-50" },
     { label: "Pain Points", value: `${data.painpoints.completed}/${data.painpoints.total}`, sub: "resolved", icon: AlertCircle, color: "#FF6B6B", bg: "bg-red-50" },
-    { label: "Enhancements", value: `${data.requirements.completed}/${data.requirements.total}`, sub: "done", icon: CheckCircle2, color: "#39D98A", bg: "bg-green-50" },
+    { label: "Requirements", value: `${data.requirements.completed}/${data.requirements.total}`, sub: "done", icon: CheckCircle2, color: "#39D98A", bg: "bg-green-50" },
     { label: "UAT Items", value: `${data.uat.completed}/${data.uat.total}`, sub: "passed", icon: FlaskConical, color: "#A78BFA", bg: "bg-violet-50" },
-    { label: "Field Mappings", value: data.mappings, icon: Table2, color: "#F5B731", bg: "bg-amber-50" },
-    { label: "Feedback", value: data.feedback, icon: MessageSquare, color: "#3B82F6", bg: "bg-blue-50" },
+    { label: "As-Is Fields", value: data.asis_mappings, icon: Table2, color: "#F5B731", bg: "bg-amber-50" },
+    { label: "To-Be Fields", value: data.tobe_mappings, icon: Table2, color: "#3B82F6", bg: "bg-blue-50" },
+    { label: "Feedback", value: data.feedback, icon: MessageSquare, color: "#64748B", bg: "bg-slate-100" },
   ];
 
   const goPercent = data.gonogo.total > 0 ? Math.round((data.gonogo.go / data.gonogo.total) * 100) : 0;

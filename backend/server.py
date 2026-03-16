@@ -201,24 +201,26 @@ async def update_project_goal(data: dict):
 @api_router.get("/dashboard")
 async def get_dashboard():
     painpoints = await db.painpoints.count_documents({})
-    pp_completed = await db.painpoints.count_documents({"status": "Completed"})
+    pp_completed = await db.painpoints.count_documents({"status": "Solution Completed"})
     reqs = await db.requirements.count_documents({})
     reqs_completed = await db.requirements.count_documents({"status": "Completed"})
     uat_total = await db.uat.count_documents({})
-    uat_completed = await db.uat.count_documents({"status": "Completed"})
+    uat_passed = await db.uat.count_documents({"status": "Passed"})
     stakeholders = await db.stakeholders.count_documents({})
     feedback_total = await db.feedback.count_documents({})
-    mappings = await db.mappings.count_documents({})
+    asis_mappings = await db.mappings.count_documents({"enhancement_status": {"$ne": "New Enhancement"}})
+    tobe_mappings = await db.mappings.count_documents({"enhancement_status": "New Enhancement"})
     votes = await db.gonogo.find({}, {"_id": 0}).to_list(100)
     go_count = sum(1 for v in votes if v.get("vote") == "Go")
     nogo_count = sum(1 for v in votes if v.get("vote") == "No Go")
     return {
         "painpoints": {"total": painpoints, "completed": pp_completed},
         "requirements": {"total": reqs, "completed": reqs_completed},
-        "uat": {"total": uat_total, "completed": uat_completed},
+        "uat": {"total": uat_total, "completed": uat_passed},
         "stakeholders": stakeholders,
         "feedback": feedback_total,
-        "mappings": mappings,
+        "asis_mappings": asis_mappings,
+        "tobe_mappings": tobe_mappings,
         "gonogo": {"go": go_count, "nogo": nogo_count, "total": len(votes)},
     }
 
