@@ -21,7 +21,8 @@ db = client[os.environ['DB_NAME']]
 app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
-# Models
+# ─── Models ───
+
 class FeedbackCreate(BaseModel):
     stakeholder_name: str
     role: str
@@ -71,7 +72,6 @@ class MappingRowCreate(BaseModel):
     logic: str = ""
     enhancement_status: str = "Current"
 
-# Pain Point models
 class PainPointCreate(BaseModel):
     title: str
     description: str
@@ -90,7 +90,6 @@ class PainPointUpdate(BaseModel):
     description: Optional[str] = None
     status: Optional[str] = None
 
-# Requirement models
 class RequirementCreate(BaseModel):
     title: str
     description: str = ""
@@ -114,35 +113,112 @@ class RequirementUpdate(BaseModel):
     status: Optional[str] = None
     assigned_to: Optional[str] = None
 
-# Feedback routes
+class StakeholderCreate(BaseModel):
+    name: str
+    position: str = ""
+
+class Stakeholder(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    position: str = ""
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class StakeholderUpdate(BaseModel):
+    name: Optional[str] = None
+    position: Optional[str] = None
+
+class UATItemCreate(BaseModel):
+    title: str
+    description: str = ""
+    priority: str = "P1"
+    assigned_to: str = ""
+
+class UATItem(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    title: str
+    description: str = ""
+    priority: str = "P1"
+    status: str = "Not Started"
+    assigned_to: str = ""
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class UATItemUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    priority: Optional[str] = None
+    status: Optional[str] = None
+    assigned_to: Optional[str] = None
+
+class GoNoGoVoteCreate(BaseModel):
+    stakeholder_id: str
+    stakeholder_name: str
+    vote: str
+    comment: str = ""
+
+class GoNoGoVote(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    stakeholder_id: str
+    stakeholder_name: str
+    vote: str
+    comment: str = ""
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class GoNoGoVoteUpdate(BaseModel):
+    vote: Optional[str] = None
+    comment: Optional[str] = None
+
+# ─── Routes ───
+
 @api_router.get("/")
 async def root():
     return {"message": "CAS Enhancements PRD API"}
 
+# Dashboard
+@api_router.get("/dashboard")
+async def get_dashboard():
+    painpoints = await db.painpoints.count_documents({})
+    pp_completed = await db.painpoints.count_documents({"status": "Completed"})
+    reqs = await db.requirements.count_documents({})
+    reqs_completed = await db.requirements.count_documents({"status": "Completed"})
+    uat_total = await db.uat.count_documents({})
+    uat_completed = await db.uat.count_documents({"status": "Completed"})
+    stakeholders = await db.stakeholders.count_documents({})
+    feedback_total = await db.feedback.count_documents({})
+    mappings = await db.mappings.count_documents({})
+    votes = await db.gonogo.find({}, {"_id": 0}).to_list(100)
+    go_count = sum(1 for v in votes if v.get("vote") == "Go")
+    nogo_count = sum(1 for v in votes if v.get("vote") == "No Go")
+    return {
+        "painpoints": {"total": painpoints, "completed": pp_completed},
+        "requirements": {"total": reqs, "completed": reqs_completed},
+        "uat": {"total": uat_total, "completed": uat_completed},
+        "stakeholders": stakeholders,
+        "feedback": feedback_total,
+        "mappings": mappings,
+        "gonogo": {"go": go_count, "nogo": nogo_count, "total": len(votes)},
+    }
+
+# Feedback
 @api_router.post("/feedback", response_model=Feedback)
-async def create_feedback(input_data: FeedbackCreate):
-    feedback = Feedback(**input_data.model_dump())
-    doc = feedback.model_dump()
-    await db.feedback.insert_one(doc)
-    return feedback
+async def create_feedback(data: FeedbackCreate):
+    fb = Feedback(**data.model_dump())
+    await db.feedback.insert_one(fb.model_dump())
+    return fb
 
 @api_router.get("/feedback", response_model=List[Feedback])
 async def get_feedback():
-    items = await db.feedback.find({}, {"_id": 0}).sort("timestamp", -1).to_list(1000)
-    return items
+    return await db.feedback.find({}, {"_id": 0}).sort("timestamp", -1).to_list(1000)
 
-@api_router.patch("/feedback/{feedback_id}/status", response_model=Feedback)
-async def update_feedback_status(feedback_id: str, update: FeedbackStatusUpdate):
+@api_router.patch("/feedback/{fid}/status", response_model=Feedback)
+async def update_feedback_status(fid: str, update: FeedbackStatusUpdate):
     if update.status not in ["Open", "In Review", "Resolved"]:
         raise HTTPException(status_code=400, detail="Invalid status")
-    result = await db.feedback.find_one_and_update(
-        {"id": feedback_id},
-        {"$set": {"status": update.status}},
-        return_document=True,
-        projection={"_id": 0}
-    )
+    result = await db.feedback.find_one_and_update({"id": fid}, {"$set": {"status": update.status}}, return_document=True, projection={"_id": 0})
     if not result:
-        raise HTTPException(status_code=404, detail="Feedback not found")
+        raise HTTPException(status_code=404, detail="Not found")
     return result
 
 @api_router.get("/feedback/summary")
@@ -154,13 +230,13 @@ async def get_feedback_summary():
         breakdown[doc["_id"]] = doc["count"]
     return {"total": total, "breakdown": breakdown}
 
-# Pain Point routes
+# Pain Points
 SEED_PAIN_POINTS = [
-    {"title": "Manual Reference Transcription", "description": "Reference type information (Clinician, Instructor, etc.) must be manually read from CAS and transcribed into Salesforce picklist fields for each applicant."},
-    {"title": "Degree Fields Copied Field-by-Field", "description": "Degree data including degree code, college name, date, and major must be individually copied and formatted into three separate Salesforce free-text fields."},
-    {"title": "Observation Hours Manual Summation", "description": "Advisors must manually sum verified observation hours from CAS and enter the total into Salesforce. Only OTCAS and PTCAS programs require this step."},
-    {"title": "Applications Sit in Queue Longer", "description": "The cumulative data entry overhead extends the time each application spends waiting for review, creating a backlog that impacts processing timelines."},
-    {"title": "Prerequisite Review Gets Less Focus", "description": "Because advisors spend significant time on rote data entry tasks, the most judgment-intensive work \u2014 prerequisite review \u2014 receives less dedicated attention."},
+    {"title": "Manual Reference Transcription", "description": "Reference type information must be manually read from CAS and transcribed into Salesforce picklist fields."},
+    {"title": "Degree Fields Copied Field-by-Field", "description": "Degree data must be individually copied and formatted into three separate Salesforce free-text fields."},
+    {"title": "Observation Hours Manual Summation", "description": "Advisors must manually sum verified observation hours from CAS and enter the total into Salesforce."},
+    {"title": "Applications Sit in Queue Longer", "description": "Data entry overhead extends the time each application spends waiting for review."},
+    {"title": "Prerequisite Review Gets Less Focus", "description": "Advisors spend significant time on rote data entry, leaving less attention for prerequisite review."},
 ]
 
 @api_router.get("/painpoints")
@@ -180,32 +256,27 @@ async def create_painpoint(data: PainPointCreate):
     await db.painpoints.insert_one(point.model_dump())
     return point
 
-@api_router.patch("/painpoints/{point_id}")
-async def update_painpoint(point_id: str, update: PainPointUpdate):
-    update_dict = {k: v for k, v in update.model_dump().items() if v is not None}
-    if not update_dict:
-        raise HTTPException(status_code=400, detail="No fields to update")
-    if "status" in update_dict and update_dict["status"] not in ["Not Started", "In Progress", "Completed"]:
-        raise HTTPException(status_code=400, detail="Invalid status")
-    result = await db.painpoints.find_one_and_update(
-        {"id": point_id}, {"$set": update_dict}, return_document=True, projection={"_id": 0}
-    )
+@api_router.patch("/painpoints/{pid}")
+async def update_painpoint(pid: str, update: PainPointUpdate):
+    d = {k: v for k, v in update.model_dump().items() if v is not None}
+    if not d:
+        raise HTTPException(status_code=400, detail="No fields")
+    result = await db.painpoints.find_one_and_update({"id": pid}, {"$set": d}, return_document=True, projection={"_id": 0})
     if not result:
-        raise HTTPException(status_code=404, detail="Pain point not found")
+        raise HTTPException(status_code=404, detail="Not found")
     return result
 
-@api_router.delete("/painpoints/{point_id}")
-async def delete_painpoint(point_id: str):
-    result = await db.painpoints.delete_one({"id": point_id})
-    if result.deleted_count == 0:
-        raise HTTPException(status_code=404, detail="Pain point not found")
+@api_router.delete("/painpoints/{pid}")
+async def delete_painpoint(pid: str):
+    r = await db.painpoints.delete_one({"id": pid})
+    if r.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Not found")
     return {"status": "deleted"}
 
-# Requirement routes
+# Requirements (To-Be Enhancements)
 @api_router.get("/requirements")
 async def get_requirements():
-    items = await db.requirements.find({}, {"_id": 0}).sort("created_at", -1).to_list(200)
-    return items
+    return await db.requirements.find({}, {"_id": 0}).sort("created_at", -1).to_list(200)
 
 @api_router.post("/requirements")
 async def create_requirement(data: RequirementCreate):
@@ -213,91 +284,151 @@ async def create_requirement(data: RequirementCreate):
     await db.requirements.insert_one(req.model_dump())
     return req
 
-@api_router.patch("/requirements/{req_id}")
-async def update_requirement(req_id: str, update: RequirementUpdate):
-    update_dict = {k: v for k, v in update.model_dump().items() if v is not None}
-    if not update_dict:
-        raise HTTPException(status_code=400, detail="No fields to update")
-    result = await db.requirements.find_one_and_update(
-        {"id": req_id}, {"$set": update_dict}, return_document=True, projection={"_id": 0}
-    )
+@api_router.patch("/requirements/{rid}")
+async def update_requirement(rid: str, update: RequirementUpdate):
+    d = {k: v for k, v in update.model_dump().items() if v is not None}
+    if not d:
+        raise HTTPException(status_code=400, detail="No fields")
+    result = await db.requirements.find_one_and_update({"id": rid}, {"$set": d}, return_document=True, projection={"_id": 0})
     if not result:
-        raise HTTPException(status_code=404, detail="Requirement not found")
+        raise HTTPException(status_code=404, detail="Not found")
     return result
 
-@api_router.delete("/requirements/{req_id}")
-async def delete_requirement(req_id: str):
-    result = await db.requirements.delete_one({"id": req_id})
-    if result.deleted_count == 0:
-        raise HTTPException(status_code=404, detail="Requirement not found")
+@api_router.delete("/requirements/{rid}")
+async def delete_requirement(rid: str):
+    r = await db.requirements.delete_one({"id": rid})
+    if r.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Not found")
     return {"status": "deleted"}
 
-# Mapping routes
+# Stakeholders
+@api_router.get("/stakeholders")
+async def get_stakeholders():
+    return await db.stakeholders.find({}, {"_id": 0}).sort("created_at", -1).to_list(100)
+
+@api_router.post("/stakeholders")
+async def create_stakeholder(data: StakeholderCreate):
+    s = Stakeholder(**data.model_dump())
+    await db.stakeholders.insert_one(s.model_dump())
+    return s
+
+@api_router.patch("/stakeholders/{sid}")
+async def update_stakeholder(sid: str, update: StakeholderUpdate):
+    d = {k: v for k, v in update.model_dump().items() if v is not None}
+    if not d:
+        raise HTTPException(status_code=400, detail="No fields")
+    result = await db.stakeholders.find_one_and_update({"id": sid}, {"$set": d}, return_document=True, projection={"_id": 0})
+    if not result:
+        raise HTTPException(status_code=404, detail="Not found")
+    return result
+
+@api_router.delete("/stakeholders/{sid}")
+async def delete_stakeholder(sid: str):
+    r = await db.stakeholders.delete_one({"id": sid})
+    if r.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Not found")
+    return {"status": "deleted"}
+
+# UAT
+@api_router.get("/uat")
+async def get_uat():
+    return await db.uat.find({}, {"_id": 0}).sort("created_at", -1).to_list(200)
+
+@api_router.post("/uat")
+async def create_uat(data: UATItemCreate):
+    item = UATItem(**data.model_dump())
+    await db.uat.insert_one(item.model_dump())
+    return item
+
+@api_router.patch("/uat/{uid}")
+async def update_uat(uid: str, update: UATItemUpdate):
+    d = {k: v for k, v in update.model_dump().items() if v is not None}
+    if not d:
+        raise HTTPException(status_code=400, detail="No fields")
+    result = await db.uat.find_one_and_update({"id": uid}, {"$set": d}, return_document=True, projection={"_id": 0})
+    if not result:
+        raise HTTPException(status_code=404, detail="Not found")
+    return result
+
+@api_router.delete("/uat/{uid}")
+async def delete_uat(uid: str):
+    r = await db.uat.delete_one({"id": uid})
+    if r.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Not found")
+    return {"status": "deleted"}
+
+# Go/No-Go
+@api_router.get("/gonogo")
+async def get_gonogo():
+    return await db.gonogo.find({}, {"_id": 0}).sort("created_at", -1).to_list(100)
+
+@api_router.post("/gonogo")
+async def create_gonogo(data: GoNoGoVoteCreate):
+    existing = await db.gonogo.find_one({"stakeholder_id": data.stakeholder_id}, {"_id": 0})
+    if existing:
+        result = await db.gonogo.find_one_and_update(
+            {"stakeholder_id": data.stakeholder_id},
+            {"$set": {"vote": data.vote, "comment": data.comment, "created_at": datetime.now(timezone.utc).isoformat()}},
+            return_document=True, projection={"_id": 0}
+        )
+        return result
+    vote = GoNoGoVote(**data.model_dump())
+    await db.gonogo.insert_one(vote.model_dump())
+    return vote
+
+@api_router.patch("/gonogo/{vid}")
+async def update_gonogo(vid: str, update: GoNoGoVoteUpdate):
+    d = {k: v for k, v in update.model_dump().items() if v is not None}
+    if not d:
+        raise HTTPException(status_code=400, detail="No fields")
+    result = await db.gonogo.find_one_and_update({"id": vid}, {"$set": d}, return_document=True, projection={"_id": 0})
+    if not result:
+        raise HTTPException(status_code=404, detail="Not found")
+    return result
+
+@api_router.delete("/gonogo/{vid}")
+async def delete_gonogo(vid: str):
+    r = await db.gonogo.delete_one({"id": vid})
+    if r.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Not found")
+    return {"status": "deleted"}
+
+# Mappings
 @api_router.get("/mappings/tabs")
 async def get_mapping_tabs():
     tabs = await db.mappings.distinct("tab")
-    if not tabs:
-        return {"tabs": ["FLSA", "CASM", "TXAU", "TXDA"]}
-    return {"tabs": sorted(tabs)}
+    return {"tabs": sorted(tabs) if tabs else ["FLSA", "CASM", "TXAU", "TXDA"]}
 
 @api_router.get("/mappings/{tab}")
 async def get_mappings(tab: str):
     items = await db.mappings.find({"tab": tab}, {"_id": 0}).to_list(500)
     if not items:
-        # Auto-seed from file if empty
         await seed_tab(tab)
         items = await db.mappings.find({"tab": tab}, {"_id": 0}).to_list(500)
     return items
 
 @api_router.patch("/mappings/{row_id}")
 async def update_mapping(row_id: str, update: MappingRowUpdate):
-    update_dict = {k: v for k, v in update.model_dump().items() if v is not None}
-    if not update_dict:
-        raise HTTPException(status_code=400, detail="No fields to update")
-    result = await db.mappings.find_one_and_update(
-        {"id": row_id},
-        {"$set": update_dict},
-        return_document=True,
-        projection={"_id": 0}
-    )
+    d = {k: v for k, v in update.model_dump().items() if v is not None}
+    if not d:
+        raise HTTPException(status_code=400, detail="No fields")
+    result = await db.mappings.find_one_and_update({"id": row_id}, {"$set": d}, return_document=True, projection={"_id": 0})
     if not result:
-        raise HTTPException(status_code=404, detail="Mapping row not found")
+        raise HTTPException(status_code=404, detail="Not found")
     return result
 
 @api_router.post("/mappings/{tab}")
 async def create_mapping(tab: str, row: MappingRowCreate):
     mapping = MappingRow(tab=tab, **row.model_dump())
-    doc = mapping.model_dump()
-    await db.mappings.insert_one(doc)
+    await db.mappings.insert_one(mapping.model_dump())
     return mapping
 
 @api_router.delete("/mappings/{row_id}")
 async def delete_mapping(row_id: str):
-    result = await db.mappings.delete_one({"id": row_id})
-    if result.deleted_count == 0:
-        raise HTTPException(status_code=404, detail="Mapping row not found")
+    r = await db.mappings.delete_one({"id": row_id})
+    if r.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Not found")
     return {"status": "deleted"}
-
-@api_router.post("/mappings/seed")
-async def seed_all_mappings():
-    count = await db.mappings.count_documents({})
-    if count > 0:
-        return {"message": f"Already seeded with {count} rows", "seeded": False}
-    seed_file = ROOT_DIR / "mapping_seed_data.json"
-    if not seed_file.exists():
-        raise HTTPException(status_code=500, detail="Seed data file not found")
-    with open(seed_file) as f:
-        data = json.load(f)
-    total = 0
-    for tab_name, rows in data.items():
-        docs = []
-        for row in rows:
-            mapping = MappingRow(tab=tab_name, **row)
-            docs.append(mapping.model_dump())
-        if docs:
-            await db.mappings.insert_many(docs)
-            total += len(docs)
-    return {"message": f"Seeded {total} rows", "seeded": True}
 
 async def seed_tab(tab: str):
     seed_file = ROOT_DIR / "mapping_seed_data.json"
@@ -307,10 +438,7 @@ async def seed_tab(tab: str):
         data = json.load(f)
     if tab not in data:
         return
-    docs = []
-    for row in data[tab]:
-        mapping = MappingRow(tab=tab, **row)
-        docs.append(mapping.model_dump())
+    docs = [MappingRow(tab=tab, **row).model_dump() for row in data[tab]]
     if docs:
         await db.mappings.insert_many(docs)
 
@@ -324,11 +452,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 
 @app.on_event("shutdown")
 async def shutdown_db_client():

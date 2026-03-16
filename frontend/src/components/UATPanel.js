@@ -1,0 +1,141 @@
+import { useState, useEffect, useCallback } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Plus, Trash2, RefreshCw, Pencil, X, Check, FlaskConical, Loader2 } from "lucide-react";
+import axios from "axios";
+
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+
+const priorityConfig = { P0: { badge: "bg-red-50 text-red-700 border-red-200" }, P1: { badge: "bg-amber-50 text-amber-700 border-amber-200" }, P2: { badge: "bg-blue-50 text-blue-700 border-blue-200" }, P3: { badge: "bg-slate-100 text-slate-600 border-slate-200" } };
+const statusConfig = { "Not Started": { badge: "bg-slate-100 text-slate-600 border-slate-200", dot: "bg-slate-400" }, "In Progress": { badge: "bg-amber-50 text-amber-700 border-amber-200", dot: "bg-amber-500" }, Completed: { badge: "bg-green-50 text-green-700 border-green-200", dot: "bg-green-500" }, Failed: { badge: "bg-red-50 text-red-700 border-red-200", dot: "bg-red-500" } };
+const statusCycle = { "Not Started": "In Progress", "In Progress": "Completed", Completed: "Failed", Failed: "Not Started" };
+
+export const UATPanel = () => {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [editData, setEditData] = useState({});
+  const [formData, setFormData] = useState({ title: "", description: "", priority: "P1", assigned_to: "" });
+  const [submitting, setSubmitting] = useState(false);
+  const [filterStatus, setFilterStatus] = useState(null);
+
+  const fetchItems = useCallback(async () => {
+    try { const r = await axios.get(`${API}/uat`); setItems(r.data); } catch (e) { console.error(e); }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => { fetchItems(); }, [fetchItems]);
+
+  const addItem = async () => {
+    if (!formData.title.trim()) return;
+    setSubmitting(true);
+    try { const r = await axios.post(`${API}/uat`, formData); setItems((p) => [r.data, ...p]); setFormData({ title: "", description: "", priority: "P1", assigned_to: "" }); setShowForm(false); } catch (e) { console.error(e); }
+    setSubmitting(false);
+  };
+
+  const cycleStatus = async (item) => {
+    const next = statusCycle[item.status];
+    try { await axios.patch(`${API}/uat/${item.id}`, { status: next }); setItems((p) => p.map((r) => (r.id === item.id ? { ...r, status: next } : r))); } catch (e) { console.error(e); }
+  };
+
+  const saveEdit = async (item) => {
+    try { const r = await axios.patch(`${API}/uat/${item.id}`, editData); setItems((p) => p.map((x) => (x.id === item.id ? r.data : x))); setEditingId(null); } catch (e) { console.error(e); }
+  };
+
+  const deleteItem = async (id) => {
+    try { await axios.delete(`${API}/uat/${id}`); setItems((p) => p.filter((x) => x.id !== id)); } catch (e) { console.error(e); }
+  };
+
+  const filtered = items.filter((r) => !filterStatus || r.status === filterStatus);
+  const counts = { total: items.length, "Not Started": items.filter((r) => r.status === "Not Started").length, "In Progress": items.filter((r) => r.status === "In Progress").length, Completed: items.filter((r) => r.status === "Completed").length, Failed: items.filter((r) => r.status === "Failed").length };
+
+  return (
+    <div data-testid="uat-panel">
+      <p className="text-xs font-semibold tracking-widest uppercase text-[#A78BFA] mb-3">Testing</p>
+      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit']">UAT</h1>
+      <p className="text-base text-slate-500 mt-2">User acceptance testing items and results</p>
+      <Separator className="my-8 bg-slate-200" />
+
+      <div className="flex items-center gap-3 mb-4 flex-wrap" data-testid="uat-counters">
+        <Badge className="bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-100">{counts.total} Total</Badge>
+        {["Not Started", "In Progress", "Completed", "Failed"].map((s) => { const c = statusConfig[s]; return <Badge key={s} className={`${c.badge} border hover:opacity-90`}><span className={`w-2 h-2 rounded-full ${c.dot} mr-1.5 inline-block`} />{counts[s]} {s}</Badge>; })}
+      </div>
+
+      <div className="flex items-center gap-3 mb-6">
+        <span className="text-xs font-medium text-slate-500">Filter:</span>
+        <select value={filterStatus || ""} onChange={(e) => setFilterStatus(e.target.value || null)} className="h-8 px-3 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 cursor-pointer" data-testid="uat-filter-status">
+          <option value="">All</option><option value="Not Started">Not Started</option><option value="In Progress">In Progress</option><option value="Completed">Completed</option><option value="Failed">Failed</option>
+        </select>
+      </div>
+
+      {loading ? <div className="flex items-center justify-center py-20"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div> : (
+        <div className="flex flex-col gap-3" data-testid="uat-list">
+          {filtered.map((item) => {
+            const sCfg = statusConfig[item.status] || statusConfig["Not Started"];
+            const pCfg = priorityConfig[item.priority] || priorityConfig.P1;
+            const isEditing = editingId === item.id;
+            return (
+              <Card key={item.id} className={`border border-slate-200 shadow-sm bg-white hover:shadow-md transition-all ${item.status === "Completed" ? "opacity-70" : ""}`} data-testid={`uat-card-${item.id}`}>
+                <CardContent className="p-5">
+                  {isEditing ? (
+                    <div className="space-y-3">
+                      <Input value={editData.title ?? item.title} onChange={(e) => setEditData((p) => ({ ...p, title: e.target.value }))} className="font-semibold" />
+                      <Textarea value={editData.description ?? item.description} onChange={(e) => setEditData((p) => ({ ...p, description: e.target.value }))} rows={2} />
+                      <div className="flex items-center gap-3">
+                        <Select value={editData.priority ?? item.priority} onValueChange={(val) => setEditData((p) => ({ ...p, priority: val }))}><SelectTrigger className="w-32 h-8 text-xs"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="P0">P0</SelectItem><SelectItem value="P1">P1</SelectItem><SelectItem value="P2">P2</SelectItem><SelectItem value="P3">P3</SelectItem></SelectContent></Select>
+                        <Input value={editData.assigned_to ?? item.assigned_to} onChange={(e) => setEditData((p) => ({ ...p, assigned_to: e.target.value }))} placeholder="Assigned to..." className="h-8 text-xs w-40" />
+                        <div className="flex gap-1 ml-auto"><Button size="sm" onClick={() => saveEdit(item)} className="h-7 bg-green-600 hover:bg-green-700 text-white text-xs"><Check className="w-3.5 h-3.5 mr-1" />Save</Button><Button size="sm" variant="outline" onClick={() => setEditingId(null)} className="h-7 text-xs"><X className="w-3.5 h-3.5 mr-1" />Cancel</Button></div>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex items-start justify-between gap-4 mb-2">
+                        <div className="flex items-center gap-2.5 flex-wrap">
+                          <h3 className={`text-base font-semibold font-['Outfit'] ${item.status === "Completed" ? "text-slate-400 line-through" : "text-slate-800"}`}>{item.title}</h3>
+                          <Badge className={`${pCfg.badge} border text-[11px] font-semibold hover:opacity-90`}>{item.priority}</Badge>
+                          {item.assigned_to && <span className="text-[11px] text-slate-400 font-medium">&rarr; {item.assigned_to}</span>}
+                        </div>
+                        <button onClick={() => cycleStatus(item)} className={`status-badge px-3 py-1 rounded-full text-xs font-semibold ${sCfg.badge} border flex items-center gap-1.5 hover:opacity-80`} data-testid={`uat-status-${item.id}`}><RefreshCw className="w-3 h-3" />{item.status}</button>
+                      </div>
+                      {item.description && <p className="text-sm text-slate-500 leading-relaxed mb-3">{item.description}</p>}
+                      <div className="flex items-center gap-2">
+                        <button onClick={() => { setEditingId(item.id); setEditData({}); }} className="p-1.5 rounded hover:bg-slate-100 text-slate-300 hover:text-slate-600"><Pencil className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => deleteItem(item.id)} className="p-1.5 rounded hover:bg-red-50 text-slate-300 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>
+                      </div>
+                    </>
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })}
+          {filtered.length === 0 && <div className="text-center py-12 text-slate-400"><FlaskConical className="w-10 h-10 mx-auto mb-3 opacity-40" /><p className="text-sm">No UAT items yet.</p></div>}
+        </div>
+      )}
+
+      {showForm ? (
+        <Card className="mt-6 border border-slate-200 shadow-sm bg-white" data-testid="add-uat-form">
+          <CardContent className="p-6">
+            <h3 className="text-sm font-semibold text-slate-700 font-['Outfit'] mb-4">Add UAT Item</h3>
+            <div className="space-y-3">
+              <Input placeholder="Test case title" value={formData.title} onChange={(e) => setFormData((p) => ({ ...p, title: e.target.value }))} data-testid="uat-title-input" />
+              <Textarea placeholder="Description" rows={2} value={formData.description} onChange={(e) => setFormData((p) => ({ ...p, description: e.target.value }))} data-testid="uat-desc-input" />
+              <div className="flex items-center gap-3">
+                <Select value={formData.priority} onValueChange={(val) => setFormData((p) => ({ ...p, priority: val }))}><SelectTrigger className="w-40 h-9" data-testid="uat-priority-select"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="P0">P0 - Critical</SelectItem><SelectItem value="P1">P1 - High</SelectItem><SelectItem value="P2">P2 - Medium</SelectItem><SelectItem value="P3">P3 - Low</SelectItem></SelectContent></Select>
+                <Input placeholder="Assigned to" value={formData.assigned_to} onChange={(e) => setFormData((p) => ({ ...p, assigned_to: e.target.value }))} className="w-48" data-testid="uat-assigned-input" />
+              </div>
+              <div className="flex gap-2"><Button onClick={addItem} disabled={submitting || !formData.title.trim()} className="bg-[#0F172A] hover:bg-slate-800 text-white" data-testid="uat-submit-btn"><Plus className="w-4 h-4 mr-2" />{submitting ? "Adding..." : "Add UAT Item"}</Button><Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button></div>
+            </div>
+          </CardContent>
+        </Card>
+      ) : (
+        <Button onClick={() => setShowForm(true)} className="mt-6 bg-[#0F172A] hover:bg-slate-800 text-white shadow-sm" data-testid="add-uat-btn"><Plus className="w-4 h-4 mr-2" />Add UAT Item</Button>
+      )}
+    </div>
+  );
+};

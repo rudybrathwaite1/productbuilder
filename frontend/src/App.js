@@ -1,24 +1,34 @@
 import { useState } from "react";
 import "@/App.css";
 import { Sidebar } from "@/components/Sidebar";
+import { DashboardPanel } from "@/components/DashboardPanel";
 import { OverviewPanel } from "@/components/OverviewPanel";
-import { PainPointsPanel } from "@/components/PainPointsPanel";
+import { StakeholdersPanel } from "@/components/StakeholdersPanel";
+import { AsIsProcessFlow } from "@/components/AsIsProcessFlow";
 import { AsIsFieldMapping } from "@/components/AsIsFieldMapping";
-import { ToBeEnhancements } from "@/components/ToBeEnhancements";
-import { StakeholderFeedbackPanel } from "@/components/StakeholderFeedbackPanel";
+import { ToBeProcessFlow } from "@/components/ToBeProcessFlow";
+import { ToBeFieldMapping } from "@/components/ToBeFieldMapping";
 import { RequirementsPanel } from "@/components/RequirementsPanel";
+import { UATPanel } from "@/components/UATPanel";
+import { GoNoGoPanel } from "@/components/GoNoGoPanel";
+import { StakeholderFeedbackPanel } from "@/components/StakeholderFeedbackPanel";
 
 const panels = {
+  dashboard: DashboardPanel,
   overview: OverviewPanel,
-  painpoints: PainPointsPanel,
-  asis: AsIsFieldMapping,
-  tobe: ToBeEnhancements,
+  stakeholders: StakeholdersPanel,
+  "asis-flow": AsIsProcessFlow,
+  "asis-mapping": AsIsFieldMapping,
+  "tobe-flow": ToBeProcessFlow,
+  "tobe-mapping": ToBeFieldMapping,
+  "tobe-enhancements": RequirementsPanel,
+  uat: UATPanel,
+  gonogo: GoNoGoPanel,
   feedback: StakeholderFeedbackPanel,
-  requirements: RequirementsPanel,
 };
 
 function App() {
-  const [activePanel, setActivePanel] = useState("overview");
+  const [activePanel, setActivePanel] = useState("dashboard");
   const ActiveComponent = panels[activePanel];
 
   return (

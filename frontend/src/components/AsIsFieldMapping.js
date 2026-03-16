@@ -4,20 +4,11 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Save, Plus, Trash2, Loader2, Check, FolderPlus, Pencil, X, ChevronRight } from "lucide-react";
+import { Save, Plus, Trash2, Loader2, Check, FolderPlus, Pencil, X } from "lucide-react";
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const TABS = ["FLSA", "CASM", "TXAU", "TXDA"];
-
-const flowSteps = [
-  { label: "Applicant Submits in CAS", sub: "Source System" },
-  { label: "WebAdmit API Export", sub: "Data Pipeline" },
-  { label: "Advisor Opens App Manually", sub: "Manual Step", manual: true },
-  { label: "Advisor Copies Reference, Degree, Hours", sub: "Field-by-Field", manual: true },
-  { label: "Advisor Checks Prerequisites", sub: "Judgment Call", manual: true },
-  { label: "Application Reviewed", sub: "Complete" },
-];
 
 export const AsIsFieldMapping = () => {
   const [activeTab, setActiveTab] = useState("FLSA");
@@ -125,31 +116,9 @@ export const AsIsFieldMapping = () => {
     <div data-testid="asis-field-mapping-panel">
       <p className="text-xs font-semibold tracking-widest uppercase text-[#475569] mb-3">Current State</p>
       <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit']">As-Is Field Mapping</h1>
-      <p className="text-base text-slate-500 mt-2">Current process flow and CSDCAS field mapping</p>
+      <p className="text-base text-slate-500 mt-2">CSDCAS configuration mapping across all campus programs</p>
 
       <Separator className="my-8 bg-slate-200" />
-
-      {/* Process Flow */}
-      <Card className="border border-slate-200 shadow-sm bg-white mb-8" data-testid="asis-flow-diagram">
-        <CardContent className="p-6">
-          <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-5">Current Process Flow</h3>
-          <div className="flex flex-wrap items-center justify-center gap-2 md:gap-0">
-            {flowSteps.map((step, i) => (
-              <div key={i} className="flex items-center">
-                <div className={`flow-node ${step.manual ? "manual" : ""}`} data-testid={`asis-flow-node-${i}`}>
-                  <p className="font-semibold text-sm font-['Outfit']">{step.label}</p>
-                  <p className="text-xs text-slate-400 mt-0.5">{step.sub}</p>
-                </div>
-                {i < flowSteps.length - 1 && <div className="flow-connector hidden md:flex"><ChevronRight className="w-5 h-5" /></div>}
-              </div>
-            ))}
-          </div>
-          <div className="mt-4 flex items-center gap-4 justify-center text-xs text-slate-400">
-            <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded border border-slate-300 bg-white inline-block" /> Automated</span>
-            <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded border border-red-200 bg-red-50 inline-block" /> Manual</span>
-          </div>
-        </CardContent>
-      </Card>
 
       {/* Tab bar */}
       <div className="flex items-center gap-2 mb-4 flex-wrap" data-testid="mapping-tabs">
