@@ -17,6 +17,7 @@ export const CurrentFieldMapping = () => {
   const [saving, setSaving] = useState({});
   const [savedRows, setSavedRows] = useState({});
   const [newSectionName, setNewSectionName] = useState("");
+  const [activeSection, setActiveSection] = useState(null);
 
   const fetchRows = useCallback(async (tab) => {
     setLoading(true);
@@ -99,9 +100,13 @@ export const CurrentFieldMapping = () => {
     }
   };
 
-  // Group rows by section
+  // Get unique section names for filter bubbles
+  const sectionNames = [...new Set(rows.map((r) => r.section || "Other"))];
+
+  // Group rows by section, filtered
   const sections = rows.reduce((acc, row) => {
     const sec = row.section || "Other";
+    if (activeSection && sec !== activeSection) return acc;
     if (!acc[sec]) acc[sec] = [];
     acc[sec].push(row);
     return acc;
@@ -122,11 +127,11 @@ export const CurrentFieldMapping = () => {
       <Separator className="my-8 bg-slate-200" />
 
       {/* Tab bar */}
-      <div className="flex items-center gap-2 mb-6 flex-wrap" data-testid="mapping-tabs">
+      <div className="flex items-center gap-2 mb-4 flex-wrap" data-testid="mapping-tabs">
         {TABS.map((tab) => (
           <button
             key={tab}
-            onClick={() => setActiveTab(tab)}
+            onClick={() => { setActiveTab(tab); setActiveSection(null); }}
             data-testid={`mapping-tab-${tab}`}
             className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${
               activeTab === tab
@@ -143,6 +148,37 @@ export const CurrentFieldMapping = () => {
           </Badge>
         </div>
       </div>
+
+      {/* Section filter bubbles */}
+      {!loading && sectionNames.length > 0 && (
+        <div className="flex items-center gap-2 mb-6 flex-wrap" data-testid="section-filters">
+          <button
+            onClick={() => setActiveSection(null)}
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 ${
+              !activeSection
+                ? "bg-slate-800 text-white shadow-sm"
+                : "bg-white text-slate-500 border border-slate-200 hover:border-slate-300 hover:text-slate-700"
+            }`}
+            data-testid="section-filter-all"
+          >
+            All
+          </button>
+          {sectionNames.map((name) => (
+            <button
+              key={name}
+              onClick={() => setActiveSection(activeSection === name ? null : name)}
+              data-testid={`section-filter-${name}`}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 ${
+                activeSection === name
+                  ? "bg-[#00D4C8] text-white shadow-sm"
+                  : "bg-white text-slate-500 border border-slate-200 hover:border-slate-300 hover:text-slate-700"
+              }`}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
 
       {loading ? (
         <div className="flex items-center justify-center py-20">
