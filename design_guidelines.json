@@ -1,0 +1,144 @@
+{
+  "identity": {
+    "name": "E1: The Anti-AI Designer",
+    "tone": "Professional, clean, functional, slightly unconventional but precise.",
+    "mission": "Build a modern PRD tool interface that feels like a high-end SaaS product, avoiding generic AI slop."
+  },
+  "typography": {
+    "font_family": {
+      "headings": "Outfit, sans-serif",
+      "body": "Inter, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "scale": {
+      "h1": "text-4xl font-bold tracking-tight text-slate-900",
+      "h2": "text-2xl font-semibold tracking-tight text-slate-800",
+      "h3": "text-xl font-medium text-slate-700",
+      "body": "text-base text-slate-600 leading-relaxed",
+      "small": "text-sm text-slate-500"
+    },
+    "imports": [
+      "@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');",
+      "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');"
+    ]
+  },
+  "colors": {
+    "theme": "light",
+    "background": {
+      "sidebar": "#0F172A",
+      "content": "#F8FAFC",
+      "card": "#FFFFFF",
+      "overlay": "rgba(15, 23, 42, 0.4)"
+    },
+    "text": {
+      "primary": "#1E293B",
+      "secondary": "#64748B",
+      "sidebar_primary": "#F1F5F9",
+      "sidebar_secondary": "#94A3B8"
+    },
+    "accents": {
+      "gold": "#F5B731",
+      "coral": "#FF6B6B",
+      "teal": "#00D4C8",
+      "green": "#39D98A",
+      "purple": "#A78BFA",
+      "slate": "#475569"
+    },
+    "borders": {
+      "default": "#E2E8F0",
+      "sidebar": "#1E293B"
+    }
+  },
+  "layout": {
+    "structure": "Fixed left sidebar (w-64) + Fluid main content area (ml-64)",
+    "spacing": {
+      "content_padding": "p-8 md:p-12",
+      "card_padding": "p-6",
+      "grid_gap": "gap-6"
+    },
+    "grid_system": {
+      "dashboard": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6",
+      "pain_points": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6",
+      "diagram": "flex flex-col md:flex-row items-center justify-center gap-8"
+    }
+  },
+  "components": {
+    "Sidebar": {
+      "path": "src/components/layout/Sidebar.js",
+      "style": "bg-[#0F172A] text-white w-64 fixed h-full flex flex-col border-r border-slate-800",
+      "nav_item": "flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors rounded-lg mx-2",
+      "nav_item_active": "bg-slate-800 text-white shadow-sm ring-1 ring-slate-700"
+    },
+    "StatCard": {
+      "path": "src/components/dashboard/StatCard.js",
+      "style": "bg-white border border-slate-200 rounded-xl shadow-sm p-6 flex flex-col gap-2 hover:shadow-md transition-shadow",
+      "variant_gold": "border-l-4 border-l-[#F5B731]",
+      "variant_coral": "border-l-4 border-l-[#FF6B6B]",
+      "variant_teal": "border-l-4 border-l-[#00D4C8]",
+      "variant_green": "border-l-4 border-l-[#39D98A]"
+    },
+    "PainPointCard": {
+      "path": "src/components/dashboard/PainPointCard.js",
+      "style": "bg-white border border-slate-200 rounded-xl shadow-sm p-6 relative overflow-hidden group hover:border-coral transition-colors",
+      "accent": "absolute left-0 top-0 bottom-0 w-1 bg-coral"
+    },
+    "FlowDiagram": {
+      "path": "src/components/dashboard/FlowDiagram.js",
+      "node": "bg-white border border-slate-300 text-slate-800 px-6 py-3 rounded-lg shadow-sm font-medium text-sm min-w-[120px] text-center",
+      "node_highlight": "bg-blue-50 border-blue-200 text-blue-700 ring-2 ring-blue-100",
+      "connector": "text-slate-400"
+    },
+    "FeedbackCard": {
+      "path": "src/components/dashboard/FeedbackCard.js",
+      "style": "bg-white border border-slate-200 rounded-xl shadow-sm p-6 flex flex-col gap-4 border-l-4 border-l-teal",
+      "quote": "text-slate-600 italic leading-relaxed",
+      "author": "flex items-center gap-3 mt-auto"
+    }
+  },
+  "assets": {
+    "icons": {
+      "library": "lucide-react",
+      "mapping": {
+        "Overview": "LayoutDashboard",
+        "Pain Points": "AlertCircle",
+        "As-Is Model": "GitMerge",
+        "To-Be Model": "Workflow",
+        "Stakeholder Feedback": "MessageSquare",
+        "Settings": "Settings",
+        "User": "User"
+      }
+    },
+    "images": [
+      {
+        "category": "headshots",
+        "urls": [
+          "https://images.unsplash.com/photo-1576558656222-ba66febe3dec?crop=entropy&cs=srgb&fm=jpg&q=85",
+          "https://images.unsplash.com/photo-1762522926157-bcc04bf0b10a?crop=entropy&cs=srgb&fm=jpg&q=85",
+          "https://images.unsplash.com/photo-1672685667592-0392f458f46f?crop=entropy&cs=srgb&fm=jpg&q=85",
+          "https://images.unsplash.com/photo-30004324/pexels-photo-30004324.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
+        ]
+      }
+    ]
+  },
+  "animations": {
+    "page_transition": "animate-in fade-in slide-in-from-right-8 duration-500 ease-in-out",
+    "card_hover": "transition-all duration-300 hover:-translate-y-1 hover:shadow-lg",
+    "sidebar_link": "transition-colors duration-200"
+  },
+  "instructions_to_main_agent": {
+    "step_1": "Update frontend/src/index.css with font imports and custom CSS variables for colors if needed (or just use arbitrary values for now).",
+    "step_2": "Create the Sidebar component with the exact requested navigation items.",
+    "step_3": "Build the 'Overview' page with the 4 stat cards (gold, coral, teal, green variants).",
+    "step_4": "Build the 'Pain Points' page using the specific card style.",
+    "step_5": "Build the 'As-Is' and 'To-Be' diagram components using HTML/CSS flexbox/grid layouts with arrows.",
+    "step_6": "Build the 'Stakeholder Feedback' page with a form (hook-form) and a list of feedback cards.",
+    "step_7": "Ensure routing works with React Router v6/v7."
+  },
+  "UNIVERSAL_GUIDELINES": [
+    "Do not use generic gradients.",
+    "Use 'Outfit' font for headings to give character.",
+    "Ensure the sidebar is fixed and always visible.",
+    "Use Lucide icons for all UI elements.",
+    "Maintain the specific color accents requested: Gold, Coral, Teal, Green, Purple."
+  ]
+}
