@@ -42,15 +42,18 @@ export const StakeholderFeedbackPanel = () => {
   const [editingId, setEditingId] = useState(null);
   const [editData, setEditData] = useState({ stakeholder_name: "", category: "", comment: "" });
   const [saving, setSaving] = useState(false);
+  const [stakeholders, setStakeholders] = useState([]);
 
   const fetchFeedback = useCallback(async () => {
     try {
-      const [itemsRes, summaryRes] = await Promise.all([
+      const [itemsRes, summaryRes, stakeholdersRes] = await Promise.all([
         axios.get(`${API}/feedback`),
         axios.get(`${API}/feedback/summary`),
+        axios.get(`${API}/stakeholders`),
       ]);
       setFeedbackItems(itemsRes.data);
       setSummary(summaryRes.data);
+      setStakeholders(stakeholdersRes.data);
     } catch (err) {
       console.error("Failed to fetch feedback:", err);
     }
@@ -148,8 +151,14 @@ export const StakeholderFeedbackPanel = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label className="text-sm font-medium text-slate-700 mb-1.5 block">Stakeholder Name</label>
-                <Input data-testid="input-stakeholder-name" placeholder="Enter name" value={formData.stakeholder_name}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, stakeholder_name: e.target.value }))} />
+                <Select value={formData.stakeholder_name} onValueChange={(val) => setFormData((prev) => ({ ...prev, stakeholder_name: val }))}>
+                  <SelectTrigger data-testid="input-stakeholder-name"><SelectValue placeholder="Select stakeholder" /></SelectTrigger>
+                  <SelectContent>
+                    {stakeholders.map((s) => (
+                      <SelectItem key={s.id} value={s.name}>{s.name}{s.position ? ` (${s.position})` : ""}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div>
                 <label className="text-sm font-medium text-slate-700 mb-1.5 block">Role</label>
