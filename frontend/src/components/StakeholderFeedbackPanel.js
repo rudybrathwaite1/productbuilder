@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { Send, MessageSquare, RefreshCw, Pencil, Trash2, X, Check, Reply, CornerDownRight } from "lucide-react";
+import { Send, MessageSquare, RefreshCw, Pencil, Trash2, X, Check, Reply, CornerDownRight, AlertCircle } from "lucide-react";
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -225,6 +225,7 @@ export const StakeholderFeedbackPanel = () => {
   const [formData, setFormData] = useState({ stakeholder_name: "", role: "Stakeholder", category: "", comment: "" });
   const [submitting, setSubmitting] = useState(false);
   const [stakeholders, setStakeholders] = useState([]);
+  const [showTicketModal, setShowTicketModal] = useState(false);
 
   const fetchFeedback = useCallback(async () => {
     try {
@@ -245,10 +246,14 @@ export const StakeholderFeedbackPanel = () => {
     e.preventDefault();
     if (!formData.stakeholder_name || !formData.category || !formData.comment) return;
     setSubmitting(true);
+    const category = formData.category;
     try {
       await axios.post(`${API}/feedback`, { ...formData, role: "Stakeholder" });
       setFormData({ stakeholder_name: "", role: "Stakeholder", category: "", comment: "" });
       await fetchFeedback();
+      if (category === "Bug" || category === "Enhancement") {
+        setShowTicketModal(true);
+      }
     } catch (err) { console.error(err); }
     setSubmitting(false);
   };
@@ -333,6 +338,28 @@ export const StakeholderFeedbackPanel = () => {
         <div className="text-center py-12 text-slate-400" data-testid="no-feedback">
           <MessageSquare className="w-10 h-10 mx-auto mb-3 opacity-40" />
           <p className="text-sm">No feedback submitted yet. Use the form above to get started.</p>
+        </div>
+      )}
+
+      {/* Bug/Enhancement Ticket Modal */}
+      {showTicketModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" data-testid="ticket-modal-overlay">
+          <div className="bg-white rounded-xl shadow-xl max-w-md w-full mx-4 p-6" data-testid="ticket-modal">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-full bg-amber-50 flex items-center justify-center">
+                <AlertCircle className="w-5 h-5 text-amber-600" />
+              </div>
+              <h3 className="text-lg font-semibold text-slate-800 font-['Outfit']">Action Required</h3>
+            </div>
+            <p className="text-sm text-slate-600 leading-relaxed mb-6">
+              For bugs or enhancement requests, please submit a ticket to{" "}
+              <a href="mailto:salesforce@usa.edu" className="text-[#00D4C8] font-semibold hover:underline">salesforce@usa.edu</a>.
+              The IT team will review and prioritize the request based on urgency and impact.
+            </p>
+            <Button onClick={() => setShowTicketModal(false)} className="w-full bg-[#0F172A] hover:bg-slate-800 text-white" data-testid="ticket-modal-agree-btn">
+              Agree
+            </Button>
+          </div>
         </div>
       )}
     </div>
