@@ -4,7 +4,7 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Save, Plus, Trash2, Loader2, Check, FolderPlus } from "lucide-react";
+import { Save, Plus, Trash2, Loader2, Check, FolderPlus, Pencil, X } from "lucide-react";
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -18,6 +18,8 @@ export const CurrentFieldMapping = () => {
   const [savedRows, setSavedRows] = useState({});
   const [newSectionName, setNewSectionName] = useState("");
   const [activeSection, setActiveSection] = useState(null);
+  const [editingSection, setEditingSection] = useState(null);
+  const [editSectionValue, setEditSectionValue] = useState("");
 
   const fetchRows = useCallback(async (tab) => {
     setLoading(true);
@@ -98,6 +100,27 @@ export const CurrentFieldMapping = () => {
     } catch (err) {
       console.error("Failed to delete:", err);
     }
+  };
+
+  const renameSection = async (oldName, newName) => {
+    const trimmed = newName.trim();
+    if (!trimmed || trimmed === oldName) {
+      setEditingSection(null);
+      return;
+    }
+    const affectedRows = rows.filter((r) => (r.section || "Other") === oldName);
+    try {
+      await Promise.all(
+        affectedRows.map((r) => axios.patch(`${API}/mappings/${r.id}`, { section: trimmed }))
+      );
+      setRows((prev) =>
+        prev.map((r) => (r.section || "Other") === oldName ? { ...r, section: trimmed } : r)
+      );
+      if (activeSection === oldName) setActiveSection(trimmed);
+    } catch (err) {
+      console.error("Failed to rename section:", err);
+    }
+    setEditingSection(null);
   };
 
   // Get unique section names for filter bubbles
@@ -187,9 +210,48 @@ export const CurrentFieldMapping = () => {
             <Card key={sectionName} className="border border-slate-200 shadow-sm bg-white mb-4" data-testid={`section-${sectionName}`}>
               <CardContent className="p-0">
                 <div className="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center gap-2">
-                  <Badge variant="secondary" className="bg-slate-200 text-slate-700 font-semibold">
-                    {sectionName}
-                  </Badge>
+                  {editingSection === sectionName ? (
+                    <div className="flex items-center gap-2">
+                      <Input
+                        value={editSectionValue}
+                        onChange={(e) => setEditSectionValue(e.target.value)}
+                        className="h-7 text-xs font-semibold w-48"
+                        autoFocus
+                        data-testid={`edit-section-input-${sectionName}`}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") renameSection(sectionName, editSectionValue);
+                          if (e.key === "Escape") setEditingSection(null);
+                        }}
+                      />
+                      <button
+                        onClick={() => renameSection(sectionName, editSectionValue)}
+                        className="p-1 rounded hover:bg-green-100 text-green-600 transition-colors"
+                        data-testid={`save-section-name-${sectionName}`}
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => setEditingSection(null)}
+                        className="p-1 rounded hover:bg-slate-200 text-slate-400 transition-colors"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2 group/header">
+                      <Badge variant="secondary" className="bg-slate-200 text-slate-700 font-semibold">
+                        {sectionName}
+                      </Badge>
+                      <button
+                        onClick={() => { setEditingSection(sectionName); setEditSectionValue(sectionName); }}
+                        className="p-1 rounded hover:bg-slate-200 text-slate-400 hover:text-slate-600 transition-colors opacity-0 group-hover/header:opacity-100"
+                        title="Rename section"
+                        data-testid={`rename-section-${sectionName}`}
+                      >
+                        <Pencil className="w-3 h-3" />
+                      </button>
+                    </div>
+                  )}
                   <span className="text-xs text-slate-400">{sectionRows.length} fields</span>
                 </div>
                 <div className="overflow-x-auto">
