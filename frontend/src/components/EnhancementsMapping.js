@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { Save, Plus, Trash2, Loader2, Check, Sparkles } from "lucide-react";
+import { Save, Plus, Trash2, Loader2, Check, Sparkles, FolderPlus } from "lucide-react";
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -24,6 +24,7 @@ export const EnhancementsMapping = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState({});
   const [savedRows, setSavedRows] = useState({});
+  const [newSectionName, setNewSectionName] = useState("");
 
   const fetchRows = useCallback(async (tab) => {
     setLoading(true);
@@ -65,20 +66,38 @@ export const EnhancementsMapping = () => {
     setSaving((prev) => ({ ...prev, [row.id]: false }));
   };
 
-  const addRow = async () => {
+  const addRowToSection = async (sectionName) => {
     try {
       const res = await axios.post(`${API}/mappings/${activeTab}`, {
-        section: "",
+        section: sectionName,
         cas_label: "",
         cas_api_field: "",
         sf_object: "Lead",
         sf_field: "",
-        logic: "",
         enhancement_status: "New Enhancement",
       });
       setRows((prev) => [...prev, res.data]);
     } catch (err) {
       console.error("Failed to add row:", err);
+    }
+  };
+
+  const createNewSection = async () => {
+    const name = newSectionName.trim();
+    if (!name) return;
+    try {
+      const res = await axios.post(`${API}/mappings/${activeTab}`, {
+        section: name,
+        cas_label: "",
+        cas_api_field: "",
+        sf_object: "Lead",
+        sf_field: "",
+        enhancement_status: "New Enhancement",
+      });
+      setRows((prev) => [...prev, res.data]);
+      setNewSectionName("");
+    } catch (err) {
+      console.error("Failed to create section:", err);
     }
   };
 
@@ -276,19 +295,49 @@ export const EnhancementsMapping = () => {
                       </tbody>
                     </table>
                   </div>
-                </CardContent>
-              </Card>
+                {/* Add row within section */}
+                <div className="px-5 py-2.5 border-t border-slate-100">
+                  <button
+                    onClick={() => addRowToSection(sectionName)}
+                    className="flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-blue-600 transition-colors"
+                    data-testid={`enh-add-row-section-${sectionName}`}
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Add row to {sectionName}
+                  </button>
+                </div>
+              </CardContent>
+            </Card>
             );
           })}
 
-          <Button
-            onClick={addRow}
-            className="mt-6 bg-blue-600 hover:bg-blue-700 text-white shadow-sm"
-            data-testid="add-enhancement-row-btn"
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            Add New Row
-          </Button>
+          {/* Create new section */}
+          <Card className="border border-dashed border-blue-300 shadow-sm bg-white mt-4" data-testid="enh-new-section-card">
+            <CardContent className="p-5">
+              <div className="flex items-center gap-3">
+                <FolderPlus className="w-5 h-5 text-blue-400 flex-shrink-0" />
+                <Input
+                  value={newSectionName}
+                  onChange={(e) => setNewSectionName(e.target.value)}
+                  placeholder="Enter new section name..."
+                  className="h-9 text-sm flex-1"
+                  data-testid="enh-new-section-name-input"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") createNewSection();
+                  }}
+                />
+                <Button
+                  onClick={createNewSection}
+                  disabled={!newSectionName.trim()}
+                  className="bg-blue-600 hover:bg-blue-700 text-white shadow-sm"
+                  data-testid="enh-create-section-btn"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Create Section
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         </>
       )}
     </div>

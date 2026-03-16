@@ -4,7 +4,7 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Save, Plus, Trash2, Loader2, Check } from "lucide-react";
+import { Save, Plus, Trash2, Loader2, Check, FolderPlus } from "lucide-react";
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -16,6 +16,7 @@ export const CurrentFieldMapping = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState({});
   const [savedRows, setSavedRows] = useState({});
+  const [newSectionName, setNewSectionName] = useState("");
 
   const fetchRows = useCallback(async (tab) => {
     setLoading(true);
@@ -56,19 +57,36 @@ export const CurrentFieldMapping = () => {
     setSaving((prev) => ({ ...prev, [row.id]: false }));
   };
 
-  const addRow = async () => {
+  const addRowToSection = async (sectionName) => {
     try {
       const res = await axios.post(`${API}/mappings/${activeTab}`, {
-        section: "",
+        section: sectionName,
         cas_label: "",
         cas_api_field: "",
         sf_object: "Lead",
         sf_field: "",
-        logic: "",
       });
       setRows((prev) => [...prev, res.data]);
     } catch (err) {
       console.error("Failed to add row:", err);
+    }
+  };
+
+  const createNewSection = async () => {
+    const name = newSectionName.trim();
+    if (!name) return;
+    try {
+      const res = await axios.post(`${API}/mappings/${activeTab}`, {
+        section: name,
+        cas_label: "",
+        cas_api_field: "",
+        sf_object: "Lead",
+        sf_field: "",
+      });
+      setRows((prev) => [...prev, res.data]);
+      setNewSectionName("");
+    } catch (err) {
+      console.error("Failed to create section:", err);
     }
   };
 
@@ -224,18 +242,48 @@ export const CurrentFieldMapping = () => {
                     </tbody>
                   </table>
                 </div>
+                {/* Add row within section */}
+                <div className="px-5 py-2.5 border-t border-slate-100">
+                  <button
+                    onClick={() => addRowToSection(sectionName)}
+                    className="flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-slate-600 transition-colors"
+                    data-testid={`add-row-section-${sectionName}`}
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Add row to {sectionName}
+                  </button>
+                </div>
               </CardContent>
             </Card>
           ))}
 
-          <Button
-            onClick={addRow}
-            className="mt-6 bg-[#0F172A] hover:bg-slate-800 text-white shadow-sm"
-            data-testid="add-mapping-row-btn"
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            Add New Row
-          </Button>
+          {/* Create new section */}
+          <Card className="border border-dashed border-slate-300 shadow-sm bg-white mt-4" data-testid="new-section-card">
+            <CardContent className="p-5">
+              <div className="flex items-center gap-3">
+                <FolderPlus className="w-5 h-5 text-slate-400 flex-shrink-0" />
+                <Input
+                  value={newSectionName}
+                  onChange={(e) => setNewSectionName(e.target.value)}
+                  placeholder="Enter new section name..."
+                  className="h-9 text-sm flex-1"
+                  data-testid="new-section-name-input"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") createNewSection();
+                  }}
+                />
+                <Button
+                  onClick={createNewSection}
+                  disabled={!newSectionName.trim()}
+                  className="bg-[#0F172A] hover:bg-slate-800 text-white shadow-sm"
+                  data-testid="create-section-btn"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Create Section
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         </>
       )}
     </div>
