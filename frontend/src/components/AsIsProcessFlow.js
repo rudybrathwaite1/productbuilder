@@ -40,20 +40,6 @@ export const AsIsProcessFlow = () => {
           </div>
         </CardContent>
       </Card>
-
-      <Card className="border border-slate-200 shadow-sm bg-white mt-6">
-        <CardContent className="p-6">
-          <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4">Key Issues</h3>
-          <ul className="space-y-3">
-            {["3 manual steps create bottleneck", "Advisor copies data field-by-field from CAS to Salesforce", "Prerequisites review gets less focus due to data entry overhead", "Applications sit in queue longer"].map((item, i) => (
-              <li key={i} className="flex items-start gap-3 text-sm text-slate-600">
-                <span className="w-1.5 h-1.5 rounded-full bg-red-400 mt-2 flex-shrink-0" />
-                {item}
-              </li>
-            ))}
-          </ul>
-        </CardContent>
-      </Card>
     </div>
   );
 };
