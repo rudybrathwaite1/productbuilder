@@ -47,7 +47,6 @@ export const CurrentFieldMapping = () => {
         cas_api_field: row.cas_api_field,
         sf_object: row.sf_object,
         sf_field: row.sf_field,
-        logic: row.logic,
       });
       setSavedRows((prev) => ({ ...prev, [row.id]: true }));
       setTimeout(() => setSavedRows((prev) => ({ ...prev, [row.id]: false })), 1500);
@@ -147,13 +146,12 @@ export const CurrentFieldMapping = () => {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-slate-100">
-                        <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[140px]">CAS Section</th>
-                        <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[180px]">CAS Label</th>
-                        <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[180px]">CAS API Field</th>
-                        <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[100px]">SF Object</th>
-                        <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[200px]">SF Field</th>
-                        <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Logic</th>
-                        <th className="px-2 py-2.5 w-[80px]"></th>
+                        <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[15%]">CAS Section</th>
+                        <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[22%]">CAS Label</th>
+                        <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[22%]">CAS API Field</th>
+                        <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[12%]">SF Object</th>
+                        <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[22%]">SF Field</th>
+                        <th className="px-2 py-2.5 w-[70px]"></th>
                       </tr>
                     </thead>
                     <tbody>
@@ -195,14 +193,6 @@ export const CurrentFieldMapping = () => {
                             />
                           </td>
                           <td className="px-2 py-1.5">
-                            <Input
-                              value={row.logic}
-                              onChange={(e) => handleCellChange(row.id, "logic", e.target.value)}
-                              className="h-8 text-xs border-transparent bg-transparent hover:border-slate-200 focus:border-slate-300 focus:bg-white text-amber-700"
-                              placeholder="—"
-                            />
-                          </td>
-                          <td className="px-2 py-1.5">
                             <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                               <button
                                 onClick={() => saveRow(row)}
@@ -240,12 +230,11 @@ export const CurrentFieldMapping = () => {
 
           <Button
             onClick={addRow}
-            variant="outline"
-            className="mt-4 border-dashed border-slate-300 text-slate-500 hover:text-slate-700 hover:border-slate-400"
+            className="mt-6 bg-[#0F172A] hover:bg-slate-800 text-white shadow-sm"
             data-testid="add-mapping-row-btn"
           >
             <Plus className="w-4 h-4 mr-2" />
-            Add Row
+            Add New Row
           </Button>
         </>
       )}

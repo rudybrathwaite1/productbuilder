@@ -55,7 +55,6 @@ export const EnhancementsMapping = () => {
         cas_api_field: row.cas_api_field,
         sf_object: row.sf_object,
         sf_field: row.sf_field,
-        logic: row.logic,
         enhancement_status: row.enhancement_status,
       });
       setSavedRows((prev) => ({ ...prev, [row.id]: true }));
@@ -172,14 +171,13 @@ export const EnhancementsMapping = () => {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-slate-100">
-                          <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[130px]">CAS Section</th>
-                          <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[160px]">CAS Label</th>
-                          <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[160px]">CAS API Field</th>
-                          <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[90px]">SF Object</th>
-                          <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[180px]">SF Field</th>
-                          <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Logic</th>
-                          <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[155px]">Status</th>
-                          <th className="px-2 py-2.5 w-[80px]"></th>
+                          <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[14%]">CAS Section</th>
+                          <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[18%]">CAS Label</th>
+                          <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[18%]">CAS API Field</th>
+                          <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[10%]">SF Object</th>
+                          <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[20%]">SF Field</th>
+                          <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[145px]">Status</th>
+                          <th className="px-2 py-2.5 w-[70px]"></th>
                         </tr>
                       </thead>
                       <tbody>
@@ -226,14 +224,6 @@ export const EnhancementsMapping = () => {
                                   value={row.sf_field}
                                   onChange={(e) => handleCellChange(row.id, "sf_field", e.target.value)}
                                   className="h-8 text-xs font-mono text-blue-700 border-transparent bg-transparent hover:border-slate-200 focus:border-slate-300 focus:bg-white"
-                                />
-                              </td>
-                              <td className="px-2 py-1.5">
-                                <Input
-                                  value={row.logic}
-                                  onChange={(e) => handleCellChange(row.id, "logic", e.target.value)}
-                                  className="h-8 text-xs border-transparent bg-transparent hover:border-slate-200 focus:border-slate-300 focus:bg-white text-amber-700"
-                                  placeholder="—"
                                 />
                               </td>
                               <td className="px-2 py-1.5">
@@ -293,12 +283,11 @@ export const EnhancementsMapping = () => {
 
           <Button
             onClick={addRow}
-            variant="outline"
-            className="mt-4 border-dashed border-blue-300 text-blue-500 hover:text-blue-700 hover:border-blue-400 hover:bg-blue-50/50"
+            className="mt-6 bg-blue-600 hover:bg-blue-700 text-white shadow-sm"
             data-testid="add-enhancement-row-btn"
           >
             <Plus className="w-4 h-4 mr-2" />
-            Add Enhancement Row
+            Add New Row
           </Button>
         </>
       )}
