@@ -81,7 +81,7 @@ class PainPoint(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     title: str
     description: str
-    status: str = "Not Started"
+    status: str = "Solution Out of Scope"
     order: int = 0
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 

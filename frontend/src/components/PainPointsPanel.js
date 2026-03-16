@@ -11,12 +11,12 @@ import axios from "axios";
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const statusConfig = {
-  "Not Started": { border: "border-l-[#FF6B6B]", badge: "bg-red-50 text-red-700 border-red-200", dot: "bg-red-500" },
-  "In Progress": { border: "border-l-[#F5B731]", badge: "bg-amber-50 text-amber-700 border-amber-200", dot: "bg-amber-500" },
-  Completed: { border: "border-l-[#39D98A]", badge: "bg-green-50 text-green-700 border-green-200", dot: "bg-green-500" },
+  "Solution Out of Scope": { border: "border-l-[#FF6B6B]", badge: "bg-red-50 text-red-700 border-red-200", dot: "bg-red-500" },
+  "Solution In Scope": { border: "border-l-[#F5B731]", badge: "bg-amber-50 text-amber-700 border-amber-200", dot: "bg-amber-500" },
+  "Solution Completed": { border: "border-l-[#39D98A]", badge: "bg-green-50 text-green-700 border-green-200", dot: "bg-green-500" },
 };
 
-const statusCycle = { "Not Started": "In Progress", "In Progress": "Completed", Completed: "Not Started" };
+const statusCycle = { "Solution Out of Scope": "Solution In Scope", "Solution In Scope": "Solution Completed", "Solution Completed": "Solution Out of Scope" };
 
 export const PainPointsPanel = () => {
   const [points, setPoints] = useState([]);
@@ -74,9 +74,9 @@ export const PainPointsPanel = () => {
 
   const counts = {
     total: points.length,
-    "Not Started": points.filter((p) => p.status === "Not Started").length,
-    "In Progress": points.filter((p) => p.status === "In Progress").length,
-    Completed: points.filter((p) => p.status === "Completed").length,
+    "Solution Out of Scope": points.filter((p) => p.status === "Solution Out of Scope").length,
+    "Solution In Scope": points.filter((p) => p.status === "Solution In Scope").length,
+    "Solution Completed": points.filter((p) => p.status === "Solution Completed").length,
   };
 
   return (
@@ -98,7 +98,7 @@ export const PainPointsPanel = () => {
         <Badge className="bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-100">
           {counts.total} Total
         </Badge>
-        {["Not Started", "In Progress", "Completed"].map((s) => {
+        {["Solution Out of Scope", "Solution In Scope", "Solution Completed"].map((s) => {
           const cfg = statusConfig[s];
           return (
             <Badge key={s} className={`${cfg.badge} border hover:opacity-90`}>
@@ -116,7 +116,7 @@ export const PainPointsPanel = () => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5" data-testid="pain-points-grid">
           {points.map((point, i) => {
-            const cfg = statusConfig[point.status] || statusConfig["Not Started"];
+            const cfg = statusConfig[point.status] || statusConfig["Solution Out of Scope"];
             return (
               <Card
                 key={point.id}
