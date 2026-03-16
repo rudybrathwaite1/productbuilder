@@ -1,28 +1,34 @@
 # CAS Enhancements PRD - Project Documentation
 
 ## Original Problem Statement
-Build a single-page web app called CAS Enhancements PRD with a fixed left sidebar navigation and animated content panels, featuring 5+ sections: Overview, Pain Points, As-Is Model (with Current Field Mapping sub-page), To-Be Model (with Enhancements sub-page), and Stakeholder Feedback.
+Build a single-page web app called CAS Enhancements PRD with a fixed left sidebar navigation and animated content panels. The app evolved from a 5-section PRD viewer to a full management tool with 11 sections.
 
 ## Architecture
 - **Frontend**: React + Tailwind CSS + shadcn/ui components
 - **Backend**: FastAPI with MongoDB (motor async driver)
-- **Database**: MongoDB (feedback + mappings collections)
+- **Database**: MongoDB (multiple collections)
 
-## What's Been Implemented (March 2026)
-- Full sidebar navigation with dark navy theme and expandable sub-items
-- All 5 original content panels with smooth transitions
-- **Current Field Mapping**: Editable table with 4 tabs (FLSA, CASM, TXAU, TXDA), data from CSDCAS Excel, grouped by section
-- **Enhancements Mapping**: Same editable table + Status dropdown (Current/New Enhancement) with counters
-- Backend CRUD API for feedback (POST, GET, PATCH, GET summary)
-- Backend CRUD API for mappings (GET, POST, PATCH, DELETE, seed)
-- Auto-seeding from Excel data on first access
-- MongoDB persistence for all data
+## What's Been Implemented
+- 11-item sidebar navigation: Dashboard, Overview, Stakeholders, As-Is Process Flow, As-Is Field Mapping, To-Be Process Flow, To-Be Field Mapping, To-Be Enhancements, UAT, Go/No-Go, Stakeholder Communications
+- Editable field mapping tables with tabs (FLSA, CASM, TXAU, TXDA)
+- Pain Points management with status toggles
+- Requirements (To-Be Enhancements) CRUD
+- UAT items CRUD (mirrors Requirements)
+- Stakeholders management
+- Go/No-Go voting with inline edit support (March 16, 2026)
+- Stakeholder Feedback/Communications
+- Dashboard with summary stats
+- Process flow diagrams (As-Is and To-Be)
+- Auto-seeding from Excel data
 
-## Testing Results
-- Backend: 100% pass rate (23/23 tests)
-- Frontend: 95% pass rate
+## Key API Endpoints
+- `/api/dashboard`, `/api/painpoints`, `/api/requirements`, `/api/uat`
+- `/api/stakeholders`, `/api/gonogo`, `/api/feedback`
+- `/api/mappings/{tab}`, `/api/mappings/tabs`
 
 ## Prioritized Backlog
-- P0: All core features complete
-- P1: Export PRD/mappings as PDF, bulk save for mappings
-- P2: Dark mode, search/filter, analytics
+- P1: Investigate recurring frontend test failures (95% pass rate)
+- P1: Define Stakeholder Communications functionality
+- P2: Refactor duplicate components (CurrentFieldMapping/ToBeFieldMapping, RequirementsPanel/UATPanel)
+- P2: Export PRD/mappings as PDF, bulk save
+- P3: Dark mode, search/filter, analytics

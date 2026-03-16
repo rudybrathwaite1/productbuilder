@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ThumbsUp, ThumbsDown, Loader2, Send } from "lucide-react";
+import { ThumbsUp, ThumbsDown, Loader2, Send, Pencil, X, Check } from "lucide-react";
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -18,6 +18,33 @@ export const GoNoGoPanel = () => {
   const [vote, setVote] = useState("");
   const [comment, setComment] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [editVote, setEditVote] = useState("");
+  const [editComment, setEditComment] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const startEdit = (v) => {
+    setEditingId(v.id);
+    setEditVote(v.vote);
+    setEditComment(v.comment || "");
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setEditVote("");
+    setEditComment("");
+  };
+
+  const saveEdit = async (vid) => {
+    setSaving(true);
+    try {
+      await axios.patch(`${API}/gonogo/${vid}`, { vote: editVote, comment: editComment });
+      cancelEdit();
+      const r = await axios.get(`${API}/gonogo`);
+      setVotes(r.data);
+    } catch (e) { console.error(e); }
+    setSaving(false);
+  };
 
   const fetchData = useCallback(async () => {
     try {
@@ -129,17 +156,52 @@ export const GoNoGoPanel = () => {
           <div className="flex flex-col gap-3" data-testid="gonogo-votes-list">
             {votes.map((v) => (
               <Card key={v.id} className={`border shadow-sm bg-white border-l-4 ${v.vote === "Go" ? "border-l-green-500" : "border-l-red-500"}`} data-testid={`gonogo-vote-${v.id}`}>
-                <CardContent className="p-5 flex items-start justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className={`w-9 h-9 rounded-full flex items-center justify-center ${v.vote === "Go" ? "bg-green-50" : "bg-red-50"}`}>
-                      {v.vote === "Go" ? <ThumbsUp className="w-4 h-4 text-green-600" /> : <ThumbsDown className="w-4 h-4 text-red-600" />}
+                <CardContent className="p-5">
+                  {editingId === v.id ? (
+                    <div className="space-y-3" data-testid={`gonogo-edit-form-${v.id}`}>
+                      <div className="flex items-center justify-between">
+                        <p className="text-sm font-semibold text-slate-800">Editing: {v.stakeholder_name}</p>
+                        <button onClick={cancelEdit} className="text-slate-400 hover:text-slate-600 transition-colors" data-testid="gonogo-edit-cancel">
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+                      <div className="flex gap-3">
+                        <button onClick={() => setEditVote("Go")} data-testid="gonogo-edit-vote-go"
+                          className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg border-2 text-sm font-semibold transition-all ${editVote === "Go" ? "border-green-500 bg-green-50 text-green-700" : "border-slate-200 text-slate-400 hover:border-green-300"}`}>
+                          <ThumbsUp className="w-4 h-4" /> Go
+                        </button>
+                        <button onClick={() => setEditVote("No Go")} data-testid="gonogo-edit-vote-nogo"
+                          className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg border-2 text-sm font-semibold transition-all ${editVote === "No Go" ? "border-red-500 bg-red-50 text-red-700" : "border-slate-200 text-slate-400 hover:border-red-300"}`}>
+                          <ThumbsDown className="w-4 h-4" /> No Go
+                        </button>
+                      </div>
+                      <Textarea placeholder="Comment (optional)" rows={2} value={editComment} onChange={(e) => setEditComment(e.target.value)} data-testid="gonogo-edit-comment" />
+                      <div className="flex gap-2">
+                        <Button onClick={() => saveEdit(v.id)} disabled={saving || !editVote} size="sm" className="bg-[#0F172A] hover:bg-slate-800 text-white" data-testid="gonogo-edit-save">
+                          <Check className="w-4 h-4 mr-1" />{saving ? "Saving..." : "Save"}
+                        </Button>
+                        <Button onClick={cancelEdit} variant="outline" size="sm" data-testid="gonogo-edit-cancel-btn">Cancel</Button>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-sm font-semibold text-slate-800">{v.stakeholder_name}</p>
-                      {v.comment && <p className="text-xs text-slate-500 mt-0.5">{v.comment}</p>}
+                  ) : (
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-9 h-9 rounded-full flex items-center justify-center ${v.vote === "Go" ? "bg-green-50" : "bg-red-50"}`}>
+                          {v.vote === "Go" ? <ThumbsUp className="w-4 h-4 text-green-600" /> : <ThumbsDown className="w-4 h-4 text-red-600" />}
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold text-slate-800">{v.stakeholder_name}</p>
+                          {v.comment && <p className="text-xs text-slate-500 mt-0.5">{v.comment}</p>}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button onClick={() => startEdit(v)} className="p-1.5 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all" data-testid={`gonogo-edit-btn-${v.id}`}>
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <Badge className={`${v.vote === "Go" ? "bg-green-50 text-green-700 border-green-200" : "bg-red-50 text-red-700 border-red-200"} border font-semibold`}>{v.vote}</Badge>
+                      </div>
                     </div>
-                  </div>
-                  <Badge className={`${v.vote === "Go" ? "bg-green-50 text-green-700 border-green-200" : "bg-red-50 text-red-700 border-red-200"} border font-semibold`}>{v.vote}</Badge>
+                  )}
                 </CardContent>
               </Card>
             ))}
