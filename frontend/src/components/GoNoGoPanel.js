@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ThumbsUp, ThumbsDown, Loader2, Send, Pencil, X, Check } from "lucide-react";
+import { ThumbsUp, ThumbsDown, Loader2, Send, Pencil, X, Check, Trash2 } from "lucide-react";
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -44,6 +44,14 @@ export const GoNoGoPanel = () => {
       setVotes(r.data);
     } catch (e) { console.error(e); }
     setSaving(false);
+  };
+
+  const deleteVote = async (vid) => {
+    try {
+      await axios.delete(`${API}/gonogo/${vid}`);
+      const r = await axios.get(`${API}/gonogo`);
+      setVotes(r.data);
+    } catch (e) { console.error(e); }
   };
 
   const fetchData = useCallback(async () => {
@@ -197,6 +205,9 @@ export const GoNoGoPanel = () => {
                       <div className="flex items-center gap-2">
                         <button onClick={() => startEdit(v)} className="p-1.5 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all" data-testid={`gonogo-edit-btn-${v.id}`}>
                           <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button onClick={() => deleteVote(v.id)} className="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all" data-testid={`gonogo-delete-btn-${v.id}`}>
+                          <Trash2 className="w-3.5 h-3.5" />
                         </button>
                         <Badge className={`${v.vote === "Go" ? "bg-green-50 text-green-700 border-green-200" : "bg-red-50 text-red-700 border-red-200"} border font-semibold`}>{v.vote}</Badge>
                       </div>
