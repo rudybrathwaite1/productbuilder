@@ -47,30 +47,6 @@ export const ToBeProcessFlow = () => {
           </div>
         </CardContent>
       </Card>
-
-      <Card className="border border-slate-200 shadow-sm bg-white" data-testid="tobe-pipeline">
-        <CardContent className="p-6">
-          <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-5">Automation Rules Pipeline</h3>
-          <div className="flex flex-col gap-4">
-            {pipelineRules.map((rule) => (
-              <div key={rule.id} className="pipeline-row border-l-4" style={{ borderLeftColor: rule.color }} data-testid={`pipeline-rule-${rule.id}`}>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs text-slate-400 font-medium mb-1">Source</p>
-                  <code className="mono-field text-xs break-all">{rule.source}</code>
-                </div>
-                <div className="flex flex-col items-center gap-1 flex-shrink-0 px-2">
-                  <ArrowRight className="w-4 h-4 text-slate-300" />
-                  <Badge className={`${rule.bgColor} ${rule.borderColor} border text-slate-700 text-[11px] font-medium whitespace-nowrap hover:${rule.bgColor}`}>{rule.rule}</Badge>
-                </div>
-                <div className="flex-1 min-w-0 text-right">
-                  <p className="text-xs text-slate-400 font-medium mb-1">Salesforce</p>
-                  <code className="sf-field text-xs">{rule.dest}</code>
-                </div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 };
