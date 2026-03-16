@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { Send, MessageSquare, RefreshCw, Pencil, Trash2, X, Check } from "lucide-react";
+import { Send, MessageSquare, RefreshCw, Pencil, Trash2, X, Check, Reply, CornerDownRight } from "lucide-react";
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -29,19 +29,201 @@ const statusColors = {
 
 const statusCycle = { Open: "In Review", "In Review": "Resolved", Resolved: "Open" };
 
+const formatTimestamp = (ts) => {
+  const date = new Date(ts);
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" });
+};
+
+const FeedbackCard = ({ item, stakeholders, onRefresh }) => {
+  const [editingId, setEditingId] = useState(null);
+  const [editData, setEditData] = useState({});
+  const [saving, setSaving] = useState(false);
+  const [replyOpen, setReplyOpen] = useState(false);
+  const [replies, setReplies] = useState([]);
+  const [replyAuthor, setReplyAuthor] = useState("");
+  const [replyComment, setReplyComment] = useState("");
+  const [replySubmitting, setReplySubmitting] = useState(false);
+  const [showReplies, setShowReplies] = useState(false);
+
+  const fetchReplies = useCallback(async () => {
+    try {
+      const r = await axios.get(`${API}/feedback/${item.id}/replies`);
+      setReplies(r.data);
+    } catch (e) { console.error(e); }
+  }, [item.id]);
+
+  useEffect(() => { fetchReplies(); }, [fetchReplies]);
+
+  const catColor = categoryColors[item.category] || categoryColors.Enhancement;
+  const statColor = statusColors[item.status] || statusColors.Open;
+
+  const startEdit = () => {
+    setEditingId(item.id);
+    setEditData({ stakeholder_name: item.stakeholder_name, category: item.category, comment: item.comment });
+  };
+
+  const cancelEdit = () => { setEditingId(null); setEditData({}); };
+
+  const saveEdit = async () => {
+    setSaving(true);
+    try { await axios.patch(`${API}/feedback/${item.id}`, editData); cancelEdit(); onRefresh(); } catch (e) { console.error(e); }
+    setSaving(false);
+  };
+
+  const deleteFeedback = async () => {
+    try { await axios.delete(`${API}/feedback/${item.id}`); onRefresh(); } catch (e) { console.error(e); }
+  };
+
+  const cycleStatus = async () => {
+    try { await axios.patch(`${API}/feedback/${item.id}/status`, { status: statusCycle[item.status] }); onRefresh(); } catch (e) { console.error(e); }
+  };
+
+  const submitReply = async () => {
+    if (!replyAuthor || !replyComment.trim()) return;
+    setReplySubmitting(true);
+    try {
+      await axios.post(`${API}/feedback/${item.id}/replies`, { author_name: replyAuthor, comment: replyComment });
+      setReplyComment("");
+      setReplyOpen(false);
+      setShowReplies(true);
+      await fetchReplies();
+    } catch (e) { console.error(e); }
+    setReplySubmitting(false);
+  };
+
+  const deleteReply = async (rid) => {
+    try { await axios.delete(`${API}/feedback/replies/${rid}`); await fetchReplies(); } catch (e) { console.error(e); }
+  };
+
+  return (
+    <Card className="border border-slate-200 shadow-sm bg-white hover:shadow-md transition-all duration-300" data-testid={`feedback-card-${item.id}`}>
+      <CardContent className="p-5">
+        {editingId === item.id ? (
+          <div className="space-y-3" data-testid={`feedback-edit-form-${item.id}`}>
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-semibold text-slate-800">Editing Feedback</p>
+              <button onClick={cancelEdit} className="text-slate-400 hover:text-slate-600"><X className="w-4 h-4" /></button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs font-medium text-slate-500 mb-1 block">Name</label>
+                <Input value={editData.stakeholder_name} onChange={(e) => setEditData(p => ({ ...p, stakeholder_name: e.target.value }))} data-testid="feedback-edit-name" />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-slate-500 mb-1 block">Category</label>
+                <Select value={editData.category} onValueChange={(val) => setEditData(p => ({ ...p, category: val }))}>
+                  <SelectTrigger data-testid="feedback-edit-category"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Bug">Bug</SelectItem>
+                    <SelectItem value="Enhancement">Enhancement</SelectItem>
+                    <SelectItem value="Concern">Concern</SelectItem>
+                    <SelectItem value="Approval">Approval</SelectItem>
+                    <SelectItem value="Question">Question</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <Textarea value={editData.comment} onChange={(e) => setEditData(p => ({ ...p, comment: e.target.value }))} rows={3} data-testid="feedback-edit-comment" />
+            <div className="flex gap-2">
+              <Button onClick={saveEdit} disabled={saving} size="sm" className="bg-[#0F172A] hover:bg-slate-800 text-white" data-testid="feedback-edit-save">
+                <Check className="w-4 h-4 mr-1" />{saving ? "Saving..." : "Save"}
+              </Button>
+              <Button onClick={cancelEdit} variant="outline" size="sm">Cancel</Button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="flex items-start justify-between gap-4 mb-3">
+              <div className="flex items-center gap-3 flex-wrap">
+                <span className="text-base font-semibold text-slate-800 font-['Outfit']">{item.stakeholder_name}</span>
+                <Badge className="bg-teal-50 text-teal-700 border-teal-200 border text-xs">Stakeholder</Badge>
+                <Badge className={`${catColor.bg} ${catColor.text} ${catColor.border} border text-xs`}>{item.category}</Badge>
+              </div>
+              <div className="flex items-center gap-2">
+                <button onClick={startEdit} className="p-1.5 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all" data-testid={`feedback-edit-btn-${item.id}`}>
+                  <Pencil className="w-3.5 h-3.5" />
+                </button>
+                <button onClick={deleteFeedback} className="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all" data-testid={`feedback-delete-btn-${item.id}`}>
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+                <button onClick={cycleStatus}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold ${statColor.bg} ${statColor.text} flex items-center gap-1.5 border border-transparent hover:border-slate-300`}
+                  data-testid={`status-toggle-${item.id}`} title="Click to cycle status">
+                  <RefreshCw className="w-3 h-3" />{item.status}
+                </button>
+              </div>
+            </div>
+            <p className="text-sm text-slate-600 leading-relaxed mb-3">{item.comment}</p>
+            <div className="flex items-center justify-between">
+              <p className="text-xs text-slate-400">{formatTimestamp(item.timestamp)}</p>
+              <div className="flex items-center gap-3">
+                {replies.length > 0 && (
+                  <button onClick={() => setShowReplies(!showReplies)} className="text-xs text-slate-500 hover:text-slate-700 flex items-center gap-1" data-testid={`toggle-replies-${item.id}`}>
+                    <MessageSquare className="w-3 h-3" />
+                    {replies.length} {replies.length === 1 ? "reply" : "replies"}
+                  </button>
+                )}
+                <button onClick={() => { setReplyOpen(!replyOpen); setShowReplies(true); }} className="text-xs text-[#00D4C8] hover:text-teal-600 font-medium flex items-center gap-1" data-testid={`reply-btn-${item.id}`}>
+                  <Reply className="w-3 h-3" /> Reply
+                </button>
+              </div>
+            </div>
+
+            {/* Replies */}
+            {showReplies && replies.length > 0 && (
+              <div className="mt-4 ml-6 border-l-2 border-slate-100 pl-4 space-y-3" data-testid={`replies-list-${item.id}`}>
+                {replies.map((r) => (
+                  <div key={r.id} className="flex items-start gap-2" data-testid={`reply-${r.id}`}>
+                    <CornerDownRight className="w-3.5 h-3.5 text-slate-300 mt-0.5 flex-shrink-0" />
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-semibold text-slate-700">{r.author_name}</span>
+                          <span className="text-[10px] text-slate-400">{formatTimestamp(r.created_at)}</span>
+                        </div>
+                        <button onClick={() => deleteReply(r.id)} className="p-1 rounded text-slate-300 hover:text-red-500 hover:bg-red-50" data-testid={`delete-reply-${r.id}`}>
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
+                      <p className="text-xs text-slate-600 mt-0.5">{r.comment}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Reply Form */}
+            {replyOpen && (
+              <div className="mt-4 ml-6 border-l-2 border-[#00D4C8]/30 pl-4 space-y-2" data-testid={`reply-form-${item.id}`}>
+                <Select value={replyAuthor} onValueChange={setReplyAuthor}>
+                  <SelectTrigger className="h-8 text-xs" data-testid={`reply-author-${item.id}`}><SelectValue placeholder="Select your name" /></SelectTrigger>
+                  <SelectContent>
+                    {stakeholders.map((s) => (
+                      <SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Textarea placeholder="Write your reply..." rows={2} value={replyComment} onChange={(e) => setReplyComment(e.target.value)} className="text-xs" data-testid={`reply-comment-${item.id}`} />
+                <div className="flex gap-2">
+                  <Button onClick={submitReply} disabled={replySubmitting || !replyAuthor || !replyComment.trim()} size="sm" className="h-7 bg-[#0F172A] hover:bg-slate-800 text-white text-xs" data-testid={`reply-submit-${item.id}`}>
+                    <Send className="w-3 h-3 mr-1" />{replySubmitting ? "Sending..." : "Reply"}
+                  </Button>
+                  <Button onClick={() => setReplyOpen(false)} variant="outline" size="sm" className="h-7 text-xs">Cancel</Button>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+};
+
 export const StakeholderFeedbackPanel = () => {
   const [feedbackItems, setFeedbackItems] = useState([]);
   const [summary, setSummary] = useState({ total: 0, breakdown: {} });
-  const [formData, setFormData] = useState({
-    stakeholder_name: "",
-    role: "Stakeholder",
-    category: "",
-    comment: "",
-  });
+  const [formData, setFormData] = useState({ stakeholder_name: "", role: "Stakeholder", category: "", comment: "" });
   const [submitting, setSubmitting] = useState(false);
-  const [editingId, setEditingId] = useState(null);
-  const [editData, setEditData] = useState({ stakeholder_name: "", category: "", comment: "" });
-  const [saving, setSaving] = useState(false);
   const [stakeholders, setStakeholders] = useState([]);
 
   const fetchFeedback = useCallback(async () => {
@@ -54,9 +236,7 @@ export const StakeholderFeedbackPanel = () => {
       setFeedbackItems(itemsRes.data);
       setSummary(summaryRes.data);
       setStakeholders(stakeholdersRes.data);
-    } catch (err) {
-      console.error("Failed to fetch feedback:", err);
-    }
+    } catch (err) { console.error(err); }
   }, []);
 
   useEffect(() => { fetchFeedback(); }, [fetchFeedback]);
@@ -69,51 +249,8 @@ export const StakeholderFeedbackPanel = () => {
       await axios.post(`${API}/feedback`, { ...formData, role: "Stakeholder" });
       setFormData({ stakeholder_name: "", role: "Stakeholder", category: "", comment: "" });
       await fetchFeedback();
-    } catch (err) {
-      console.error("Failed to submit feedback:", err);
-    }
+    } catch (err) { console.error(err); }
     setSubmitting(false);
-  };
-
-  const cycleStatus = async (item) => {
-    const nextStatus = statusCycle[item.status];
-    try {
-      await axios.patch(`${API}/feedback/${item.id}/status`, { status: nextStatus });
-      await fetchFeedback();
-    } catch (err) {
-      console.error("Failed to update status:", err);
-    }
-  };
-
-  const startEdit = (item) => {
-    setEditingId(item.id);
-    setEditData({ stakeholder_name: item.stakeholder_name, category: item.category, comment: item.comment });
-  };
-
-  const cancelEdit = () => { setEditingId(null); setEditData({ stakeholder_name: "", category: "", comment: "" }); };
-
-  const saveEdit = async (fid) => {
-    setSaving(true);
-    try {
-      await axios.patch(`${API}/feedback/${fid}`, editData);
-      cancelEdit();
-      await fetchFeedback();
-    } catch (err) { console.error(err); }
-    setSaving(false);
-  };
-
-  const deleteFeedback = async (fid) => {
-    try {
-      await axios.delete(`${API}/feedback/${fid}`);
-      await fetchFeedback();
-    } catch (err) { console.error(err); }
-  };
-
-  const formatTimestamp = (ts) => {
-    const date = new Date(ts);
-    return date.toLocaleDateString("en-US", {
-      month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit",
-    });
   };
 
   return (
@@ -121,10 +258,8 @@ export const StakeholderFeedbackPanel = () => {
       <p className="text-xs font-semibold tracking-widest uppercase text-[#00D4C8] mb-3">Validation</p>
       <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit']">Stakeholder Feedback</h1>
       <p className="text-base text-slate-500 mt-2">Stakeholder input and communications</p>
-
       <Separator className="my-8 bg-slate-200" />
 
-      {/* Summary Counter */}
       {summary.total > 0 && (
         <Card className="border border-slate-200 shadow-sm bg-white mb-6" data-testid="feedback-summary">
           <CardContent className="p-5 flex items-center gap-4 flex-wrap">
@@ -143,7 +278,6 @@ export const StakeholderFeedbackPanel = () => {
         </Card>
       )}
 
-      {/* Feedback Form */}
       <Card className="border border-slate-200 shadow-sm bg-white mb-8" data-testid="feedback-form-card">
         <CardContent className="p-6">
           <h3 className="text-lg font-semibold text-slate-800 font-['Outfit'] mb-5">Submit Feedback</h3>
@@ -154,9 +288,7 @@ export const StakeholderFeedbackPanel = () => {
                 <Select value={formData.stakeholder_name} onValueChange={(val) => setFormData((prev) => ({ ...prev, stakeholder_name: val }))}>
                   <SelectTrigger data-testid="input-stakeholder-name"><SelectValue placeholder="Select stakeholder" /></SelectTrigger>
                   <SelectContent>
-                    {stakeholders.map((s) => (
-                      <SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>
-                    ))}
+                    {stakeholders.map((s) => (<SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>))}
                   </SelectContent>
                 </Select>
               </div>
@@ -191,77 +323,10 @@ export const StakeholderFeedbackPanel = () => {
         </CardContent>
       </Card>
 
-      {/* Feedback Cards */}
       <div className="flex flex-col gap-4" data-testid="feedback-cards-list">
-        {feedbackItems.map((item) => {
-          const catColor = categoryColors[item.category] || categoryColors.Enhancement;
-          const statColor = statusColors[item.status] || statusColors.Open;
-          return (
-            <Card key={item.id} className="border border-slate-200 shadow-sm bg-white hover:shadow-md transition-all duration-300" data-testid={`feedback-card-${item.id}`}>
-              <CardContent className="p-5">
-                {editingId === item.id ? (
-                  <div className="space-y-3" data-testid={`feedback-edit-form-${item.id}`}>
-                    <div className="flex items-center justify-between">
-                      <p className="text-sm font-semibold text-slate-800">Editing Feedback</p>
-                      <button onClick={cancelEdit} className="text-slate-400 hover:text-slate-600" data-testid="feedback-edit-cancel-x"><X className="w-4 h-4" /></button>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div>
-                        <label className="text-xs font-medium text-slate-500 mb-1 block">Name</label>
-                        <Input value={editData.stakeholder_name} onChange={(e) => setEditData(p => ({ ...p, stakeholder_name: e.target.value }))} data-testid="feedback-edit-name" />
-                      </div>
-                      <div>
-                        <label className="text-xs font-medium text-slate-500 mb-1 block">Category</label>
-                        <Select value={editData.category} onValueChange={(val) => setEditData(p => ({ ...p, category: val }))}>
-                          <SelectTrigger data-testid="feedback-edit-category"><SelectValue /></SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Bug">Bug</SelectItem>
-                            <SelectItem value="Enhancement">Enhancement</SelectItem>
-                            <SelectItem value="Concern">Concern</SelectItem>
-                            <SelectItem value="Approval">Approval</SelectItem>
-                            <SelectItem value="Question">Question</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-                    <Textarea value={editData.comment} onChange={(e) => setEditData(p => ({ ...p, comment: e.target.value }))} rows={3} data-testid="feedback-edit-comment" />
-                    <div className="flex gap-2">
-                      <Button onClick={() => saveEdit(item.id)} disabled={saving} size="sm" className="bg-[#0F172A] hover:bg-slate-800 text-white" data-testid="feedback-edit-save">
-                        <Check className="w-4 h-4 mr-1" />{saving ? "Saving..." : "Save"}
-                      </Button>
-                      <Button onClick={cancelEdit} variant="outline" size="sm" data-testid="feedback-edit-cancel-btn">Cancel</Button>
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    <div className="flex items-start justify-between gap-4 mb-3">
-                      <div className="flex items-center gap-3 flex-wrap">
-                        <span className="text-base font-semibold text-slate-800 font-['Outfit']">{item.stakeholder_name}</span>
-                        <Badge className="bg-teal-50 text-teal-700 border-teal-200 border text-xs">Stakeholder</Badge>
-                        <Badge className={`${catColor.bg} ${catColor.text} ${catColor.border} border text-xs`}>{item.category}</Badge>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <button onClick={() => startEdit(item)} className="p-1.5 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all" data-testid={`feedback-edit-btn-${item.id}`}>
-                          <Pencil className="w-3.5 h-3.5" />
-                        </button>
-                        <button onClick={() => deleteFeedback(item.id)} className="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all" data-testid={`feedback-delete-btn-${item.id}`}>
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                        <button onClick={() => cycleStatus(item)}
-                          className={`px-3 py-1 rounded-full text-xs font-semibold ${statColor.bg} ${statColor.text} flex items-center gap-1.5 border border-transparent hover:border-slate-300`}
-                          data-testid={`status-toggle-${item.id}`} title="Click to cycle status">
-                          <RefreshCw className="w-3 h-3" />{item.status}
-                        </button>
-                      </div>
-                    </div>
-                    <p className="text-sm text-slate-600 leading-relaxed mb-3">{item.comment}</p>
-                    <p className="text-xs text-slate-400">{formatTimestamp(item.timestamp)}</p>
-                  </>
-                )}
-              </CardContent>
-            </Card>
-          );
-        })}
+        {feedbackItems.map((item) => (
+          <FeedbackCard key={item.id} item={item} stakeholders={stakeholders} onRefresh={fetchFeedback} />
+        ))}
       </div>
 
       {feedbackItems.length === 0 && (

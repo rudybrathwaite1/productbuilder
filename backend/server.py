@@ -233,6 +233,18 @@ class FeedbackUpdate(BaseModel):
     comment: Optional[str] = None
     status: Optional[str] = None
 
+class ReplyCreate(BaseModel):
+    author_name: str
+    comment: str
+
+class Reply(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    feedback_id: str
+    author_name: str
+    comment: str
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
 @api_router.patch("/feedback/{fid}")
 async def update_feedback(fid: str, update: FeedbackUpdate):
     d = {k: v for k, v in update.model_dump().items() if v is not None}
@@ -246,6 +258,27 @@ async def update_feedback(fid: str, update: FeedbackUpdate):
 @api_router.delete("/feedback/{fid}")
 async def delete_feedback(fid: str):
     r = await db.feedback.delete_one({"id": fid})
+    if r.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Not found")
+    await db.feedback_replies.delete_many({"feedback_id": fid})
+    return {"status": "deleted"}
+
+@api_router.get("/feedback/{fid}/replies")
+async def get_replies(fid: str):
+    return await db.feedback_replies.find({"feedback_id": fid}, {"_id": 0}).sort("created_at", 1).to_list(100)
+
+@api_router.post("/feedback/{fid}/replies")
+async def create_reply(fid: str, data: ReplyCreate):
+    existing = await db.feedback.find_one({"id": fid}, {"_id": 0})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Feedback not found")
+    reply = Reply(feedback_id=fid, **data.model_dump())
+    await db.feedback_replies.insert_one(reply.model_dump())
+    return reply
+
+@api_router.delete("/feedback/replies/{rid}")
+async def delete_reply(rid: str):
+    r = await db.feedback_replies.delete_one({"id": rid})
     if r.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Not found")
     return {"status": "deleted"}
