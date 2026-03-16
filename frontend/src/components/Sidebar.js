@@ -2,9 +2,9 @@ import { LayoutDashboard, Eye, Users, AlertTriangle, GitMerge, Table2, Workflow,
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 const navItems = [
+  { id: "overview", label: "Overview", icon: Eye },
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { id: "milestones", label: "Milestones", icon: Milestone },
-  { id: "overview", label: "Overview", icon: Eye },
   { id: "stakeholders", label: "Stakeholders", icon: Users },
   { id: "painpoints", label: "Pain Points", icon: AlertTriangle },
   { id: "asis-flow", label: "As-Is Process Flow", icon: GitMerge },
