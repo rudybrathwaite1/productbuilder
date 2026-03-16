@@ -155,7 +155,7 @@ export const StakeholderFeedbackPanel = () => {
                   <SelectTrigger data-testid="input-stakeholder-name"><SelectValue placeholder="Select stakeholder" /></SelectTrigger>
                   <SelectContent>
                     {stakeholders.map((s) => (
-                      <SelectItem key={s.id} value={s.name}>{s.name}{s.position ? ` (${s.position})` : ""}</SelectItem>
+                      <SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
