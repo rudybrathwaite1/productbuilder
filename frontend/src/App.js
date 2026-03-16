@@ -15,7 +15,8 @@ import { UATPanel } from "@/components/UATPanel";
 import { GoNoGoPanel } from "@/components/GoNoGoPanel";
 import { StakeholderFeedbackPanel } from "@/components/StakeholderFeedbackPanel";
 import { Button } from "@/components/ui/button";
-import { FileDown, FileText, X } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { FileDown, FileText, X, Lock } from "lucide-react";
 
 const panels = {
   overview: OverviewPanel,
@@ -33,9 +34,61 @@ const panels = {
   feedback: StakeholderFeedbackPanel,
 };
 
+const LoginPage = ({ onLogin }) => {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (username === "2026CAS" && password === "CAS2026USA") {
+      sessionStorage.setItem("cas_auth", "true");
+      onLogin();
+    } else {
+      setError("Invalid username or password");
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#0F172A] flex items-center justify-center" data-testid="login-page">
+      <div className="w-full max-w-sm mx-4">
+        <div className="text-center mb-8">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#00D4C8] to-[#39D98A] flex items-center justify-center mx-auto mb-4">
+            <span className="text-[#0F172A] font-bold text-xl font-['Outfit']">CAS</span>
+          </div>
+          <h1 className="text-2xl font-bold text-white font-['Outfit']">CAS Enhancements</h1>
+          <p className="text-sm text-slate-400 mt-1">WebAdmit to Salesforce Integration</p>
+        </div>
+        <div className="bg-white rounded-xl shadow-2xl p-6">
+          <div className="flex items-center gap-2 mb-5">
+            <Lock className="w-4 h-4 text-slate-400" />
+            <h2 className="text-sm font-semibold text-slate-700">Sign in to continue</h2>
+          </div>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="text-xs font-medium text-slate-500 mb-1.5 block">Username</label>
+              <Input value={username} onChange={(e) => { setUsername(e.target.value); setError(""); }} placeholder="Enter username" autoFocus data-testid="login-username" />
+            </div>
+            <div>
+              <label className="text-xs font-medium text-slate-500 mb-1.5 block">Password</label>
+              <Input type="password" value={password} onChange={(e) => { setPassword(e.target.value); setError(""); }} placeholder="Enter password" data-testid="login-password" />
+            </div>
+            {error && <p className="text-xs text-red-500 font-medium" data-testid="login-error">{error}</p>}
+            <Button type="submit" className="w-full bg-[#0F172A] hover:bg-slate-800 text-white" data-testid="login-submit">Sign In</Button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 function App() {
+  const [authed, setAuthed] = useState(() => sessionStorage.getItem("cas_auth") === "true");
   const [activePanel, setActivePanel] = useState("overview");
   const [showExportModal, setShowExportModal] = useState(false);
+
+  if (!authed) return <LoginPage onLogin={() => setAuthed(true)} />;
+
   const ActiveComponent = panels[activePanel];
 
   return (
