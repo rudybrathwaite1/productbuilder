@@ -4,6 +4,7 @@ import { Sidebar } from "@/components/Sidebar";
 import { DashboardPanel } from "@/components/DashboardPanel";
 import { OverviewPanel } from "@/components/OverviewPanel";
 import { StakeholdersPanel } from "@/components/StakeholdersPanel";
+import { PainPointsPanel } from "@/components/PainPointsPanel";
 import { AsIsProcessFlow } from "@/components/AsIsProcessFlow";
 import { AsIsFieldMapping } from "@/components/AsIsFieldMapping";
 import { ToBeProcessFlow } from "@/components/ToBeProcessFlow";
@@ -17,6 +18,7 @@ const panels = {
   dashboard: DashboardPanel,
   overview: OverviewPanel,
   stakeholders: StakeholdersPanel,
+  painpoints: PainPointsPanel,
   "asis-flow": AsIsProcessFlow,
   "asis-mapping": AsIsFieldMapping,
   "tobe-flow": ToBeProcessFlow,
