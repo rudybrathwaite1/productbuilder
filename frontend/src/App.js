@@ -3,20 +3,16 @@ import "@/App.css";
 import { Sidebar } from "@/components/Sidebar";
 import { OverviewPanel } from "@/components/OverviewPanel";
 import { PainPointsPanel } from "@/components/PainPointsPanel";
-import { AsIsModelPanel } from "@/components/AsIsModelPanel";
-import { ToBeModelPanel } from "@/components/ToBeModelPanel";
+import { AsIsFieldMapping } from "@/components/AsIsFieldMapping";
+import { ToBeEnhancements } from "@/components/ToBeEnhancements";
 import { StakeholderFeedbackPanel } from "@/components/StakeholderFeedbackPanel";
-import { CurrentFieldMapping } from "@/components/CurrentFieldMapping";
-import { EnhancementsMapping } from "@/components/EnhancementsMapping";
 import { RequirementsPanel } from "@/components/RequirementsPanel";
 
 const panels = {
   overview: OverviewPanel,
   painpoints: PainPointsPanel,
-  asis: AsIsModelPanel,
-  "asis-mapping": CurrentFieldMapping,
-  tobe: ToBeModelPanel,
-  "tobe-enhancements": EnhancementsMapping,
+  asis: AsIsFieldMapping,
+  tobe: ToBeEnhancements,
   feedback: StakeholderFeedbackPanel,
   requirements: RequirementsPanel,
 };
