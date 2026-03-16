@@ -2,6 +2,7 @@ import { useState } from "react";
 import "@/App.css";
 import { Sidebar } from "@/components/Sidebar";
 import { DashboardPanel } from "@/components/DashboardPanel";
+import { MilestonesPanel } from "@/components/MilestonesPanel";
 import { OverviewPanel } from "@/components/OverviewPanel";
 import { StakeholdersPanel } from "@/components/StakeholdersPanel";
 import { PainPointsPanel } from "@/components/PainPointsPanel";
@@ -16,6 +17,7 @@ import { StakeholderFeedbackPanel } from "@/components/StakeholderFeedbackPanel"
 
 const panels = {
   dashboard: DashboardPanel,
+  milestones: MilestonesPanel,
   overview: OverviewPanel,
   stakeholders: StakeholdersPanel,
   painpoints: PainPointsPanel,

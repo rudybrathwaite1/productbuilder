@@ -1,0 +1,274 @@
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Plus, Trash2, Pencil, X, Check, Milestone, CalendarDays } from "lucide-react";
+import axios from "axios";
+
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+
+const statusConfig = {
+  "Not Started": { color: "#94a3b8", bg: "bg-slate-100", text: "text-slate-600", border: "border-slate-200" },
+  "In Progress": { color: "#f59e0b", bg: "bg-amber-50", text: "text-amber-700", border: "border-amber-200" },
+  "Completed": { color: "#22c55e", bg: "bg-green-50", text: "text-green-700", border: "border-green-200" },
+  "Delayed": { color: "#ef4444", bg: "bg-red-50", text: "text-red-700", border: "border-red-200" },
+  "At Risk": { color: "#f97316", bg: "bg-orange-50", text: "text-orange-700", border: "border-orange-200" },
+};
+
+const fmt = (d) => {
+  if (!d) return "";
+  return new Date(d + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+};
+
+const GanttChart = ({ milestones }) => {
+  const range = useMemo(() => {
+    const dates = milestones.flatMap((m) => [m.target_start, m.target_end, m.actual_end].filter(Boolean));
+    if (!dates.length) return { min: new Date(), max: new Date(), span: 1 };
+    const sorted = dates.map((d) => new Date(d + "T00:00:00")).sort((a, b) => a - b);
+    const min = new Date(sorted[0]);
+    min.setDate(min.getDate() - 5);
+    const max = new Date(sorted[sorted.length - 1]);
+    max.setDate(max.getDate() + 10);
+    return { min, max, span: Math.max(1, (max - min) / (1000 * 60 * 60 * 24)) };
+  }, [milestones]);
+
+  const toPercent = (dateStr) => {
+    if (!dateStr) return 0;
+    const d = new Date(dateStr + "T00:00:00");
+    return Math.max(0, Math.min(100, ((d - range.min) / (1000 * 60 * 60 * 24) / range.span) * 100));
+  };
+
+  const months = useMemo(() => {
+    const result = [];
+    const d = new Date(range.min);
+    d.setDate(1);
+    while (d <= range.max) {
+      const pct = toPercent(d.toISOString().split("T")[0]);
+      if (pct >= 0 && pct <= 100) result.push({ label: d.toLocaleDateString("en-US", { month: "short", year: "2-digit" }), pct });
+      d.setMonth(d.getMonth() + 1);
+    }
+    return result;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [range]);
+
+  const todayPct = toPercent(new Date().toISOString().split("T")[0]);
+
+  if (!milestones.length) return null;
+
+  return (
+    <Card className="border border-slate-200 shadow-sm bg-white mb-8" data-testid="gantt-chart">
+      <CardContent className="p-6">
+        <h3 className="text-lg font-semibold text-slate-800 font-['Outfit'] mb-6">Timeline</h3>
+        <div className="relative">
+          {/* Month headers */}
+          <div className="relative h-8 mb-2 border-b border-slate-100">
+            {months.map((m, i) => (
+              <div key={i} className="absolute text-[10px] font-semibold text-slate-400 uppercase tracking-wider" style={{ left: `${m.pct}%` }}>
+                {m.label}
+              </div>
+            ))}
+          </div>
+
+          {/* Today line */}
+          {todayPct > 0 && todayPct < 100 && (
+            <div className="absolute top-8 bottom-0 w-px bg-red-400 z-10" style={{ left: `${todayPct}%` }}>
+              <div className="absolute -top-5 -translate-x-1/2 text-[9px] font-bold text-red-500 bg-red-50 px-1.5 py-0.5 rounded">TODAY</div>
+            </div>
+          )}
+
+          {/* Milestone rows */}
+          <div className="space-y-3 pt-2">
+            {milestones.map((m) => {
+              const cfg = statusConfig[m.status] || statusConfig["Not Started"];
+              const startPct = toPercent(m.target_start);
+              const endPct = toPercent(m.target_end);
+              const barWidth = Math.max(2, endPct - startPct);
+              const hasActual = !!m.actual_end;
+              const actualEndPct = hasActual ? toPercent(m.actual_end) : 0;
+              const actualWidth = hasActual ? Math.max(2, actualEndPct - startPct) : 0;
+              const isOverdue = hasActual && new Date(m.actual_end) > new Date(m.target_end);
+
+              return (
+                <div key={m.id} className="flex items-center gap-0" data-testid={`gantt-row-${m.id}`}>
+                  <div className="w-40 flex-shrink-0 pr-3">
+                    <p className="text-xs font-semibold text-slate-700 truncate">{m.title}</p>
+                    <Badge className={`${cfg.bg} ${cfg.text} ${cfg.border} border text-[9px] mt-0.5`}>{m.status}</Badge>
+                  </div>
+                  <div className="flex-1 relative h-10 bg-slate-50 rounded-md border border-slate-100">
+                    {/* Target bar */}
+                    <div className="absolute top-1.5 h-3 rounded-full opacity-90" title={`Target: ${fmt(m.target_start)} – ${fmt(m.target_end)}`}
+                      style={{ left: `${startPct}%`, width: `${barWidth}%`, backgroundColor: cfg.color }} />
+                    {/* Actual bar */}
+                    {hasActual && (
+                      <div className={`absolute bottom-1.5 h-3 rounded-full ${isOverdue ? "bg-red-400" : "bg-emerald-400"} opacity-80`}
+                        title={`Actual: ${fmt(m.target_start)} – ${fmt(m.actual_end)}`}
+                        style={{ left: `${startPct}%`, width: `${actualWidth}%` }} />
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Legend */}
+          <div className="flex items-center gap-6 mt-6 pt-4 border-t border-slate-100">
+            <div className="flex items-center gap-2"><div className="w-6 h-2.5 rounded-full bg-slate-400 opacity-90" /><span className="text-[10px] text-slate-500 font-medium">Target</span></div>
+            <div className="flex items-center gap-2"><div className="w-6 h-2.5 rounded-full bg-emerald-400 opacity-80" /><span className="text-[10px] text-slate-500 font-medium">Actual (on time)</span></div>
+            <div className="flex items-center gap-2"><div className="w-6 h-2.5 rounded-full bg-red-400 opacity-80" /><span className="text-[10px] text-slate-500 font-medium">Actual (overdue)</span></div>
+            <div className="flex items-center gap-2"><div className="w-px h-4 bg-red-400" /><span className="text-[10px] text-slate-500 font-medium">Today</span></div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+export const MilestonesPanel = () => {
+  const [milestones, setMilestones] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [editData, setEditData] = useState({});
+  const [formData, setFormData] = useState({ title: "", target_start: "", target_end: "", actual_end: "", status: "Not Started" });
+
+  const fetchMilestones = useCallback(async () => {
+    try { const r = await axios.get(`${API}/milestones`); setMilestones(r.data); } catch (e) { console.error(e); }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => { fetchMilestones(); }, [fetchMilestones]);
+
+  const addMilestone = async () => {
+    if (!formData.title || !formData.target_start || !formData.target_end) return;
+    try { await axios.post(`${API}/milestones`, formData); setFormData({ title: "", target_start: "", target_end: "", actual_end: "", status: "Not Started" }); setShowForm(false); await fetchMilestones(); } catch (e) { console.error(e); }
+  };
+
+  const saveEdit = async (mid) => {
+    try { await axios.patch(`${API}/milestones/${mid}`, editData); setEditingId(null); await fetchMilestones(); } catch (e) { console.error(e); }
+  };
+
+  const deleteMilestone = async (mid) => {
+    try { await axios.delete(`${API}/milestones/${mid}`); await fetchMilestones(); } catch (e) { console.error(e); }
+  };
+
+  const counts = {
+    total: milestones.length,
+    completed: milestones.filter((m) => m.status === "Completed").length,
+    inProgress: milestones.filter((m) => m.status === "In Progress").length,
+    delayed: milestones.filter((m) => m.status === "Delayed" || m.status === "At Risk").length,
+  };
+
+  return (
+    <div data-testid="milestones-panel">
+      <p className="text-xs font-semibold tracking-widest uppercase text-[#F59E0B] mb-3">Planning</p>
+      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit']">Milestones</h1>
+      <p className="text-base text-slate-500 mt-2">Launch dates, target completion, and actual end dates</p>
+      <Separator className="my-8 bg-slate-200" />
+
+      {/* Summary */}
+      <div className="flex items-center gap-3 mb-6 flex-wrap" data-testid="milestone-counters">
+        <Badge className="bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-100">{counts.total} Total</Badge>
+        <Badge className="bg-green-50 text-green-700 border border-green-200">{counts.completed} Completed</Badge>
+        <Badge className="bg-amber-50 text-amber-700 border border-amber-200">{counts.inProgress} In Progress</Badge>
+        {counts.delayed > 0 && <Badge className="bg-red-50 text-red-700 border border-red-200">{counts.delayed} At Risk/Delayed</Badge>}
+      </div>
+
+      {/* Gantt Chart */}
+      <GanttChart milestones={milestones} />
+
+      {/* Milestone Cards */}
+      {!loading && (
+        <div className="flex flex-col gap-3" data-testid="milestones-list">
+          {milestones.map((m) => {
+            const cfg = statusConfig[m.status] || statusConfig["Not Started"];
+            const isEditing = editingId === m.id;
+            return (
+              <Card key={m.id} className="border border-slate-200 shadow-sm bg-white hover:shadow-md transition-all" data-testid={`milestone-card-${m.id}`}>
+                <CardContent className="p-5">
+                  {isEditing ? (
+                    <div className="space-y-3" data-testid={`milestone-edit-${m.id}`}>
+                      <Input value={editData.title ?? m.title} onChange={(e) => setEditData((p) => ({ ...p, title: e.target.value }))} className="font-semibold" data-testid="milestone-edit-title" />
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Target Start</label><Input type="date" value={editData.target_start ?? m.target_start} onChange={(e) => setEditData((p) => ({ ...p, target_start: e.target.value }))} className="h-8 text-xs" /></div>
+                        <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Target End</label><Input type="date" value={editData.target_end ?? m.target_end} onChange={(e) => setEditData((p) => ({ ...p, target_end: e.target.value }))} className="h-8 text-xs" /></div>
+                        <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Actual End</label><Input type="date" value={editData.actual_end ?? m.actual_end} onChange={(e) => setEditData((p) => ({ ...p, actual_end: e.target.value }))} className="h-8 text-xs" /></div>
+                        <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Status</label>
+                          <Select value={editData.status ?? m.status} onValueChange={(val) => setEditData((p) => ({ ...p, status: val }))}>
+                            <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+                            <SelectContent>{Object.keys(statusConfig).map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button size="sm" onClick={() => saveEdit(m.id)} className="h-7 bg-green-600 hover:bg-green-700 text-white text-xs" data-testid="milestone-edit-save"><Check className="w-3.5 h-3.5 mr-1" />Save</Button>
+                        <Button size="sm" variant="outline" onClick={() => setEditingId(null)} className="h-7 text-xs"><X className="w-3.5 h-3.5 mr-1" />Cancel</Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2.5 mb-2">
+                          <Milestone className="w-4 h-4" style={{ color: cfg.color }} />
+                          <h3 className="text-base font-semibold text-slate-800 font-['Outfit']">{m.title}</h3>
+                          <Badge className={`${cfg.bg} ${cfg.text} ${cfg.border} border text-[11px]`}>{m.status}</Badge>
+                        </div>
+                        <div className="flex items-center gap-5 flex-wrap">
+                          <div className="flex items-center gap-1.5"><CalendarDays className="w-3 h-3 text-slate-400" /><span className="text-xs text-slate-500">Target: <span className="font-medium text-slate-700">{fmt(m.target_start)} – {fmt(m.target_end)}</span></span></div>
+                          {m.actual_end && (
+                            <div className="flex items-center gap-1.5">
+                              <CalendarDays className="w-3 h-3 text-slate-400" />
+                              <span className={`text-xs ${new Date(m.actual_end) > new Date(m.target_end) ? "text-red-600 font-semibold" : "text-green-600 font-medium"}`}>Actual End: {fmt(m.actual_end)}</span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex gap-1 flex-shrink-0">
+                        <button onClick={() => { setEditingId(m.id); setEditData({}); }} className="p-1.5 rounded hover:bg-slate-100 text-slate-300 hover:text-slate-600" data-testid={`milestone-edit-btn-${m.id}`}><Pencil className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => deleteMilestone(m.id)} className="p-1.5 rounded hover:bg-red-50 text-slate-300 hover:text-red-500" data-testid={`milestone-delete-btn-${m.id}`}><Trash2 className="w-3.5 h-3.5" /></button>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      {milestones.length === 0 && !loading && (
+        <div className="text-center py-12 text-slate-400"><Milestone className="w-10 h-10 mx-auto mb-3 opacity-40" /><p className="text-sm">No milestones yet. Add your first launch date milestone.</p></div>
+      )}
+
+      {showForm ? (
+        <Card className="mt-6 border border-slate-200 shadow-sm bg-white" data-testid="add-milestone-form">
+          <CardContent className="p-6">
+            <h3 className="text-sm font-semibold text-slate-700 font-['Outfit'] mb-4">Add Milestone</h3>
+            <div className="space-y-3">
+              <Input placeholder="Milestone title (e.g. UAT Sign-off, Go-Live)" value={formData.title} onChange={(e) => setFormData((p) => ({ ...p, title: e.target.value }))} data-testid="milestone-title-input" />
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Target Start</label><Input type="date" value={formData.target_start} onChange={(e) => setFormData((p) => ({ ...p, target_start: e.target.value }))} className="h-8 text-xs" data-testid="milestone-start-input" /></div>
+                <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Target End</label><Input type="date" value={formData.target_end} onChange={(e) => setFormData((p) => ({ ...p, target_end: e.target.value }))} className="h-8 text-xs" data-testid="milestone-end-input" /></div>
+                <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Actual End</label><Input type="date" value={formData.actual_end} onChange={(e) => setFormData((p) => ({ ...p, actual_end: e.target.value }))} className="h-8 text-xs" data-testid="milestone-actual-input" /></div>
+                <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Status</label>
+                  <Select value={formData.status} onValueChange={(val) => setFormData((p) => ({ ...p, status: val }))}>
+                    <SelectTrigger className="h-8 text-xs" data-testid="milestone-status-select"><SelectValue /></SelectTrigger>
+                    <SelectContent>{Object.keys(statusConfig).map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Button onClick={addMilestone} disabled={!formData.title || !formData.target_start || !formData.target_end} className="bg-[#0F172A] hover:bg-slate-800 text-white" data-testid="milestone-submit-btn"><Plus className="w-4 h-4 mr-2" />Add Milestone</Button>
+                <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      ) : (
+        <Button onClick={() => setShowForm(true)} className="mt-6 bg-[#0F172A] hover:bg-slate-800 text-white shadow-sm" data-testid="add-milestone-btn"><Plus className="w-4 h-4 mr-2" />Add Milestone</Button>
+      )}
+    </div>
+  );
+};

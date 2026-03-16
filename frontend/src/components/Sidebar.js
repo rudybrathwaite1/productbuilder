@@ -1,8 +1,9 @@
-import { LayoutDashboard, Eye, Users, AlertTriangle, GitMerge, Table2, Workflow, Sparkles, FlaskConical, ShieldCheck, MessageSquare } from "lucide-react";
+import { LayoutDashboard, Eye, Users, AlertTriangle, GitMerge, Table2, Workflow, Sparkles, FlaskConical, ShieldCheck, MessageSquare, Milestone } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 const navItems = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { id: "milestones", label: "Milestones", icon: Milestone },
   { id: "overview", label: "Overview", icon: Eye },
   { id: "stakeholders", label: "Stakeholders", icon: Users },
   { id: "painpoints", label: "Pain Points", icon: AlertTriangle },

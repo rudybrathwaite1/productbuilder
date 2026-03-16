@@ -179,6 +179,31 @@ class GoNoGoVoteUpdate(BaseModel):
     vote: Optional[str] = None
     comment: Optional[str] = None
 
+class MilestoneCreate(BaseModel):
+    title: str
+    target_start: str
+    target_end: str
+    actual_end: str = ""
+    status: str = "Not Started"
+
+class Milestone(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    title: str
+    target_start: str
+    target_end: str
+    actual_end: str = ""
+    status: str = "Not Started"
+    order: int = 0
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class MilestoneUpdate(BaseModel):
+    title: Optional[str] = None
+    target_start: Optional[str] = None
+    target_end: Optional[str] = None
+    actual_end: Optional[str] = None
+    status: Optional[str] = None
+
 # ─── Routes ───
 
 @api_router.get("/")
@@ -537,6 +562,41 @@ async def seed_tab(tab: str):
     docs = [MappingRow(tab=tab, **row).model_dump() for row in data[tab]]
     if docs:
         await db.mappings.insert_many(docs)
+
+# Milestones
+@api_router.get("/milestones")
+async def get_milestones():
+    return await db.milestones.find({}, {"_id": 0}).sort("order", 1).to_list(100)
+
+@api_router.post("/milestones")
+async def create_milestone(data: MilestoneCreate):
+    count = await db.milestones.count_documents({})
+    m = Milestone(**data.model_dump(), order=count)
+    await db.milestones.insert_one(m.model_dump())
+    return m
+
+@api_router.patch("/milestones/{mid}")
+async def update_milestone(mid: str, update: MilestoneUpdate):
+    d = {k: v for k, v in update.model_dump().items() if v is not None}
+    if not d:
+        raise HTTPException(status_code=400, detail="No fields")
+    result = await db.milestones.find_one_and_update({"id": mid}, {"$set": d}, return_document=True, projection={"_id": 0})
+    if not result:
+        raise HTTPException(status_code=404, detail="Not found")
+    return result
+
+@api_router.delete("/milestones/{mid}")
+async def delete_milestone(mid: str):
+    r = await db.milestones.delete_one({"id": mid})
+    if r.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Not found")
+    return {"status": "deleted"}
+
+@api_router.post("/milestones/reorder")
+async def reorder_milestones(data: ReorderRequest):
+    for item in data.items:
+        await db.milestones.update_one({"id": item.id}, {"$set": {"order": item.order}})
+    return {"status": "ok"}
 
 app.include_router(api_router)
 
