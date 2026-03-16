@@ -31,7 +31,7 @@ export const OverviewPanel = () => {
 
   return (
     <div data-testid="overview-panel">
-      <p className="text-xs font-semibold tracking-widest uppercase text-[#00D4C8] mb-3">Integration Proposal</p>
+      <p className="text-xs font-semibold tracking-widest uppercase text-[#00D4C8] mb-3">Project Overview</p>
       <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit'] leading-tight" data-testid="overview-title">CAS Enhancements</h1>
       <p className="text-base sm:text-lg text-slate-500 mt-2 font-medium">WebAdmit to Salesforce Integration</p>
       <Separator className="my-8 bg-slate-200" />
