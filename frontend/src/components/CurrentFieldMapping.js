@@ -268,7 +268,7 @@ export const CurrentFieldMapping = () => {
                     </thead>
                     <tbody>
                       {sectionRows.map((row) => (
-                        <tr key={row.id} className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors group" data-testid={`mapping-row-${row.id}`}>
+                        <tr key={row.id} className="border-b border-slate-200 hover:bg-slate-50/50 transition-colors group" data-testid={`mapping-row-${row.id}`}>
                           <td className="px-2 py-1.5">
                             <Input
                               value={row.section}

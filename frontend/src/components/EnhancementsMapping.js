@@ -299,7 +299,7 @@ export const EnhancementsMapping = () => {
                           return (
                             <tr
                               key={row.id}
-                              className={`border-b border-slate-50 hover:bg-slate-50/50 transition-colors group ${
+                              className={`border-b border-slate-200 hover:bg-slate-50/50 transition-colors group ${
                                 row.enhancement_status === "New Enhancement" ? "bg-blue-50/30" : ""
                               }`}
                               data-testid={`enh-row-${row.id}`}
