@@ -1,0 +1,254 @@
+import { useState, useEffect, useCallback } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Save, Plus, Trash2, Loader2, Check } from "lucide-react";
+import axios from "axios";
+
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+const TABS = ["FLSA", "CASM", "TXAU", "TXDA"];
+
+export const CurrentFieldMapping = () => {
+  const [activeTab, setActiveTab] = useState("FLSA");
+  const [rows, setRows] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState({});
+  const [savedRows, setSavedRows] = useState({});
+
+  const fetchRows = useCallback(async (tab) => {
+    setLoading(true);
+    try {
+      const res = await axios.get(`${API}/mappings/${tab}`);
+      setRows(res.data);
+    } catch (err) {
+      console.error("Failed to fetch mappings:", err);
+    }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    fetchRows(activeTab);
+  }, [activeTab, fetchRows]);
+
+  const handleCellChange = (rowId, field, value) => {
+    setRows((prev) =>
+      prev.map((r) => (r.id === rowId ? { ...r, [field]: value } : r))
+    );
+  };
+
+  const saveRow = async (row) => {
+    setSaving((prev) => ({ ...prev, [row.id]: true }));
+    try {
+      await axios.patch(`${API}/mappings/${row.id}`, {
+        section: row.section,
+        cas_label: row.cas_label,
+        cas_api_field: row.cas_api_field,
+        sf_object: row.sf_object,
+        sf_field: row.sf_field,
+        logic: row.logic,
+      });
+      setSavedRows((prev) => ({ ...prev, [row.id]: true }));
+      setTimeout(() => setSavedRows((prev) => ({ ...prev, [row.id]: false })), 1500);
+    } catch (err) {
+      console.error("Failed to save:", err);
+    }
+    setSaving((prev) => ({ ...prev, [row.id]: false }));
+  };
+
+  const addRow = async () => {
+    try {
+      const res = await axios.post(`${API}/mappings/${activeTab}`, {
+        section: "",
+        cas_label: "",
+        cas_api_field: "",
+        sf_object: "Lead",
+        sf_field: "",
+        logic: "",
+      });
+      setRows((prev) => [...prev, res.data]);
+    } catch (err) {
+      console.error("Failed to add row:", err);
+    }
+  };
+
+  const deleteRow = async (rowId) => {
+    try {
+      await axios.delete(`${API}/mappings/${rowId}`);
+      setRows((prev) => prev.filter((r) => r.id !== rowId));
+    } catch (err) {
+      console.error("Failed to delete:", err);
+    }
+  };
+
+  // Group rows by section
+  const sections = rows.reduce((acc, row) => {
+    const sec = row.section || "Other";
+    if (!acc[sec]) acc[sec] = [];
+    acc[sec].push(row);
+    return acc;
+  }, {});
+
+  return (
+    <div data-testid="current-field-mapping-panel">
+      <p className="text-xs font-semibold tracking-widest uppercase text-[#475569] mb-3">
+        As-Is Model
+      </p>
+      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit']">
+        Current Field Mapping
+      </h1>
+      <p className="text-base text-slate-500 mt-2">
+        CSDCAS configuration mapping across all campus programs — all fields are editable
+      </p>
+
+      <Separator className="my-8 bg-slate-200" />
+
+      {/* Tab bar */}
+      <div className="flex items-center gap-2 mb-6 flex-wrap" data-testid="mapping-tabs">
+        {TABS.map((tab) => (
+          <button
+            key={tab}
+            onClick={() => setActiveTab(tab)}
+            data-testid={`mapping-tab-${tab}`}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${
+              activeTab === tab
+                ? "bg-[#0F172A] text-white shadow-sm"
+                : "bg-white text-slate-500 border border-slate-200 hover:border-slate-300 hover:text-slate-700"
+            }`}
+          >
+            {tab}
+          </button>
+        ))}
+        <div className="ml-auto">
+          <Badge className="bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-100">
+            {rows.length} fields
+          </Badge>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="flex items-center justify-center py-20">
+          <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
+          <span className="ml-2 text-sm text-slate-400">Loading mappings...</span>
+        </div>
+      ) : (
+        <>
+          {Object.entries(sections).map(([sectionName, sectionRows]) => (
+            <Card key={sectionName} className="border border-slate-200 shadow-sm bg-white mb-4" data-testid={`section-${sectionName}`}>
+              <CardContent className="p-0">
+                <div className="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center gap-2">
+                  <Badge variant="secondary" className="bg-slate-200 text-slate-700 font-semibold">
+                    {sectionName}
+                  </Badge>
+                  <span className="text-xs text-slate-400">{sectionRows.length} fields</span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-slate-100">
+                        <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[140px]">CAS Section</th>
+                        <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[180px]">CAS Label</th>
+                        <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[180px]">CAS API Field</th>
+                        <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[100px]">SF Object</th>
+                        <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[200px]">SF Field</th>
+                        <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Logic</th>
+                        <th className="px-2 py-2.5 w-[80px]"></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sectionRows.map((row) => (
+                        <tr key={row.id} className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors group" data-testid={`mapping-row-${row.id}`}>
+                          <td className="px-2 py-1.5">
+                            <Input
+                              value={row.section}
+                              onChange={(e) => handleCellChange(row.id, "section", e.target.value)}
+                              className="h-8 text-xs border-transparent bg-transparent hover:border-slate-200 focus:border-slate-300 focus:bg-white"
+                            />
+                          </td>
+                          <td className="px-2 py-1.5">
+                            <Input
+                              value={row.cas_label}
+                              onChange={(e) => handleCellChange(row.id, "cas_label", e.target.value)}
+                              className="h-8 text-xs border-transparent bg-transparent hover:border-slate-200 focus:border-slate-300 focus:bg-white"
+                            />
+                          </td>
+                          <td className="px-2 py-1.5">
+                            <Input
+                              value={row.cas_api_field}
+                              onChange={(e) => handleCellChange(row.id, "cas_api_field", e.target.value)}
+                              className="h-8 text-xs font-mono border-transparent bg-transparent hover:border-slate-200 focus:border-slate-300 focus:bg-white"
+                            />
+                          </td>
+                          <td className="px-2 py-1.5">
+                            <Input
+                              value={row.sf_object}
+                              onChange={(e) => handleCellChange(row.id, "sf_object", e.target.value)}
+                              className="h-8 text-xs border-transparent bg-transparent hover:border-slate-200 focus:border-slate-300 focus:bg-white"
+                            />
+                          </td>
+                          <td className="px-2 py-1.5">
+                            <Input
+                              value={row.sf_field}
+                              onChange={(e) => handleCellChange(row.id, "sf_field", e.target.value)}
+                              className="h-8 text-xs font-mono text-blue-700 border-transparent bg-transparent hover:border-slate-200 focus:border-slate-300 focus:bg-white"
+                            />
+                          </td>
+                          <td className="px-2 py-1.5">
+                            <Input
+                              value={row.logic}
+                              onChange={(e) => handleCellChange(row.id, "logic", e.target.value)}
+                              className="h-8 text-xs border-transparent bg-transparent hover:border-slate-200 focus:border-slate-300 focus:bg-white text-amber-700"
+                              placeholder="—"
+                            />
+                          </td>
+                          <td className="px-2 py-1.5">
+                            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <button
+                                onClick={() => saveRow(row)}
+                                disabled={saving[row.id]}
+                                className="p-1.5 rounded hover:bg-slate-100 text-slate-400 hover:text-green-600 transition-colors"
+                                title="Save changes"
+                                data-testid={`save-row-${row.id}`}
+                              >
+                                {saving[row.id] ? (
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                ) : savedRows[row.id] ? (
+                                  <Check className="w-3.5 h-3.5 text-green-500" />
+                                ) : (
+                                  <Save className="w-3.5 h-3.5" />
+                                )}
+                              </button>
+                              <button
+                                onClick={() => deleteRow(row.id)}
+                                className="p-1.5 rounded hover:bg-red-50 text-slate-400 hover:text-red-500 transition-colors"
+                                title="Delete row"
+                                data-testid={`delete-row-${row.id}`}
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+
+          <Button
+            onClick={addRow}
+            variant="outline"
+            className="mt-4 border-dashed border-slate-300 text-slate-500 hover:text-slate-700 hover:border-slate-400"
+            data-testid="add-mapping-row-btn"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Add Row
+          </Button>
+        </>
+      )}
+    </div>
+  );
+};

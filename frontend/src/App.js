@@ -6,12 +6,16 @@ import { PainPointsPanel } from "@/components/PainPointsPanel";
 import { AsIsModelPanel } from "@/components/AsIsModelPanel";
 import { ToBeModelPanel } from "@/components/ToBeModelPanel";
 import { StakeholderFeedbackPanel } from "@/components/StakeholderFeedbackPanel";
+import { CurrentFieldMapping } from "@/components/CurrentFieldMapping";
+import { EnhancementsMapping } from "@/components/EnhancementsMapping";
 
 const panels = {
   overview: OverviewPanel,
   painpoints: PainPointsPanel,
   asis: AsIsModelPanel,
+  "asis-mapping": CurrentFieldMapping,
   tobe: ToBeModelPanel,
+  "tobe-enhancements": EnhancementsMapping,
   feedback: StakeholderFeedbackPanel,
 };
 
@@ -23,7 +27,7 @@ function App() {
     <div className="flex min-h-screen" data-testid="app-container">
       <Sidebar activePanel={activePanel} onNavigate={setActivePanel} />
       <main className="ml-64 flex-1 bg-[#F8FAFC] min-h-screen">
-        <div key={activePanel} className="panel-enter p-8 md:p-12 max-w-6xl">
+        <div key={activePanel} className="panel-enter p-8 md:p-12 max-w-7xl">
           <ActiveComponent />
         </div>
       </main>
