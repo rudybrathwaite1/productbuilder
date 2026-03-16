@@ -1,0 +1,399 @@
+import { useState, useEffect, useCallback } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import { Plus, Trash2, RefreshCw, Loader2, CheckCircle2, Clock, Circle, Ban, Pencil, X, Check } from "lucide-react";
+import axios from "axios";
+
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+
+const priorityConfig = {
+  P0: { badge: "bg-red-50 text-red-700 border-red-200", label: "Critical" },
+  P1: { badge: "bg-amber-50 text-amber-700 border-amber-200", label: "High" },
+  P2: { badge: "bg-blue-50 text-blue-700 border-blue-200", label: "Medium" },
+  P3: { badge: "bg-slate-100 text-slate-600 border-slate-200", label: "Low" },
+};
+
+const statusConfig = {
+  "Not Started": { badge: "bg-slate-100 text-slate-600 border-slate-200", icon: Circle, dot: "bg-slate-400" },
+  "In Progress": { badge: "bg-amber-50 text-amber-700 border-amber-200", icon: Clock, dot: "bg-amber-500" },
+  Completed: { badge: "bg-green-50 text-green-700 border-green-200", icon: CheckCircle2, dot: "bg-green-500" },
+  Deferred: { badge: "bg-purple-50 text-purple-700 border-purple-200", icon: Ban, dot: "bg-purple-500" },
+};
+
+const statusCycle = {
+  "Not Started": "In Progress",
+  "In Progress": "Completed",
+  Completed: "Deferred",
+  Deferred: "Not Started",
+};
+
+export const RequirementsPanel = () => {
+  const [requirements, setRequirements] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [editData, setEditData] = useState({});
+  const [formData, setFormData] = useState({
+    title: "",
+    description: "",
+    priority: "P1",
+    assigned_to: "",
+  });
+  const [submitting, setSubmitting] = useState(false);
+  const [filterStatus, setFilterStatus] = useState(null);
+  const [filterPriority, setFilterPriority] = useState(null);
+
+  const fetchRequirements = useCallback(async () => {
+    try {
+      const res = await axios.get(`${API}/requirements`);
+      setRequirements(res.data);
+    } catch (err) {
+      console.error("Failed to fetch requirements:", err);
+    }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    fetchRequirements();
+  }, [fetchRequirements]);
+
+  const addRequirement = async () => {
+    if (!formData.title.trim()) return;
+    setSubmitting(true);
+    try {
+      const res = await axios.post(`${API}/requirements`, formData);
+      setRequirements((prev) => [res.data, ...prev]);
+      setFormData({ title: "", description: "", priority: "P1", assigned_to: "" });
+      setShowForm(false);
+    } catch (err) {
+      console.error("Failed to add requirement:", err);
+    }
+    setSubmitting(false);
+  };
+
+  const cycleStatus = async (req) => {
+    const next = statusCycle[req.status];
+    try {
+      await axios.patch(`${API}/requirements/${req.id}`, { status: next });
+      setRequirements((prev) => prev.map((r) => (r.id === req.id ? { ...r, status: next } : r)));
+    } catch (err) {
+      console.error("Failed to update status:", err);
+    }
+  };
+
+  const saveEdit = async (req) => {
+    try {
+      const res = await axios.patch(`${API}/requirements/${req.id}`, editData);
+      setRequirements((prev) => prev.map((r) => (r.id === req.id ? res.data : r)));
+      setEditingId(null);
+    } catch (err) {
+      console.error("Failed to save:", err);
+    }
+  };
+
+  const deleteRequirement = async (id) => {
+    try {
+      await axios.delete(`${API}/requirements/${id}`);
+      setRequirements((prev) => prev.filter((r) => r.id !== id));
+    } catch (err) {
+      console.error("Failed to delete:", err);
+    }
+  };
+
+  const filtered = requirements.filter((r) => {
+    if (filterStatus && r.status !== filterStatus) return false;
+    if (filterPriority && r.priority !== filterPriority) return false;
+    return true;
+  });
+
+  const counts = {
+    total: requirements.length,
+    "Not Started": requirements.filter((r) => r.status === "Not Started").length,
+    "In Progress": requirements.filter((r) => r.status === "In Progress").length,
+    Completed: requirements.filter((r) => r.status === "Completed").length,
+    Deferred: requirements.filter((r) => r.status === "Deferred").length,
+  };
+
+  return (
+    <div data-testid="requirements-panel">
+      <p className="text-xs font-semibold tracking-widest uppercase text-[#A78BFA] mb-3">
+        Tracking
+      </p>
+      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit']">
+        Requirements
+      </h1>
+      <p className="text-base text-slate-500 mt-2">
+        Track implementation requirements with priority and status
+      </p>
+
+      <Separator className="my-8 bg-slate-200" />
+
+      {/* Counters */}
+      <div className="flex items-center gap-3 mb-4 flex-wrap" data-testid="req-counters">
+        <Badge className="bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-100">
+          {counts.total} Total
+        </Badge>
+        {["Not Started", "In Progress", "Completed", "Deferred"].map((s) => {
+          const cfg = statusConfig[s];
+          return (
+            <Badge key={s} className={`${cfg.badge} border hover:opacity-90`}>
+              <span className={`w-2 h-2 rounded-full ${cfg.dot} mr-1.5 inline-block`} />
+              {counts[s]} {s}
+            </Badge>
+          );
+        })}
+      </div>
+
+      {/* Filters */}
+      <div className="flex items-center gap-3 mb-6" data-testid="req-filters">
+        <span className="text-xs font-medium text-slate-500">Filter:</span>
+        <select
+          value={filterStatus || ""}
+          onChange={(e) => setFilterStatus(e.target.value || null)}
+          className="h-8 px-3 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500/30 focus:border-purple-400 cursor-pointer"
+          data-testid="req-filter-status"
+        >
+          <option value="">All Statuses</option>
+          <option value="Not Started">Not Started</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Completed">Completed</option>
+          <option value="Deferred">Deferred</option>
+        </select>
+        <select
+          value={filterPriority || ""}
+          onChange={(e) => setFilterPriority(e.target.value || null)}
+          className="h-8 px-3 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500/30 focus:border-purple-400 cursor-pointer"
+          data-testid="req-filter-priority"
+        >
+          <option value="">All Priorities</option>
+          <option value="P0">P0 - Critical</option>
+          <option value="P1">P1 - High</option>
+          <option value="P2">P2 - Medium</option>
+          <option value="P3">P3 - Low</option>
+        </select>
+        {(filterStatus || filterPriority) && (
+          <button
+            onClick={() => { setFilterStatus(null); setFilterPriority(null); }}
+            className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-600 text-white hover:bg-purple-700 transition-colors"
+            data-testid="req-filter-clear"
+          >
+            Clear
+          </button>
+        )}
+      </div>
+
+      {loading ? (
+        <div className="flex items-center justify-center py-20">
+          <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
+        </div>
+      ) : (
+        <div className="flex flex-col gap-3" data-testid="requirements-list">
+          {filtered.map((req) => {
+            const sCfg = statusConfig[req.status] || statusConfig["Not Started"];
+            const pCfg = priorityConfig[req.priority] || priorityConfig.P1;
+            const StatusIcon = sCfg.icon;
+            const isEditing = editingId === req.id;
+
+            return (
+              <Card
+                key={req.id}
+                className={`border border-slate-200 shadow-sm bg-white hover:shadow-md transition-all duration-300 ${
+                  req.status === "Completed" ? "opacity-70" : ""
+                }`}
+                data-testid={`requirement-card-${req.id}`}
+              >
+                <CardContent className="p-5">
+                  {isEditing ? (
+                    <div className="space-y-3">
+                      <Input
+                        value={editData.title ?? req.title}
+                        onChange={(e) => setEditData((p) => ({ ...p, title: e.target.value }))}
+                        className="font-semibold"
+                        data-testid={`req-edit-title-${req.id}`}
+                      />
+                      <Textarea
+                        value={editData.description ?? req.description}
+                        onChange={(e) => setEditData((p) => ({ ...p, description: e.target.value }))}
+                        rows={2}
+                        data-testid={`req-edit-desc-${req.id}`}
+                      />
+                      <div className="flex items-center gap-3">
+                        <Select
+                          value={editData.priority ?? req.priority}
+                          onValueChange={(val) => setEditData((p) => ({ ...p, priority: val }))}
+                        >
+                          <SelectTrigger className="w-32 h-8 text-xs">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="P0">P0 - Critical</SelectItem>
+                            <SelectItem value="P1">P1 - High</SelectItem>
+                            <SelectItem value="P2">P2 - Medium</SelectItem>
+                            <SelectItem value="P3">P3 - Low</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <Input
+                          value={editData.assigned_to ?? req.assigned_to}
+                          onChange={(e) => setEditData((p) => ({ ...p, assigned_to: e.target.value }))}
+                          placeholder="Assigned to..."
+                          className="h-8 text-xs w-40"
+                        />
+                        <div className="flex items-center gap-1 ml-auto">
+                          <Button size="sm" onClick={() => saveEdit(req)} className="h-7 bg-green-600 hover:bg-green-700 text-white text-xs">
+                            <Check className="w-3.5 h-3.5 mr-1" /> Save
+                          </Button>
+                          <Button size="sm" variant="outline" onClick={() => setEditingId(null)} className="h-7 text-xs">
+                            <X className="w-3.5 h-3.5 mr-1" /> Cancel
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex items-start justify-between gap-4 mb-2">
+                        <div className="flex items-center gap-2.5 flex-wrap">
+                          <h3 className={`text-base font-semibold font-['Outfit'] ${
+                            req.status === "Completed" ? "text-slate-400 line-through" : "text-slate-800"
+                          }`}>
+                            {req.title}
+                          </h3>
+                          <Badge className={`${pCfg.badge} border text-[11px] font-semibold hover:opacity-90`}>
+                            {req.priority}
+                          </Badge>
+                          {req.assigned_to && (
+                            <span className="text-[11px] text-slate-400 font-medium">
+                              &rarr; {req.assigned_to}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1.5 flex-shrink-0">
+                          <button
+                            onClick={() => cycleStatus(req)}
+                            className={`status-badge px-3 py-1 rounded-full text-xs font-semibold ${sCfg.badge} border flex items-center gap-1.5 hover:opacity-80 transition-opacity`}
+                            data-testid={`req-status-${req.id}`}
+                            title="Click to cycle status"
+                          >
+                            <RefreshCw className="w-3 h-3" />
+                            {req.status}
+                          </button>
+                        </div>
+                      </div>
+                      {req.description && (
+                        <p className="text-sm text-slate-500 leading-relaxed mb-3">{req.description}</p>
+                      )}
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => { setEditingId(req.id); setEditData({}); }}
+                          className="p-1.5 rounded hover:bg-slate-100 text-slate-300 hover:text-slate-600 transition-colors"
+                          title="Edit"
+                          data-testid={`req-edit-${req.id}`}
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          onClick={() => deleteRequirement(req.id)}
+                          className="p-1.5 rounded hover:bg-red-50 text-slate-300 hover:text-red-500 transition-colors"
+                          title="Delete"
+                          data-testid={`req-delete-${req.id}`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                        <span className="text-[11px] text-slate-300 ml-auto">
+                          {new Date(req.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                        </span>
+                      </div>
+                    </>
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })}
+
+          {filtered.length === 0 && !loading && (
+            <div className="text-center py-12 text-slate-400" data-testid="no-requirements">
+              <Circle className="w-10 h-10 mx-auto mb-3 opacity-40" />
+              <p className="text-sm">{requirements.length > 0 ? "No requirements match filters." : "No requirements yet. Add one to get started."}</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Add requirement */}
+      {showForm ? (
+        <Card className="mt-6 border border-slate-200 shadow-sm bg-white" data-testid="add-requirement-form">
+          <CardContent className="p-6">
+            <h3 className="text-sm font-semibold text-slate-700 font-['Outfit'] mb-4">Add Requirement</h3>
+            <div className="space-y-3">
+              <Input
+                placeholder="Requirement title"
+                value={formData.title}
+                onChange={(e) => setFormData((p) => ({ ...p, title: e.target.value }))}
+                data-testid="req-title-input"
+              />
+              <Textarea
+                placeholder="Description (optional)"
+                rows={2}
+                value={formData.description}
+                onChange={(e) => setFormData((p) => ({ ...p, description: e.target.value }))}
+                data-testid="req-description-input"
+              />
+              <div className="flex items-center gap-3">
+                <Select
+                  value={formData.priority}
+                  onValueChange={(val) => setFormData((p) => ({ ...p, priority: val }))}
+                >
+                  <SelectTrigger className="w-40 h-9" data-testid="req-priority-select">
+                    <SelectValue placeholder="Priority" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="P0">P0 - Critical</SelectItem>
+                    <SelectItem value="P1">P1 - High</SelectItem>
+                    <SelectItem value="P2">P2 - Medium</SelectItem>
+                    <SelectItem value="P3">P3 - Low</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Input
+                  placeholder="Assigned to (optional)"
+                  value={formData.assigned_to}
+                  onChange={(e) => setFormData((p) => ({ ...p, assigned_to: e.target.value }))}
+                  className="w-48"
+                  data-testid="req-assigned-input"
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <Button
+                  onClick={addRequirement}
+                  disabled={submitting || !formData.title.trim()}
+                  className="bg-[#0F172A] hover:bg-slate-800 text-white"
+                  data-testid="req-submit-btn"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  {submitting ? "Adding..." : "Add Requirement"}
+                </Button>
+                <Button variant="outline" onClick={() => { setShowForm(false); setFormData({ title: "", description: "", priority: "P1", assigned_to: "" }); }}>
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      ) : (
+        <Button
+          onClick={() => setShowForm(true)}
+          className="mt-6 bg-[#0F172A] hover:bg-slate-800 text-white shadow-sm"
+          data-testid="add-requirement-btn"
+        >
+          <Plus className="w-4 h-4 mr-2" />
+          Add Requirement
+        </Button>
+      )}
+    </div>
+  );
+};

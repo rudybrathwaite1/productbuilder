@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LayoutDashboard, AlertCircle, GitMerge, Workflow, MessageSquare, ChevronDown, Table2, Sparkles } from "lucide-react";
+import { LayoutDashboard, AlertCircle, GitMerge, Workflow, MessageSquare, ChevronDown, Table2, Sparkles, ClipboardList } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 const navItems = [
@@ -24,6 +24,7 @@ const navItems = [
     ],
   },
   { id: "feedback", label: "Stakeholder Feedback", icon: MessageSquare },
+  { id: "requirements", label: "Requirements", icon: ClipboardList },
 ];
 
 export const Sidebar = ({ activePanel, onNavigate }) => {

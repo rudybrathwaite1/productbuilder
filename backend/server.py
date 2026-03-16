@@ -71,6 +71,49 @@ class MappingRowCreate(BaseModel):
     logic: str = ""
     enhancement_status: str = "Current"
 
+# Pain Point models
+class PainPointCreate(BaseModel):
+    title: str
+    description: str
+
+class PainPoint(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    title: str
+    description: str
+    status: str = "Not Started"
+    order: int = 0
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class PainPointUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    status: Optional[str] = None
+
+# Requirement models
+class RequirementCreate(BaseModel):
+    title: str
+    description: str = ""
+    priority: str = "P1"
+    assigned_to: str = ""
+
+class Requirement(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    title: str
+    description: str = ""
+    priority: str = "P1"
+    status: str = "Not Started"
+    assigned_to: str = ""
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class RequirementUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    priority: Optional[str] = None
+    status: Optional[str] = None
+    assigned_to: Optional[str] = None
+
 # Feedback routes
 @api_router.get("/")
 async def root():
@@ -110,6 +153,84 @@ async def get_feedback_summary():
     async for doc in db.feedback.aggregate(pipeline):
         breakdown[doc["_id"]] = doc["count"]
     return {"total": total, "breakdown": breakdown}
+
+# Pain Point routes
+SEED_PAIN_POINTS = [
+    {"title": "Manual Reference Transcription", "description": "Reference type information (Clinician, Instructor, etc.) must be manually read from CAS and transcribed into Salesforce picklist fields for each applicant."},
+    {"title": "Degree Fields Copied Field-by-Field", "description": "Degree data including degree code, college name, date, and major must be individually copied and formatted into three separate Salesforce free-text fields."},
+    {"title": "Observation Hours Manual Summation", "description": "Advisors must manually sum verified observation hours from CAS and enter the total into Salesforce. Only OTCAS and PTCAS programs require this step."},
+    {"title": "Applications Sit in Queue Longer", "description": "The cumulative data entry overhead extends the time each application spends waiting for review, creating a backlog that impacts processing timelines."},
+    {"title": "Prerequisite Review Gets Less Focus", "description": "Because advisors spend significant time on rote data entry tasks, the most judgment-intensive work \u2014 prerequisite review \u2014 receives less dedicated attention."},
+]
+
+@api_router.get("/painpoints")
+async def get_painpoints():
+    items = await db.painpoints.find({}, {"_id": 0}).sort("order", 1).to_list(100)
+    if not items:
+        for i, pp in enumerate(SEED_PAIN_POINTS):
+            point = PainPoint(title=pp["title"], description=pp["description"], order=i)
+            await db.painpoints.insert_one(point.model_dump())
+        items = await db.painpoints.find({}, {"_id": 0}).sort("order", 1).to_list(100)
+    return items
+
+@api_router.post("/painpoints")
+async def create_painpoint(data: PainPointCreate):
+    count = await db.painpoints.count_documents({})
+    point = PainPoint(title=data.title, description=data.description, order=count)
+    await db.painpoints.insert_one(point.model_dump())
+    return point
+
+@api_router.patch("/painpoints/{point_id}")
+async def update_painpoint(point_id: str, update: PainPointUpdate):
+    update_dict = {k: v for k, v in update.model_dump().items() if v is not None}
+    if not update_dict:
+        raise HTTPException(status_code=400, detail="No fields to update")
+    if "status" in update_dict and update_dict["status"] not in ["Not Started", "In Progress", "Completed"]:
+        raise HTTPException(status_code=400, detail="Invalid status")
+    result = await db.painpoints.find_one_and_update(
+        {"id": point_id}, {"$set": update_dict}, return_document=True, projection={"_id": 0}
+    )
+    if not result:
+        raise HTTPException(status_code=404, detail="Pain point not found")
+    return result
+
+@api_router.delete("/painpoints/{point_id}")
+async def delete_painpoint(point_id: str):
+    result = await db.painpoints.delete_one({"id": point_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Pain point not found")
+    return {"status": "deleted"}
+
+# Requirement routes
+@api_router.get("/requirements")
+async def get_requirements():
+    items = await db.requirements.find({}, {"_id": 0}).sort("created_at", -1).to_list(200)
+    return items
+
+@api_router.post("/requirements")
+async def create_requirement(data: RequirementCreate):
+    req = Requirement(**data.model_dump())
+    await db.requirements.insert_one(req.model_dump())
+    return req
+
+@api_router.patch("/requirements/{req_id}")
+async def update_requirement(req_id: str, update: RequirementUpdate):
+    update_dict = {k: v for k, v in update.model_dump().items() if v is not None}
+    if not update_dict:
+        raise HTTPException(status_code=400, detail="No fields to update")
+    result = await db.requirements.find_one_and_update(
+        {"id": req_id}, {"$set": update_dict}, return_document=True, projection={"_id": 0}
+    )
+    if not result:
+        raise HTTPException(status_code=404, detail="Requirement not found")
+    return result
+
+@api_router.delete("/requirements/{req_id}")
+async def delete_requirement(req_id: str):
+    result = await db.requirements.delete_one({"id": req_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Requirement not found")
+    return {"status": "deleted"}
 
 # Mapping routes
 @api_router.get("/mappings/tabs")

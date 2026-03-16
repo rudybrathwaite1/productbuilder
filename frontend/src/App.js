@@ -8,6 +8,7 @@ import { ToBeModelPanel } from "@/components/ToBeModelPanel";
 import { StakeholderFeedbackPanel } from "@/components/StakeholderFeedbackPanel";
 import { CurrentFieldMapping } from "@/components/CurrentFieldMapping";
 import { EnhancementsMapping } from "@/components/EnhancementsMapping";
+import { RequirementsPanel } from "@/components/RequirementsPanel";
 
 const panels = {
   overview: OverviewPanel,
@@ -17,6 +18,7 @@ const panels = {
   tobe: ToBeModelPanel,
   "tobe-enhancements": EnhancementsMapping,
   feedback: StakeholderFeedbackPanel,
+  requirements: RequirementsPanel,
 };
 
 function App() {

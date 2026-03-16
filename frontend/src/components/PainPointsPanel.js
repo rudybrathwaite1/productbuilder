@@ -1,40 +1,84 @@
+import { useState, useEffect, useCallback } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Plus, Trash2, RefreshCw, Loader2 } from "lucide-react";
+import axios from "axios";
 
-const painPoints = [
-  {
-    id: 1,
-    title: "Manual Reference Transcription",
-    description:
-      "Reference type information (Clinician, Instructor, etc.) must be manually read from CAS and transcribed into Salesforce picklist fields for each applicant.",
-  },
-  {
-    id: 2,
-    title: "Degree Fields Copied Field-by-Field",
-    description:
-      "Degree data including degree code, college name, date, and major must be individually copied and formatted into three separate Salesforce free-text fields.",
-  },
-  {
-    id: 3,
-    title: "Observation Hours Manual Summation",
-    description:
-      "Advisors must manually sum verified observation hours from CAS and enter the total into Salesforce. Only OTCAS and PTCAS programs require this step.",
-  },
-  {
-    id: 4,
-    title: "Applications Sit in Queue Longer",
-    description:
-      "The cumulative data entry overhead extends the time each application spends waiting for review, creating a backlog that impacts processing timelines.",
-  },
-  {
-    id: 5,
-    title: "Prerequisite Review Gets Less Focus",
-    description:
-      "Because advisors spend significant time on rote data entry tasks, the most judgment-intensive work \u2014 prerequisite review \u2014 receives less dedicated attention.",
-  },
-];
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+
+const statusConfig = {
+  "Not Started": { border: "border-l-[#FF6B6B]", badge: "bg-red-50 text-red-700 border-red-200", dot: "bg-red-500" },
+  "In Progress": { border: "border-l-[#F5B731]", badge: "bg-amber-50 text-amber-700 border-amber-200", dot: "bg-amber-500" },
+  Completed: { border: "border-l-[#39D98A]", badge: "bg-green-50 text-green-700 border-green-200", dot: "bg-green-500" },
+};
+
+const statusCycle = { "Not Started": "In Progress", "In Progress": "Completed", Completed: "Not Started" };
 
 export const PainPointsPanel = () => {
+  const [points, setPoints] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [formData, setFormData] = useState({ title: "", description: "" });
+  const [submitting, setSubmitting] = useState(false);
+
+  const fetchPoints = useCallback(async () => {
+    try {
+      const res = await axios.get(`${API}/painpoints`);
+      setPoints(res.data);
+    } catch (err) {
+      console.error("Failed to fetch pain points:", err);
+    }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    fetchPoints();
+  }, [fetchPoints]);
+
+  const cycleStatus = async (point) => {
+    const next = statusCycle[point.status];
+    try {
+      await axios.patch(`${API}/painpoints/${point.id}`, { status: next });
+      setPoints((prev) => prev.map((p) => (p.id === point.id ? { ...p, status: next } : p)));
+    } catch (err) {
+      console.error("Failed to update status:", err);
+    }
+  };
+
+  const addPoint = async () => {
+    if (!formData.title.trim() || !formData.description.trim()) return;
+    setSubmitting(true);
+    try {
+      const res = await axios.post(`${API}/painpoints`, formData);
+      setPoints((prev) => [...prev, res.data]);
+      setFormData({ title: "", description: "" });
+      setShowForm(false);
+    } catch (err) {
+      console.error("Failed to add pain point:", err);
+    }
+    setSubmitting(false);
+  };
+
+  const deletePoint = async (id) => {
+    try {
+      await axios.delete(`${API}/painpoints/${id}`);
+      setPoints((prev) => prev.filter((p) => p.id !== id));
+    } catch (err) {
+      console.error("Failed to delete:", err);
+    }
+  };
+
+  const counts = {
+    total: points.length,
+    "Not Started": points.filter((p) => p.status === "Not Started").length,
+    "In Progress": points.filter((p) => p.status === "In Progress").length,
+    Completed: points.filter((p) => p.status === "Completed").length,
+  };
+
   return (
     <div data-testid="painpoints-panel">
       <p className="text-xs font-semibold tracking-widest uppercase text-[#FF6B6B] mb-3">
@@ -49,33 +93,122 @@ export const PainPointsPanel = () => {
 
       <Separator className="my-8 bg-slate-200" />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5" data-testid="pain-points-grid">
-        {painPoints.map((point, i) => (
-          <Card
-            key={point.id}
-            className={`border border-slate-200 shadow-sm bg-white border-l-4 border-l-[#FF6B6B] hover:shadow-md transition-all duration-300 hover:-translate-y-1 stagger-${i + 1} ${
-              i === 4 ? "md:col-span-2 lg:col-span-1" : ""
-            }`}
-            data-testid={`pain-point-card-${point.id}`}
-          >
-            <CardContent className="p-6">
-              <div className="flex items-start gap-4">
-                <span className="flex-shrink-0 w-8 h-8 rounded-full bg-red-50 text-[#FF6B6B] flex items-center justify-center text-sm font-bold font-['Outfit']">
-                  {point.id}
-                </span>
-                <div>
-                  <h3 className="text-base font-semibold text-slate-800 font-['Outfit'] mb-2">
-                    {point.title}
-                  </h3>
-                  <p className="text-sm text-slate-500 leading-relaxed">
-                    {point.description}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+      {/* Status counters */}
+      <div className="flex items-center gap-3 mb-6 flex-wrap" data-testid="painpoint-counters">
+        <Badge className="bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-100">
+          {counts.total} Total
+        </Badge>
+        {["Not Started", "In Progress", "Completed"].map((s) => {
+          const cfg = statusConfig[s];
+          return (
+            <Badge key={s} className={`${cfg.badge} border hover:opacity-90`}>
+              <span className={`w-2 h-2 rounded-full ${cfg.dot} mr-1.5 inline-block`} />
+              {counts[s]} {s}
+            </Badge>
+          );
+        })}
       </div>
+
+      {loading ? (
+        <div className="flex items-center justify-center py-20">
+          <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5" data-testid="pain-points-grid">
+          {points.map((point, i) => {
+            const cfg = statusConfig[point.status] || statusConfig["Not Started"];
+            return (
+              <Card
+                key={point.id}
+                className={`border border-slate-200 shadow-sm bg-white border-l-4 ${cfg.border} hover:shadow-md transition-all duration-300`}
+                data-testid={`pain-point-card-${point.id}`}
+              >
+                <CardContent className="p-6">
+                  <div className="flex items-start gap-4">
+                    <span className="flex-shrink-0 w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-sm font-bold font-['Outfit']">
+                      {i + 1}
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-base font-semibold text-slate-800 font-['Outfit'] mb-2">
+                        {point.title}
+                      </h3>
+                      <p className="text-sm text-slate-500 leading-relaxed mb-3">
+                        {point.description}
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => cycleStatus(point)}
+                          className={`status-badge px-3 py-1 rounded-full text-xs font-semibold ${cfg.badge} border flex items-center gap-1.5 hover:opacity-80 transition-opacity`}
+                          data-testid={`painpoint-status-${point.id}`}
+                          title="Click to cycle status"
+                        >
+                          <RefreshCw className="w-3 h-3" />
+                          {point.status}
+                        </button>
+                        <button
+                          onClick={() => deletePoint(point.id)}
+                          className="p-1.5 rounded hover:bg-red-50 text-slate-300 hover:text-red-500 transition-colors"
+                          title="Delete"
+                          data-testid={`painpoint-delete-${point.id}`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Add pain point */}
+      {showForm ? (
+        <Card className="mt-6 border border-slate-200 shadow-sm bg-white" data-testid="add-painpoint-form">
+          <CardContent className="p-6">
+            <h3 className="text-sm font-semibold text-slate-700 font-['Outfit'] mb-4">Add Pain Point</h3>
+            <div className="space-y-3">
+              <Input
+                placeholder="Pain point title"
+                value={formData.title}
+                onChange={(e) => setFormData((p) => ({ ...p, title: e.target.value }))}
+                data-testid="painpoint-title-input"
+              />
+              <Textarea
+                placeholder="Describe the pain point..."
+                rows={3}
+                value={formData.description}
+                onChange={(e) => setFormData((p) => ({ ...p, description: e.target.value }))}
+                data-testid="painpoint-description-input"
+              />
+              <div className="flex items-center gap-2">
+                <Button
+                  onClick={addPoint}
+                  disabled={submitting || !formData.title.trim() || !formData.description.trim()}
+                  className="bg-[#0F172A] hover:bg-slate-800 text-white"
+                  data-testid="painpoint-submit-btn"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  {submitting ? "Adding..." : "Add Pain Point"}
+                </Button>
+                <Button variant="outline" onClick={() => { setShowForm(false); setFormData({ title: "", description: "" }); }}>
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      ) : (
+        <Button
+          onClick={() => setShowForm(true)}
+          className="mt-6 bg-[#0F172A] hover:bg-slate-800 text-white shadow-sm"
+          data-testid="add-painpoint-btn"
+        >
+          <Plus className="w-4 h-4 mr-2" />
+          Add Pain Point
+        </Button>
+      )}
     </div>
   );
 };

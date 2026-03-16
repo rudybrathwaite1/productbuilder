@@ -401,6 +401,316 @@ class CASEnhancementsAPITester:
         except Exception as e:
             return self.log_test("Mapping Validation", False, f"Error: {str(e)}")
 
+    # =====================================================
+    # PAIN POINTS API TESTS
+    # =====================================================
+    
+    def test_get_painpoints(self):
+        """Test GET /painpoints - should auto-seed 5 default entries"""
+        try:
+            response = requests.get(f"{self.base_url}/painpoints", timeout=10)
+            success = response.status_code == 200
+            details = f"Status: {response.status_code}"
+            
+            if success:
+                data = response.json()
+                if isinstance(data, list):
+                    details += f", Retrieved {len(data)} pain points"
+                    # Should have 5 seeded entries initially
+                    if len(data) >= 5:
+                        details += " ✓ Auto-seeded"
+                        # Verify structure
+                        if data:
+                            point = data[0]
+                            required_fields = ["id", "title", "description", "status", "order", "created_at"]
+                            if all(field in point for field in required_fields):
+                                details += ", Structure ✓"
+                                self.painpoint_items = data[:3]  # Store first 3 for testing
+                            else:
+                                missing = [f for f in required_fields if f not in point]
+                                details += f", Missing fields: {missing}"
+                    else:
+                        details += f" (expected >= 5 seeded entries)"
+                else:
+                    success = False
+                    details += ", Response is not a list"
+            else:
+                details += f", Response: {response.text[:100]}"
+                
+            return self.log_test("Get Pain Points", success, details)
+        except Exception as e:
+            return self.log_test("Get Pain Points", False, f"Error: {str(e)}")
+
+    def test_create_painpoint(self, title, description):
+        """Test POST /painpoints"""
+        try:
+            payload = {
+                "title": title,
+                "description": description
+            }
+            response = requests.post(f"{self.base_url}/painpoints", json=payload, timeout=10)
+            success = response.status_code == 200
+            details = f"Status: {response.status_code}"
+            
+            if success:
+                data = response.json()
+                if "id" in data and data.get("title") == title:
+                    if not hasattr(self, 'painpoint_items'):
+                        self.painpoint_items = []
+                    self.painpoint_items.append(data)
+                    details += f", Created pain point ID: {data['id'][:8]}..."
+                    # Verify default values
+                    if data.get("status") == "Not Started":
+                        details += " ✓"
+                    else:
+                        details += f", Unexpected default status: {data.get('status')}"
+                else:
+                    success = False
+                    details += ", Missing 'id' or title mismatch"
+            else:
+                details += f", Response: {response.text[:100]}"
+                
+            return self.log_test(f"Create Pain Point", success, details)
+        except Exception as e:
+            return self.log_test(f"Create Pain Point", False, f"Error: {str(e)}")
+
+    def test_update_painpoint_status(self, painpoint_item):
+        """Test PATCH /painpoints/{id} - status cycling"""
+        if not painpoint_item:
+            return self.log_test("Update Pain Point Status", False, "No pain point to test")
+        
+        try:
+            painpoint_id = painpoint_item['id']
+            statuses = ["In Progress", "Completed", "Not Started"]
+            
+            for new_status in statuses:
+                payload = {"status": new_status}
+                response = requests.patch(
+                    f"{self.base_url}/painpoints/{painpoint_id}", 
+                    json=payload, 
+                    timeout=10
+                )
+                success = response.status_code == 200
+                details = f"Status: {response.status_code}, Update to: {new_status}"
+                
+                if success:
+                    data = response.json()
+                    if data.get("status") == new_status:
+                        details += " ✓"
+                    else:
+                        success = False
+                        details += f", Got status: {data.get('status')}"
+                else:
+                    details += f", Response: {response.text[:100]}"
+                
+                if not self.log_test(f"Pain Point Status Update ({new_status})", success, details):
+                    return False
+            
+            return True
+        except Exception as e:
+            return self.log_test("Update Pain Point Status", False, f"Error: {str(e)}")
+
+    def test_delete_painpoint(self, painpoint_item):
+        """Test DELETE /painpoints/{id}"""
+        if not painpoint_item:
+            return self.log_test("Delete Pain Point", False, "No pain point to test")
+        
+        try:
+            painpoint_id = painpoint_item["id"]
+            response = requests.delete(f"{self.base_url}/painpoints/{painpoint_id}", timeout=10)
+            success = response.status_code == 200
+            details = f"Status: {response.status_code}, ID: {painpoint_id[:8]}..."
+            
+            if success:
+                data = response.json()
+                if data.get("status") == "deleted":
+                    details += " ✓"
+                else:
+                    success = False
+                    details += f", Unexpected response: {data}"
+            else:
+                details += f", Response: {response.text[:100]}"
+                
+            return self.log_test("Delete Pain Point", success, details)
+        except Exception as e:
+            return self.log_test("Delete Pain Point", False, f"Error: {str(e)}")
+
+    # =====================================================
+    # REQUIREMENTS API TESTS
+    # =====================================================
+    
+    def test_get_requirements(self):
+        """Test GET /requirements - starts empty"""
+        try:
+            response = requests.get(f"{self.base_url}/requirements", timeout=10)
+            success = response.status_code == 200
+            details = f"Status: {response.status_code}"
+            
+            if success:
+                data = response.json()
+                if isinstance(data, list):
+                    details += f", Retrieved {len(data)} requirements"
+                    # Verify structure if any exist
+                    if data:
+                        req = data[0]
+                        required_fields = ["id", "title", "description", "priority", "status", "assigned_to", "created_at"]
+                        if all(field in req for field in required_fields):
+                            details += ", Structure ✓"
+                            if not hasattr(self, 'requirement_items'):
+                                self.requirement_items = []
+                            self.requirement_items.extend(data[:3])  # Store first 3
+                        else:
+                            missing = [f for f in required_fields if f not in req]
+                            details += f", Missing fields: {missing}"
+                    else:
+                        details += " (empty as expected)"
+                else:
+                    success = False
+                    details += ", Response is not a list"
+            else:
+                details += f", Response: {response.text[:100]}"
+                
+            return self.log_test("Get Requirements", success, details)
+        except Exception as e:
+            return self.log_test("Get Requirements", False, f"Error: {str(e)}")
+
+    def test_create_requirement(self, title, description="", priority="P1", assigned_to=""):
+        """Test POST /requirements"""
+        try:
+            payload = {
+                "title": title,
+                "description": description,
+                "priority": priority,
+                "assigned_to": assigned_to
+            }
+            response = requests.post(f"{self.base_url}/requirements", json=payload, timeout=10)
+            success = response.status_code == 200
+            details = f"Status: {response.status_code}"
+            
+            if success:
+                data = response.json()
+                if "id" in data and data.get("title") == title:
+                    if not hasattr(self, 'requirement_items'):
+                        self.requirement_items = []
+                    self.requirement_items.append(data)
+                    details += f", Created requirement ID: {data['id'][:8]}..."
+                    # Verify default values
+                    expected_defaults = {
+                        "status": "Not Started",
+                        "priority": priority,
+                        "description": description,
+                        "assigned_to": assigned_to
+                    }
+                    all_match = all(data.get(k) == v for k, v in expected_defaults.items())
+                    if all_match:
+                        details += " ✓"
+                    else:
+                        details += f", Some defaults don't match"
+                else:
+                    success = False
+                    details += ", Missing 'id' or title mismatch"
+            else:
+                details += f", Response: {response.text[:100]}"
+                
+            return self.log_test(f"Create Requirement ({priority})", success, details)
+        except Exception as e:
+            return self.log_test(f"Create Requirement ({priority})", False, f"Error: {str(e)}")
+
+    def test_update_requirement_status(self, requirement_item):
+        """Test PATCH /requirements/{id} - status cycling (4 states)"""
+        if not requirement_item:
+            return self.log_test("Update Requirement Status", False, "No requirement to test")
+        
+        try:
+            req_id = requirement_item['id']
+            statuses = ["In Progress", "Completed", "Deferred", "Not Started"]
+            
+            for new_status in statuses:
+                payload = {"status": new_status}
+                response = requests.patch(
+                    f"{self.base_url}/requirements/{req_id}", 
+                    json=payload, 
+                    timeout=10
+                )
+                success = response.status_code == 200
+                details = f"Status: {response.status_code}, Update to: {new_status}"
+                
+                if success:
+                    data = response.json()
+                    if data.get("status") == new_status:
+                        details += " ✓"
+                    else:
+                        success = False
+                        details += f", Got status: {data.get('status')}"
+                else:
+                    details += f", Response: {response.text[:100]}"
+                
+                if not self.log_test(f"Requirement Status Update ({new_status})", success, details):
+                    return False
+            
+            return True
+        except Exception as e:
+            return self.log_test("Update Requirement Status", False, f"Error: {str(e)}")
+
+    def test_update_requirement_inline_editing(self, requirement_item):
+        """Test PATCH /requirements/{id} - inline editing fields"""
+        if not requirement_item:
+            return self.log_test("Update Requirement Inline", False, "No requirement to test")
+        
+        try:
+            req_id = requirement_item['id']
+            updates = {
+                "title": "Updated Test Requirement",
+                "description": "Updated description for testing",
+                "priority": "P0",
+                "assigned_to": "Test User"
+            }
+            response = requests.patch(f"{self.base_url}/requirements/{req_id}", json=updates, timeout=10)
+            success = response.status_code == 200
+            details = f"Status: {response.status_code}, ID: {req_id[:8]}..."
+            
+            if success:
+                data = response.json()
+                # Verify updates were applied
+                for key, value in updates.items():
+                    if data.get(key) != value:
+                        success = False
+                        details += f", Update '{key}' failed"
+                        break
+                if success:
+                    details += " ✓"
+            else:
+                details += f", Response: {response.text[:100]}"
+                
+            return self.log_test("Requirement Inline Edit", success, details)
+        except Exception as e:
+            return self.log_test("Requirement Inline Edit", False, f"Error: {str(e)}")
+
+    def test_delete_requirement(self, requirement_item):
+        """Test DELETE /requirements/{id}"""
+        if not requirement_item:
+            return self.log_test("Delete Requirement", False, "No requirement to test")
+        
+        try:
+            req_id = requirement_item["id"]
+            response = requests.delete(f"{self.base_url}/requirements/{req_id}", timeout=10)
+            success = response.status_code == 200
+            details = f"Status: {response.status_code}, ID: {req_id[:8]}..."
+            
+            if success:
+                data = response.json()
+                if data.get("status") == "deleted":
+                    details += " ✓"
+                else:
+                    success = False
+                    details += f", Unexpected response: {data}"
+            else:
+                details += f", Response: {response.text[:100]}"
+                
+            return self.log_test("Delete Requirement", success, details)
+        except Exception as e:
+            return self.log_test("Delete Requirement", False, f"Error: {str(e)}")
+
     def run_comprehensive_test(self):
         """Run all tests"""
         print(f"\n🚀 Starting CAS Enhancements API Tests")
@@ -471,6 +781,43 @@ class CASEnhancementsAPITester:
         print(f"\n🚨 Testing Mapping Error Cases...")
         self.test_mapping_not_found()
         self.test_mapping_validation()
+
+        # 8. NEW: Test Pain Points APIs
+        print("\n🎯 Testing Pain Points APIs...")
+        self.test_get_painpoints()
+        
+        # Create test pain points
+        print(f"\n📝 Testing Pain Point Creation...")
+        self.test_create_painpoint("Test Manual Process", "This is a test pain point for manual processes")
+        self.test_create_painpoint("Test Data Entry Issue", "Another test pain point about data entry")
+        
+        # Test CRUD operations on pain points
+        print(f"\n🔧 Testing Pain Point CRUD Operations...")
+        if hasattr(self, 'painpoint_items') and self.painpoint_items:
+            self.test_update_painpoint_status(self.painpoint_items[0])
+            # Don't delete all, keep some for UI testing
+            if len(self.painpoint_items) > 1:
+                self.test_delete_painpoint(self.painpoint_items[-1])  # Delete the last created one
+
+        # 9. NEW: Test Requirements APIs  
+        print("\n📋 Testing Requirements APIs...")
+        self.test_get_requirements()
+        
+        # Create test requirements with different priorities
+        print(f"\n📝 Testing Requirement Creation...")
+        self.test_create_requirement("Test API Integration", "Test requirement for API integration", "P0", "Dev Team")
+        self.test_create_requirement("Test UI Enhancement", "Test requirement for UI improvements", "P1", "Frontend Dev")
+        self.test_create_requirement("Test Documentation", "Test requirement for documentation updates", "P2", "Tech Writer")
+        self.test_create_requirement("Test Performance", "Test requirement for performance optimization", "P3")
+        
+        # Test CRUD operations on requirements
+        print(f"\n🔧 Testing Requirement CRUD Operations...")
+        if hasattr(self, 'requirement_items') and self.requirement_items:
+            self.test_update_requirement_status(self.requirement_items[0])
+            self.test_update_requirement_inline_editing(self.requirement_items[1] if len(self.requirement_items) > 1 else self.requirement_items[0])
+            # Don't delete all, keep some for UI testing
+            if len(self.requirement_items) > 2:
+                self.test_delete_requirement(self.requirement_items[-1])  # Delete the last created one
 
         # Results
         print("\n" + "=" * 60)
