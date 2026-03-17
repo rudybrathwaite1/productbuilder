@@ -358,22 +358,10 @@ async def get_feedback_summary():
     return {"total": total, "breakdown": breakdown}
 
 # Pain Points
-SEED_PAIN_POINTS = [
-    {"title": "Manual Reference Transcription", "description": "Reference type information must be manually read from CAS and transcribed into Salesforce picklist fields."},
-    {"title": "Degree Fields Copied Field-by-Field", "description": "Degree data must be individually copied and formatted into three separate Salesforce free-text fields."},
-    {"title": "Observation Hours Manual Summation", "description": "Advisors must manually sum verified observation hours from CAS and enter the total into Salesforce."},
-    {"title": "Applications Sit in Queue Longer", "description": "Data entry overhead extends the time each application spends waiting for review."},
-    {"title": "Prerequisite Review Gets Less Focus", "description": "Advisors spend significant time on rote data entry, leaving less attention for prerequisite review."},
-]
 
 @api_router.get("/painpoints")
 async def get_painpoints():
     items = await db.painpoints.find({}, {"_id": 0}).sort("order", 1).to_list(100)
-    if not items:
-        for i, pp in enumerate(SEED_PAIN_POINTS):
-            point = PainPoint(title=pp["title"], description=pp["description"], order=i)
-            await db.painpoints.insert_one(point.model_dump())
-        items = await db.painpoints.find({}, {"_id": 0}).sort("order", 1).to_list(100)
     return items
 
 @api_router.post("/painpoints")
