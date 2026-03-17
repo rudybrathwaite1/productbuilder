@@ -1,193 +1,200 @@
 <analysis>**original_problem_statement:**
-The user wants to build a single-page web app called CAS Enhancements PRD. The core requirements are a fixed left sidebar navigation and animated content panels that display content for different sections of a Product Requirements Document.
+The user wants to build a single-page web app called CAS Enhancements PRD. The core requirements were initially a fixed left sidebar and content panels for a PRD. The project has since evolved into a full-featured project management tool.
 
-The application has evolved significantly from a static PRD viewer to a complex, interactive management tool. The latest request from the user was a major restructuring of the application, involving 10 distinct changes:
-
-1.  Create a separate menu item As-Is Process Flow for the flow diagram.
-2.  Create a separate menu item To-Be Process Flow for its flow diagram.
-3.  Remove process flow diagrams from the As-Is Field Mapping and To-Be Enhancements pages.
-4.  Rename To-Be Enhancements to To-Be Field Mapping.
-5.  Rename Requirements to To-Be Enhancements.
-6.  Add a new menu item UAT with the same functionality as the requirements feature.
-7.  Add a new menu item Stakeholders to manage stakeholder names and positions.
-8.  Add a new menu item Go No Go for stakeholders to vote on readiness.
-9.  Create a Dashboard menu item to show key data points.
-10. Reorder the menu items as follows: Dashboard, Overview, Stakeholders, As-Is Process Flow, As-Is Field Mapping, To-Be Process Flow, To-Be Field Mapping, To-Be Enhancements, UAT, Go-No Go, Stakeholder Communications.
+Key features added during the last session include:
+- A new Milestones page with a Gantt chart to track launch dates.
+- A password-protected login page.
+- A collapsible sidebar for more screen space.
+- Image upload functionality for As-Is and To-Be process flow diagrams.
+- A rich text editor for the Project Goal section with formatting options.
+- CRUD (Create, Read, Update, Delete) functionality for Go/No-Go votes and Stakeholder Feedback.
+- A reply/threading system for feedback items.
+- Drag-and-drop reordering for Stakeholders, now split into Business and IT categories.
+- PDF and Word document export of the entire PRD.
+- Numerous UI/UX enhancements across all pages, including new dashboard metrics, updated statuses, and refined forms.
 
 **User's preferred language**: English
 
 **what currently exists?**
-The project is a full-stack application with a React frontend and a FastAPI backend using MongoDB for data persistence.
-
-The application currently features a dark navy, fixed-left sidebar with 11 navigation items. The backend has been fully rewritten to support CRUD operations for all new entities (Dashboard, Stakeholders, UAT, Go/No-Go votes). Most of the corresponding frontend components have been created, and the main App router and Sidebar have been updated to reflect the new structure.
-
-The application is in a partially broken state because a component required by the new structure is missing.
+The project is a comprehensive full-stack application with a React frontend, a FastAPI backend, and a MongoDB database. It features user authentication, a collapsible sidebar, and approximately 14 distinct, interactive modules for managing different aspects of a project (Dashboard, Milestones, Stakeholders, Process Flows, UAT, etc.). Most modules have full CRUD functionality, and the application includes features like image uploads, a Gantt chart, a rich text editor, and data export to PDF/Word.
 
 **Last working item**:
-- **Last item agent was working:** The agent was executing the  to perform a full end-to-end test of the application after a major restructuring based on a 10-point request from the user. The test agent's execution and results have not been observed yet.
+- **Last item agent was working:** The agent started to refactor duplicate frontend components, as requested by the user. The plan is to consolidate  and  into a single reusable  component. The agent has analyzed the files and is ready to create the new shared component.
 - **Status:** IN PROGRESS
 - **Agent Testing Done:** N
-- **Which testing method agent to use?** testing_agent_v3
+- **Which testing method agent to use?** frontend testing agent
 - **User Testing Done:** N
 
 **All Pending/In progress Issue list**:
--   Issue 1: (P0) Application crashes when navigating to Stakeholder Communications.
--   Issue 2: (P1) Recurring, uninvestigated frontend test failures.
--   Issue 3: (P2) Complete verification of the major restructuring.
+-   Issue 1: (P0) Complete the refactoring of duplicate mapping components.
+-   Issue 2: (P1) Recurring, uninvestigated frontend test failures from previous sessions.
+-   Issue 3: (P2) Application lacks a defined Stakeholder Communications page.
 
 **Issues Detail:**
--   **Issue 1:** Application crashes on Stakeholder Communications navigation.
-    -   **Attempted fixes:** None. The agent implemented the navigation link in  and the route in , which imports the  component, but never created the actual file .
+-   **Issue 1:** Refactor duplicate mapping components.
+    -   **Attempted fixes:** The agent has analyzed  (unused) and  and decided to create a shared  component.
     -   **Next debug checklist:**
         1.  Create the file .
-        2.  Implement basic UI for this panel. The user did not specify functionality, so a placeholder with a title would suffice for now, or ask the user for requirements.
-    -   **Why fix this issue and what will be achieved with the fix?** This is a critical, app-breaking bug. Fixing it will make the application navigable and prevent a runtime crash.
-    -   **Status:** NOT STARTED
+        2.  Migrate the common JSX and logic from  and  into the new shared component, parameterizing any differences (e.g., API endpoints, titles).
+        3.  Update  and  to use the new  component.
+        4.  Delete the unused  file.
+    -   **Why fix this issue and what will be achieved with the fix?** To reduce code duplication, improve maintainability, and fulfill a user request.
+    -   **Status:** IN PROGRESS
     -   **Is recurring issue?** N
     -   **Should Test frontend/backend/both after fix?** Frontend
     -   **Blocked on other issue:** None
 
 -   **Issue 2:** Recurring frontend test failures.
-    -   **Attempted fixes:** None. The agent has repeatedly noted that frontend tests pass at 95%, attributing the failure to minor dropdown automation limitation or Playwright timeout on inline editing without investigation.
+    -   **Attempted fixes:** None in this session. The previous agent consistently noted a 95% pass rate and dismissed it. The current agent has not run the testing agent to verify if the issue persists after adding numerous new features.
     -   **Next debug checklist:**
-        1.  After the current test run completes, analyze the  file in detail to identify the exact test case that is failing.
-        2.  Examine the corresponding component (e.g.,  or ) to debug the inline editing or dropdown feature.
-        3.  Manually test the failing feature using the screenshot tool to confirm if it's a test-only issue or a real bug.
-    -   **Why fix this issue and what will be achieved with the fix?** To ensure the application is fully functional and to improve confidence in the automated test suite. It will resolve a long-standing ambiguity in the project's health.
+        1.  Run the  to perform a full regression test.
+        2.  Analyze the  file to identify the exact failing test cases.
+        3.  Debug the components associated with the failures.
+    -   **Why fix this issue and what will be achieved with the fix?** To ensure application stability and reliability after a massive number of changes. It will resolve a long-standing ambiguity in the project's health.
     -   **Status:** NOT STARTED
     -   **Is recurring issue?** Y
-    -   **Should Test frontend/backend/both after fix?** Frontend
+    -   **Should Test frontend/backend/both after fix?** Both
     -   **Blocked on other issue:** None
 
--   **Issue 3:** Complete verification of the major restructuring.
-    -   **Attempted fixes:** The agent has initiated a test run.
+-   **Issue 3:** Application lacks a defined Stakeholder Communications page.
+    -   **Attempted fixes:** None. The file  still does not exist. The user explicitly asked for this page's functionality to be defined (Message #415), but the agent prioritized refactoring.
     -   **Next debug checklist:**
-        1.  Wait for the  to complete.
-        2.  Address all critical failures reported, starting with Issue 1.
-        3.  Once all bugs are fixed, take screenshots of all 11 pages to confirm they render correctly and present them to the user for final verification.
-    -   **Why fix this issue and what will be achieved with the fix?** To confirm that the largest set of changes in the project's history has been implemented correctly.
-    -   **Status:** IN PROGRESS
+        1.  Ask the user for the requirements for the Stakeholder Communications page.
+        2.  Create the backend model and API endpoints.
+        3.  Create the frontend component .
+    -   **Why fix this issue and what will be achieved with the fix?** To complete the application structure as requested by the user and make all navigation items functional.
+    -   **Status:** NOT STARTED
     -   **Is recurring issue?** N
     -   **Should Test frontend/backend/both after fix?** Both
-    -   **Blocked on other issue:** Issue 1
+    -   **Blocked on other issue:** None
 
 **In progress Task List**:
--   **Task 1:** Finalize and verify the 10-point application restructure.
-    -   **Where to resume:** Analyze the results from the  tool call, which is the last pending action.
-    -   **What will be achieved with this?** A fully functional, reorganized application that matches the user's latest and most comprehensive request.
+-   **Task 1:** Refactor  and .
+    -   **Where to resume:** Create the new shared component file .
+    -   **What will be achieved with this?** Simplified and more maintainable code for the field mapping pages.
     -   **Status:** IN PROGRESS
-    -   **Should Test frontend/backend/both after fix?** Both
-    -   **Blocked on something:** Waiting for the testing agent to complete its run.
+    -   **Should Test frontend/backend/both after fix?** Frontend
+    -   **Blocked on something:** None
 
 **Upcoming and Future Tasks**
--   Define the functionality for the Stakeholder Communications panel. The user added it to the menu but provided no requirements. (P1)
+-   (P0) Define and implement the Stakeholder Communications page functionality.
+-   (P1) Conduct a full regression test of the entire application to validate all new features and check for regressions.
 
 **Completed work in this session**
-- **Initial App Creation:**
-  - Built the initial 5-panel application (Overview, Pain Points, As-Is, To-Be, Stakeholder Feedback).
-  - Implemented backend with MongoDB for feedback persistence.
-- **Data-driven Tables:**
-  - Extracted data from a user-provided Excel file into .
-  - Created As-Is Field Mapping and To-Be Field Mapping pages with editable tables, tabbed navigation, and data seeded from the JSON file.
-- **Interactive Features:**
-  - Added functionality to add/delete rows and create new sections within the mapping tables.
-  - Implemented inline editing for section headers.
-  - Added a dropdown to filter table content by section.
-  - Made the Pain Points section interactive with status toggles and add/delete functionality.
-- **New Pages & Major Restructure:**
-  - Created a new Requirements page (later renamed to To-Be Enhancements).
-  - Implemented a massive 10-point restructure, creating new pages for Dashboard, Stakeholders, UAT, Go-No-Go, and separate process flows.
-  - Completely rewrote the backend  to support all new data models.
-  - Reordered and renamed all sidebar navigation items as per user request.
+- **Authentication:** Implemented a password-protected login page.
+- **New Milestones Page:** Created a new page with a Gantt chart, backend model, and full CRUD for tracking project milestones.
+- **Collapsible Sidebar:** Added a toggle to collapse and expand the main navigation menu.
+- **PRD Export:** Implemented backend logic and frontend buttons to export the entire project data as a PDF or Word document.
+- **Process Flow Overhaul:** Replaced static content with a large image upload area with zoom/pan controls for both As-Is and To-Be flows.
+- **Rich Text Editor:** Added a  based editor for the Project Goal with bold, italic, bullet, and font size controls.
+- **Stakeholder Feedback Overhaul:** Added CRUD, a full reply/threading system, and a conditional modal after submission.
+- **Stakeholders Page Overhaul:** Split into Business and IT sections with drag-and-drop reordering.
+- **UAT Page Enhancements:** Changed status to Passed and added fields for Tester Name and auto-populated Tested At timestamp.
+- **Dashboard Update:** Replaced static cards with live milestone metrics and ensured all cards track real data.
+- **Go/No-Go Enhancements:** Added edit and delete functionality to votes.
+- **General UI/UX:** Re-added the Pain Points menu item, cleaned up multiple pages, and changed the browser tab title.
+- **Branding:** Removed the Made with Emergent badge.
 
 **Earlier issues found/mentioned but not fixed**
-- The recurring frontend test failures (95% pass rate) have been mentioned in multiple test runs but consistently dismissed by the agent without investigation.
+-   The recurring frontend test failure (95% pass rate) mentioned in the previous handoff summary was never investigated or resolved in this session.
+
+**Known issue recurrence from previous fork**
+-   **Issue recurrence in previous fork:** 95% frontend test pass rate.
+-   **Recurrence count:** At least 2.
+-   **Status:** NOT STARTED
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
--   **Frontend:** React, React Hooks (, ),  API for backend communication.
--   **Backend:** FastAPI, Pydantic for data modeling and validation, Motor for asynchronous MongoDB access.
--   **Database:** MongoDB, with data seeding from a JSON file on startup.
--   **Styling:** TailwindCSS, custom CSS for animations and layout, shadcn/ui components.
+-   **Frontend:** React, , React Hooks,  for auth persistence.
+-   **Backend:** FastAPI, Pydantic, Motor (async MongoDB).
+-   **Styling:** TailwindCSS, Shadcn/UI.
+-   **3rd Party Libs:**
+    -    for drag-and-drop.
+    -    &  for the rich text editor.
+    -    (pyfpdf) for PDF generation.
+    -    for Word document generation.
+    -    for image viewing.
 
 **key DB schema**
--   : { stakeholder_name, role, category, comment, timestamp, status }
--   : { cas_section, cas_label, cas_api_field, sf_object, sf_field, status, type (FLSA, etc.) }
--   : { text, status }
--   : { title, description, priority, status, assigned_to }
--   : { title, description, priority, status, assigned_to }
--   : { name, position }
--   : { stakeholder_id, vote, timestamp }
-
-**changes in tech stack**
--   None. The stack has remained React, FastAPI, and MongoDB.
+-   : { username, hashed_password }
+-   : { content }
+-   : { title, target_date, actual_end_date, status }
+-   : { name, position, type, order }
+-   : { ..., replies: [{...}] }
+-   : { ..., tester_name, tested_at }
+-   : { flow_type, image_path }
+-   All other schemas from previous handoff remain relevant.
 
 **All files of reference**
--   : Contains the entire backend logic, including all models and CRUD endpoints for 10+ collections.
--   : Main router, defines the paths for all 11 panels.
--   : Defines the 11-item navigation structure.
--   : Complex component with editable table, filtering, and dynamic row/section creation.
--   : A near-duplicate of .
--   : Component for To-Be Enhancements.
--   : A near-duplicate of .
--   : Critical seed data extracted from the user's Excel file.
+-   : Heavily modified to include auth, uploads, exports, and new CRUD endpoints for milestones, replies, etc.
+-   : Contains main router, auth logic, and sidebar collapse state management.
+-   : Implements the collapsible UI and export modal trigger.
+-   : New login component.
+-   : New component with Gantt chart.
+-   : Heavily modified with reply system and modal.
+-   : Rebuilt with two sections and drag-and-drop.
+-   : Rebuilt with a rich text editor.
+-   : New shared component for image uploads.
 
 **Areas that need refactoring**:
--   ** and **: These two components are nearly identical. They could be consolidated into a single, reusable  component that accepts data and configuration via props. This would reduce code duplication by over 500 lines.
--   ** and **: These two components are also functionally identical, as requested by the user. They can be refactored into a single reusable  component, reducing duplication.
+-   ** & **: Refactor is in progress to consolidate them into a shared  component.
+-   ** & **: The agent decided against refactoring these as their functionality has diverged significantly.
 
 **key api endpoints**
+-   : POST
 -   : GET
--   : GET, POST
--   : PATCH, DELETE
--   : GET, POST
--   : PATCH, DELETE
--   : GET, POST
--   : PATCH, DELETE
--   : GET, POST, DELETE
--   : GET, POST
--   : GET, POST
--   : PATCH
 -   : GET
--   : POST, PUT, DELETE
--   : PUT
+-   : POST, GET, DELETE
+-   : GET, POST, PUT, DELETE
+-   : POST
+-   : POST, DELETE
+-   : GET, PUT
 
 **Critical Info for New Agent**
--   The application is currently in a **broken state**. Navigating to Stakeholder Communications will crash the app because the component file does not exist. This is the highest priority fix.
--   The application seeds mapping data from  on backend startup. This file is critical for the As-Is and To-Be mapping pages to function.
--   There is significant code duplication in the frontend (/ and /). While functional, this presents a maintenance challenge that should be addressed.
--   The agent has repeatedly dismissed a recurring frontend test failure (95% pass rate). This should be properly investigated to ensure there isn't a hidden bug.
+-   The application is protected by a login screen. Use the provided credentials to access it.
+-   The user's last two requests were to 1) Define the Stakeholder Communications page and 2) Refactor duplicate components. The agent started the refactoring task first. The Stakeholder Communications task is the next highest priority user request.
+-   No end-to-end tests have been run in this session, despite a massive number of features being added and changed. A full regression test is critical to ensure stability.
 
 **documents and test reports created in this job**
--   
--    (updated after initial feature sets)
+-   None. The PRD was only updated in memory.
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User (Message 242):** Provided a 10-point list for a major application restructure, including new pages, renaming, and reordering.
-2.  **Agent (Message 243):** Acknowledged the request and laid out a plan.
-3.  ... (Agent implementation messages)
-4.  **Agent (Message 287):** Confirmed all 11 pages are working after the restructure and stated it will run the testing agent.
-5.  **Agent (Message 288-290):** Initiated the  call. The result is pending.
-
-There are no pending messages from the user. The next step is for the agent to analyze the test results, fix the critical bug, and report back.
+1.  **User:** Remove hardcoded project goal and add a rich text editor. (Completed)
+2.  **User:** Add font size controls to the editor. (Completed)
+3.  **User:** Add an Export PRD menu item with a modal. (Completed)
+4.  **User:** Create a password-protected front page. (Completed)
+5.  **User:** Remove the Made with Emergent badge. (Completed)
+6.  **User:** Change the browser tab title to CAS Project. (Completed)
+7.  **User:** Implement image upload for both process flow pages. (Completed)
+8.  **User:** Add a collapsible side menu. (Completed)
+9.  **User:** Implement the actual PDF/Word export functionality. (Completed)
+10. **User:** Define Stakeholder Communications page functionality. (Not Started)
+11. **User:** Refactor Duplicate components. (In Progress)
 
 **Project Health Check:**
--   **Broken:** The Stakeholder Communications feature is broken due to a missing component file, which will cause a runtime crash.
--   **Mocked:** None. All features are intended to be functional and connected to the backend.
+-   **Broken:** None.
+-   **Mocked:** None.
 
 **3rd Party Integrations**
--   None.
+-    (Drag and Drop)
+-   ,  (Rich Text Editor)
+-    (PDF Generation)
+-    (Word Doc Generation)
+-    (Image Zoom/Pan)
 
 **Testing status**
--   **Testing agent used after significant changes:** YES
+-   **Testing agent used after significant changes:** NO
 -   **Troubleshoot agent used after agent stuck in loop:** NO
 -   **Test files created:** None
--   **Known regressions:** A recurring, uninvestigated frontend test failure that causes a 95% pass rate instead of 100%.
+-   **Known regressions:** A recurring frontend test failure (95% pass rate) from a previous session remains uninvestigated.
 
 **Credentials to test flow:**
--   No credentials are required.
+-   **username:** 
+-   **password:** 
 
 **What agent forgot to execute**
--   The agent failed to create the frontend component file  as part of the 10-point restructure request (user message 242). It implemented the sidebar link and the route in , but the missing component will cause a crash when the link is clicked.</analysis>
+-   The agent did not run the testing agent () at all during this session, despite implementing over a dozen major features and making widespread changes. This means the app's stability is unverified.
+-   The agent deferred the user's request to define the Stakeholder Communications page in favor of a refactoring task.
+-   The agent did not update the  file after completing tasks.</analysis>
