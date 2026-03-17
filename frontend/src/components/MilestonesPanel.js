@@ -13,11 +13,15 @@ const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const statusConfig = {
   "Not Started": { color: "#94a3b8", bg: "bg-slate-100", text: "text-slate-600", border: "border-slate-200" },
-  "In Progress": { color: "#f59e0b", bg: "bg-amber-50", text: "text-amber-700", border: "border-amber-200" },
-  "Completed": { color: "#22c55e", bg: "bg-green-50", text: "text-green-700", border: "border-green-200" },
+  "On Time": { color: "#22c55e", bg: "bg-green-50", text: "text-green-700", border: "border-green-200" },
+  "At Risk": { color: "#eab308", bg: "bg-yellow-50", text: "text-yellow-700", border: "border-yellow-200" },
+  "Off Track": { color: "#ef4444", bg: "bg-red-50", text: "text-red-700", border: "border-red-200" },
+  "Completed": { color: "#3b82f6", bg: "bg-blue-50", text: "text-blue-700", border: "border-blue-200" },
+  "In Progress": { color: "#22c55e", bg: "bg-green-50", text: "text-green-700", border: "border-green-200" },
   "Delayed": { color: "#ef4444", bg: "bg-red-50", text: "text-red-700", border: "border-red-200" },
-  "At Risk": { color: "#f97316", bg: "bg-orange-50", text: "text-orange-700", border: "border-orange-200" },
 };
+
+const STATUS_OPTIONS = ["Not Started", "On Time", "At Risk", "Off Track", "Completed"];
 
 const fmt = (d) => {
   if (!d) return "";
@@ -150,11 +154,19 @@ const GanttChart = ({ milestones, onReorder }) => {
           </DragDropContext>
 
           {/* Legend */}
-          <div className="flex items-center gap-6 mt-6 pt-4 border-t border-slate-100">
-            <div className="flex items-center gap-2"><div className="w-6 h-2.5 rounded-full bg-slate-400 opacity-90" /><span className="text-[10px] text-slate-500 font-medium">Target</span></div>
-            <div className="flex items-center gap-2"><div className="w-6 h-2.5 rounded-full bg-emerald-400 opacity-80" /><span className="text-[10px] text-slate-500 font-medium">Actual (on time)</span></div>
-            <div className="flex items-center gap-2"><div className="w-6 h-2.5 rounded-full bg-red-400 opacity-80" /><span className="text-[10px] text-slate-500 font-medium">Actual (overdue)</span></div>
-            <div className="flex items-center gap-2"><div className="w-px h-4 bg-red-400" /><span className="text-[10px] text-slate-500 font-medium">Today</span></div>
+          <div className="flex items-center gap-5 mt-6 pt-4 border-t border-slate-100 flex-wrap">
+            <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider mr-1">Status Bar:</span>
+            <div className="flex items-center gap-1.5"><div className="w-5 h-2.5 rounded-full bg-slate-400 opacity-90" /><span className="text-[10px] text-slate-500 font-medium">Not Started</span></div>
+            <div className="flex items-center gap-1.5"><div className="w-5 h-2.5 rounded-full bg-green-500 opacity-90" /><span className="text-[10px] text-slate-500 font-medium">On Time</span></div>
+            <div className="flex items-center gap-1.5"><div className="w-5 h-2.5 rounded-full bg-yellow-500 opacity-90" /><span className="text-[10px] text-slate-500 font-medium">At Risk</span></div>
+            <div className="flex items-center gap-1.5"><div className="w-5 h-2.5 rounded-full bg-red-500 opacity-90" /><span className="text-[10px] text-slate-500 font-medium">Off Track</span></div>
+            <div className="flex items-center gap-1.5"><div className="w-5 h-2.5 rounded-full bg-blue-500 opacity-90" /><span className="text-[10px] text-slate-500 font-medium">Completed</span></div>
+            <span className="text-slate-200 mx-1">|</span>
+            <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider mr-1">Actual:</span>
+            <div className="flex items-center gap-1.5"><div className="w-5 h-2.5 rounded-full bg-emerald-400 opacity-80" /><span className="text-[10px] text-slate-500 font-medium">Met Target</span></div>
+            <div className="flex items-center gap-1.5"><div className="w-5 h-2.5 rounded-full bg-red-400 opacity-80" /><span className="text-[10px] text-slate-500 font-medium">Passed Target</span></div>
+            <span className="text-slate-200 mx-1">|</span>
+            <div className="flex items-center gap-1.5"><div className="w-px h-4 bg-red-400" /><span className="text-[10px] text-slate-500 font-medium">Today</span></div>
           </div>
         </div>
       </CardContent>
@@ -206,8 +218,10 @@ export const MilestonesPanel = () => {
   const counts = {
     total: milestones.length,
     completed: milestones.filter((m) => m.status === "Completed").length,
-    inProgress: milestones.filter((m) => m.status === "In Progress").length,
-    delayed: milestones.filter((m) => m.status === "Delayed" || m.status === "At Risk").length,
+    onTime: milestones.filter((m) => m.status === "On Time" || m.status === "In Progress").length,
+    atRisk: milestones.filter((m) => m.status === "At Risk").length,
+    offTrack: milestones.filter((m) => m.status === "Off Track" || m.status === "Delayed").length,
+    notStarted: milestones.filter((m) => m.status === "Not Started").length,
   };
 
   return (
@@ -220,9 +234,11 @@ export const MilestonesPanel = () => {
       {/* Summary */}
       <div className="flex items-center gap-3 mb-6 flex-wrap" data-testid="milestone-counters">
         <Badge className="bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-100">{counts.total} Total</Badge>
-        <Badge className="bg-green-50 text-green-700 border border-green-200">{counts.completed} Completed</Badge>
-        <Badge className="bg-amber-50 text-amber-700 border border-amber-200">{counts.inProgress} In Progress</Badge>
-        {counts.delayed > 0 && <Badge className="bg-red-50 text-red-700 border border-red-200">{counts.delayed} At Risk/Delayed</Badge>}
+        {counts.notStarted > 0 && <Badge className="bg-slate-100 text-slate-600 border border-slate-200">{counts.notStarted} Not Started</Badge>}
+        {counts.onTime > 0 && <Badge className="bg-green-50 text-green-700 border border-green-200">{counts.onTime} On Time</Badge>}
+        {counts.atRisk > 0 && <Badge className="bg-yellow-50 text-yellow-700 border border-yellow-200">{counts.atRisk} At Risk</Badge>}
+        {counts.offTrack > 0 && <Badge className="bg-red-50 text-red-700 border border-red-200">{counts.offTrack} Off Track</Badge>}
+        {counts.completed > 0 && <Badge className="bg-blue-50 text-blue-700 border border-blue-200">{counts.completed} Completed</Badge>}
       </div>
 
       {/* Gantt Chart */}
@@ -247,7 +263,7 @@ export const MilestonesPanel = () => {
                         <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Status</label>
                           <Select value={editData.status ?? m.status} onValueChange={(val) => setEditData((p) => ({ ...p, status: val }))}>
                             <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
-                            <SelectContent>{Object.keys(statusConfig).map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+                            <SelectContent>{STATUS_OPTIONS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                           </Select>
                         </div>
                       </div>
