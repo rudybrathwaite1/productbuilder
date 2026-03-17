@@ -240,9 +240,9 @@ async def get_dashboard():
     tobe_mappings = await db.mappings.count_documents({"enhancement_status": "New Enhancement"})
     ms_total = await db.milestones.count_documents({})
     ms_completed = await db.milestones.count_documents({"status": "Completed"})
-    ms_in_progress = await db.milestones.count_documents({"status": "In Progress"})
-    ms_delayed = await db.milestones.count_documents({"status": {"$in": ["Delayed", "At Risk"]}})
     ms_not_started = await db.milestones.count_documents({"status": "Not Started"})
+    ms_in_progress = ms_total - ms_completed - ms_not_started
+    ms_delayed = await db.milestones.count_documents({"status": {"$in": ["Delayed", "At Risk", "Off Track"]}})
     votes = await db.gonogo.find({}, {"_id": 0}).to_list(100)
     go_count = sum(1 for v in votes if v.get("vote") == "Go")
     nogo_count = sum(1 for v in votes if v.get("vote") == "No Go")

@@ -21,8 +21,8 @@ export const DashboardPanel = () => {
     { label: "Pain Points", value: `${data.painpoints.completed}/${data.painpoints.total}`, sub: "resolved", icon: AlertCircle, color: "#FF6B6B", bg: "bg-red-50" },
     { label: "Requirements", value: `${data.requirements.completed}/${data.requirements.total}`, sub: "done", icon: CheckCircle2, color: "#39D98A", bg: "bg-green-50" },
     { label: "UAT Items", value: `${data.uat.completed}/${data.uat.total}`, sub: "passed", icon: FlaskConical, color: "#A78BFA", bg: "bg-violet-50" },
-    { label: "Milestones", value: `${data.milestones.completed}/${data.milestones.total}`, sub: "completed", icon: Milestone, color: "#F59E0B", bg: "bg-amber-50" },
-    { label: "In Progress", value: data.milestones.in_progress, sub: "milestones", icon: Milestone, color: "#3B82F6", bg: "bg-blue-50" },
+    { label: "Completed", value: `${data.milestones.completed}/${data.milestones.total}`, sub: "milestones", icon: Milestone, color: "#3B82F6", bg: "bg-blue-50" },
+    { label: "In Progress", value: data.milestones.in_progress, sub: "milestones", icon: Milestone, color: "#22C55E", bg: "bg-green-50" },
     { label: "Delayed/At Risk", value: data.milestones.delayed, sub: "milestones", icon: Milestone, color: "#EF4444", bg: "bg-red-50" },
     { label: "Feedback", value: data.feedback, icon: MessageSquare, color: "#64748B", bg: "bg-slate-100" },
   ];
