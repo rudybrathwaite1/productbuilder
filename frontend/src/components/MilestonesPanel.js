@@ -5,7 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2, Pencil, X, Check, Milestone, CalendarDays } from "lucide-react";
+import { Plus, Trash2, Pencil, X, Check, Milestone, CalendarDays, GripVertical } from "lucide-react";
+import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -23,7 +24,16 @@ const fmt = (d) => {
   return new Date(d + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
 };
 
-const GanttChart = ({ milestones }) => {
+const laneColors = [
+  { bg: "bg-slate-50", border: "border-slate-100" },
+  { bg: "bg-blue-50/40", border: "border-blue-100/60" },
+  { bg: "bg-amber-50/30", border: "border-amber-100/50" },
+  { bg: "bg-emerald-50/30", border: "border-emerald-100/50" },
+  { bg: "bg-purple-50/30", border: "border-purple-100/50" },
+  { bg: "bg-rose-50/30", border: "border-rose-100/50" },
+];
+
+const GanttChart = ({ milestones, onReorder }) => {
   const range = useMemo(() => {
     const dates = milestones.flatMap((m) => [m.target_start, m.target_end, m.actual_end].filter(Boolean));
     if (!dates.length) return { min: new Date(), max: new Date(), span: 1 };
@@ -56,12 +66,18 @@ const GanttChart = ({ milestones }) => {
 
   const todayPct = toPercent(new Date().toISOString().split("T")[0]);
 
+  const handleDragEnd = (result) => {
+    if (!result.destination || result.source.index === result.destination.index) return;
+    onReorder(result.source.index, result.destination.index);
+  };
+
   if (!milestones.length) return null;
 
   return (
     <Card className="border border-slate-200 shadow-sm bg-white mb-8" data-testid="gantt-chart">
       <CardContent className="p-6">
-        <h3 className="text-lg font-semibold text-slate-800 font-['Outfit'] mb-6">Timeline</h3>
+        <h3 className="text-lg font-semibold text-slate-800 font-['Outfit'] mb-1">Timeline</h3>
+        <p className="text-[11px] text-slate-400 mb-5">Drag milestones to reorder priority</p>
         <div className="relative">
           {/* Month headers */}
           <div className="relative h-8 mb-2 border-b border-slate-100">
@@ -79,39 +95,59 @@ const GanttChart = ({ milestones }) => {
             </div>
           )}
 
-          {/* Milestone rows */}
-          <div className="space-y-3 pt-2">
-            {milestones.map((m) => {
-              const cfg = statusConfig[m.status] || statusConfig["Not Started"];
-              const startPct = toPercent(m.target_start);
-              const endPct = toPercent(m.target_end);
-              const barWidth = Math.max(2, endPct - startPct);
-              const hasActual = !!m.actual_end;
-              const actualEndPct = hasActual ? toPercent(m.actual_end) : 0;
-              const actualWidth = hasActual ? Math.max(2, actualEndPct - startPct) : 0;
-              const isOverdue = hasActual && new Date(m.actual_end) > new Date(m.target_end);
+          {/* Draggable milestone rows */}
+          <DragDropContext onDragEnd={handleDragEnd}>
+            <Droppable droppableId="gantt-rows">
+              {(provided) => (
+                <div ref={provided.innerRef} {...provided.droppableProps} className="pt-2">
+                  {milestones.map((m, index) => {
+                    const cfg = statusConfig[m.status] || statusConfig["Not Started"];
+                    const startPct = toPercent(m.target_start);
+                    const endPct = toPercent(m.target_end);
+                    const barWidth = Math.max(2, endPct - startPct);
+                    const hasActual = !!m.actual_end;
+                    const actualEndPct = hasActual ? toPercent(m.actual_end) : 0;
+                    const actualWidth = hasActual ? Math.max(2, actualEndPct - startPct) : 0;
+                    const isOverdue = hasActual && new Date(m.actual_end) > new Date(m.target_end);
+                    const lane = laneColors[index % laneColors.length];
 
-              return (
-                <div key={m.id} className="flex items-center gap-0" data-testid={`gantt-row-${m.id}`}>
-                  <div className="w-40 flex-shrink-0 pr-3">
-                    <p className="text-xs font-semibold text-slate-700 truncate">{m.title}</p>
-                    <Badge className={`${cfg.bg} ${cfg.text} ${cfg.border} border text-[9px] mt-0.5`}>{m.status}</Badge>
-                  </div>
-                  <div className="flex-1 relative h-10 bg-slate-50 rounded-md border border-slate-100">
-                    {/* Target bar */}
-                    <div className="absolute top-1.5 h-3 rounded-full opacity-90" title={`Target: ${fmt(m.target_start)} – ${fmt(m.target_end)}`}
-                      style={{ left: `${startPct}%`, width: `${barWidth}%`, backgroundColor: cfg.color }} />
-                    {/* Actual bar */}
-                    {hasActual && (
-                      <div className={`absolute bottom-1.5 h-3 rounded-full ${isOverdue ? "bg-red-400" : "bg-emerald-400"} opacity-80`}
-                        title={`Actual: ${fmt(m.target_start)} – ${fmt(m.actual_end)}`}
-                        style={{ left: `${startPct}%`, width: `${actualWidth}%` }} />
-                    )}
-                  </div>
+                    return (
+                      <Draggable key={m.id} draggableId={m.id} index={index}>
+                        {(prov, snapshot) => (
+                          <div
+                            ref={prov.innerRef}
+                            {...prov.draggableProps}
+                            className={`flex items-center gap-0 rounded-lg mb-1 transition-shadow ${snapshot.isDragging ? "shadow-lg ring-2 ring-blue-300 bg-white z-20" : ""}`}
+                            data-testid={`gantt-row-${m.id}`}
+                          >
+                            <div {...prov.dragHandleProps} className="w-6 flex-shrink-0 flex items-center justify-center cursor-grab active:cursor-grabbing text-slate-300 hover:text-slate-500 transition-colors" data-testid={`gantt-drag-${m.id}`}>
+                              <GripVertical className="w-3.5 h-3.5" />
+                            </div>
+                            <div className="w-36 flex-shrink-0 pr-3 py-2">
+                              <p className="text-xs font-semibold text-slate-700 truncate">{m.title}</p>
+                              <Badge className={`${cfg.bg} ${cfg.text} ${cfg.border} border text-[9px] mt-0.5`}>{m.status}</Badge>
+                            </div>
+                            <div className={`flex-1 relative h-12 rounded-md border ${lane.border} ${lane.bg}`}>
+                              {/* Target bar */}
+                              <div className="absolute top-2 h-3 rounded-full opacity-90" title={`Target: ${fmt(m.target_start)} – ${fmt(m.target_end)}`}
+                                style={{ left: `${startPct}%`, width: `${barWidth}%`, backgroundColor: cfg.color }} />
+                              {/* Actual bar */}
+                              {hasActual && (
+                                <div className={`absolute bottom-2 h-3 rounded-full ${isOverdue ? "bg-red-400" : "bg-emerald-400"} opacity-80`}
+                                  title={`Actual: ${fmt(m.target_start)} – ${fmt(m.actual_end)}`}
+                                  style={{ left: `${startPct}%`, width: `${actualWidth}%` }} />
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </Draggable>
+                    );
+                  })}
+                  {provided.placeholder}
                 </div>
-              );
-            })}
-          </div>
+              )}
+            </Droppable>
+          </DragDropContext>
 
           {/* Legend */}
           <div className="flex items-center gap-6 mt-6 pt-4 border-t border-slate-100">
@@ -154,6 +190,19 @@ export const MilestonesPanel = () => {
     try { await axios.delete(`${API}/milestones/${mid}`); await fetchMilestones(); } catch (e) { console.error(e); }
   };
 
+  const reorderMilestones = async (srcIdx, destIdx) => {
+    const reordered = Array.from(milestones);
+    const [moved] = reordered.splice(srcIdx, 1);
+    reordered.splice(destIdx, 0, moved);
+    setMilestones(reordered);
+    try {
+      await axios.post(`${API}/milestones/reorder`, reordered.map((m, i) => ({ id: m.id, order: i })));
+    } catch (e) {
+      console.error(e);
+      await fetchMilestones();
+    }
+  };
+
   const counts = {
     total: milestones.length,
     completed: milestones.filter((m) => m.status === "Completed").length,
@@ -177,7 +226,7 @@ export const MilestonesPanel = () => {
       </div>
 
       {/* Gantt Chart */}
-      <GanttChart milestones={milestones} />
+      <GanttChart milestones={milestones} onReorder={reorderMilestones} />
 
       {/* Milestone Cards */}
       {!loading && (
