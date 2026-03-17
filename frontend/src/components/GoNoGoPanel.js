@@ -132,7 +132,7 @@ export const GoNoGoPanel = () => {
                         <SelectTrigger data-testid="gonogo-stakeholder-select"><SelectValue placeholder="Select stakeholder" /></SelectTrigger>
                         <SelectContent>
                           {stakeholders.map((s) => (
-                            <SelectItem key={s.id} value={s.id}>{s.name}{votedIds.has(s.id) ? " - Update vote" : ""}</SelectItem>
+                            <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
