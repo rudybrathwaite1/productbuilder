@@ -9,6 +9,16 @@ import { Plus, Trash2, Pencil, X, Check, Milestone, CalendarDays, GripVertical }
 import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
 import axios from "axios";
 
+const StrictModeDroppable = ({ children, ...props }) => {
+  const [enabled, setEnabled] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setEnabled(true));
+    return () => { cancelAnimationFrame(id); setEnabled(false); };
+  }, []);
+  if (!enabled) return null;
+  return <Droppable {...props}>{children}</Droppable>;
+};
+
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const statusConfig = {
@@ -99,7 +109,7 @@ const GanttChart = ({ milestones, onReorder }) => {
 
           {/* Draggable milestone rows */}
           <DragDropContext onDragEnd={handleDragEnd}>
-            <Droppable droppableId="gantt-rows">
+            <StrictModeDroppable droppableId="gantt-rows" isDropDisabled={false} isCombineEnabled={false}>
               {(provided) => (
                 <div ref={provided.innerRef} {...provided.droppableProps} className="pt-2">
                   {milestones.map((m, index) => {
@@ -148,7 +158,7 @@ const GanttChart = ({ milestones, onReorder }) => {
                   {provided.placeholder}
                 </div>
               )}
-            </Droppable>
+            </StrictModeDroppable>
           </DragDropContext>
 
           {/* Legend */}
@@ -206,7 +216,7 @@ export const MilestonesPanel = () => {
     reordered.splice(destIdx, 0, moved);
     setMilestones(reordered);
     try {
-      await axios.post(`${API}/milestones/reorder`, reordered.map((m, i) => ({ id: m.id, order: i })));
+      await axios.post(`${API}/milestones/reorder`, { items: reordered.map((m, i) => ({ id: m.id, order: i })) });
     } catch (e) {
       console.error(e);
       await fetchMilestones();
