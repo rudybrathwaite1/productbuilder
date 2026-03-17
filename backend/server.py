@@ -1,6 +1,7 @@
-from fastapi import FastAPI, APIRouter, HTTPException
+from fastapi import FastAPI, APIRouter, HTTPException, UploadFile, File
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
@@ -12,6 +13,8 @@ import uuid
 from datetime import datetime, timezone
 
 ROOT_DIR = Path(__file__).parent
+UPLOADS_DIR = ROOT_DIR / "uploads"
+UPLOADS_DIR.mkdir(exist_ok=True)
 load_dotenv(ROOT_DIR / '.env')
 
 mongo_url = os.environ['MONGO_URL']
@@ -603,7 +606,45 @@ async def reorder_milestones(data: ReorderRequest):
         await db.milestones.update_one({"id": item.id}, {"$set": {"order": item.order}})
     return {"status": "ok"}
 
+# Process flow image upload
+CHUNK_SIZE = 1024 * 1024  # 1MB chunks
+
+@api_router.post("/process-flow/upload/{flow_type}")
+async def upload_process_flow_image(flow_type: str, file: UploadFile = File(...)):
+    if flow_type not in ("asis", "tobe"):
+        raise HTTPException(status_code=400, detail="Invalid flow type")
+    ext = file.filename.split(".")[-1] if "." in file.filename else "png"
+    filename = f"{flow_type}_flow_{uuid.uuid4().hex[:8]}.{ext}"
+    filepath = UPLOADS_DIR / filename
+    with open(filepath, "wb") as f:
+        while chunk := await file.read(CHUNK_SIZE):
+            f.write(chunk)
+    url = f"/api/uploads/{filename}"
+    await db.settings.update_one(
+        {"key": f"{flow_type}_process_flow_image"},
+        {"$set": {"key": f"{flow_type}_process_flow_image", "value": url}},
+        upsert=True
+    )
+    return {"url": url, "filename": filename}
+
+@api_router.get("/process-flow/image/{flow_type}")
+async def get_process_flow_image(flow_type: str):
+    doc = await db.settings.find_one({"key": f"{flow_type}_process_flow_image"}, {"_id": 0})
+    return {"url": doc["value"] if doc else ""}
+
+@api_router.delete("/process-flow/image/{flow_type}")
+async def delete_process_flow_image(flow_type: str):
+    doc = await db.settings.find_one({"key": f"{flow_type}_process_flow_image"}, {"_id": 0})
+    if doc and doc.get("value"):
+        fname = doc["value"].split("/")[-1]
+        fpath = UPLOADS_DIR / fname
+        if fpath.exists():
+            fpath.unlink()
+    await db.settings.delete_one({"key": f"{flow_type}_process_flow_image"})
+    return {"status": "deleted"}
+
 app.include_router(api_router)
+app.mount("/api/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
 
 app.add_middleware(
     CORSMiddleware,
