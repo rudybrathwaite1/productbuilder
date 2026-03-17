@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { Plus, Trash2, RefreshCw, Loader2, CheckCircle2, Clock, Circle, Ban, Pencil, X, Check } from "lucide-react";
+import { Plus, Trash2, RefreshCw, Loader2, CheckCircle2, Clock, Circle, Ban, Pencil, X, Check, ShieldCheck } from "lucide-react";
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -49,6 +49,7 @@ export const RequirementsPanel = () => {
   const [submitting, setSubmitting] = useState(false);
   const [filterStatus, setFilterStatus] = useState(null);
   const [filterPriority, setFilterPriority] = useState(null);
+  const [stakeholders, setStakeholders] = useState([]);
 
   const fetchRequirements = useCallback(async () => {
     try {
@@ -62,6 +63,7 @@ export const RequirementsPanel = () => {
 
   useEffect(() => {
     fetchRequirements();
+    axios.get(`${API}/stakeholders`).then((res) => setStakeholders(res.data)).catch(() => {});
   }, [fetchRequirements]);
 
   const addRequirement = async () => {
@@ -104,6 +106,18 @@ export const RequirementsPanel = () => {
       setRequirements((prev) => prev.filter((r) => r.id !== id));
     } catch (err) {
       console.error("Failed to delete:", err);
+    }
+  };
+
+  const toggleApproval = async (req, approved, approvedBy = "") => {
+    const payload = approved
+      ? { approved: true, approved_by: approvedBy, approved_at: new Date().toISOString() }
+      : { approved: false, approved_by: "", approved_at: "" };
+    try {
+      const res = await axios.patch(`${API}/requirements/${req.id}`, payload);
+      setRequirements((prev) => prev.map((r) => (r.id === req.id ? res.data : r)));
+    } catch (err) {
+      console.error("Failed to update approval:", err);
     }
   };
 
@@ -308,6 +322,48 @@ export const RequirementsPanel = () => {
                         <span className="text-[11px] text-slate-300 ml-auto">
                           {new Date(req.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                         </span>
+                      </div>
+
+                      {/* Approval */}
+                      <div className="mt-3 pt-3 border-t border-slate-100 flex items-center gap-3 flex-wrap" data-testid={`req-approval-${req.id}`}>
+                        <label className="flex items-center gap-2 cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={!!req.approved}
+                            onChange={(e) => {
+                              if (!e.target.checked) toggleApproval(req, false);
+                            }}
+                            readOnly={!req.approved}
+                            className="w-4 h-4 rounded border-slate-300 text-green-600 focus:ring-green-500/30 cursor-pointer"
+                            data-testid={`req-approved-check-${req.id}`}
+                          />
+                          <span className={`text-xs font-semibold ${req.approved ? "text-green-700" : "text-slate-500"}`}>
+                            {req.approved ? "Approved" : "Not Approved"}
+                          </span>
+                        </label>
+                        {req.approved ? (
+                          <div className="flex items-center gap-2">
+                            <ShieldCheck className="w-3.5 h-3.5 text-green-600" />
+                            <span className="text-xs text-green-700 font-medium">{req.approved_by}</span>
+                            {req.approved_at && (
+                              <span className="text-[10px] text-slate-400">
+                                {new Date(req.approved_at).toLocaleDateString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <select
+                            value=""
+                            onChange={(e) => { if (e.target.value) toggleApproval(req, true, e.target.value); }}
+                            className="h-7 px-2 rounded-md text-xs font-medium border border-slate-200 bg-white text-slate-600 focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-400 cursor-pointer"
+                            data-testid={`req-approver-select-${req.id}`}
+                          >
+                            <option value="">Select approver...</option>
+                            {stakeholders.map((s) => (
+                              <option key={s.id} value={s.name}>{s.name}</option>
+                            ))}
+                          </select>
+                        )}
                       </div>
                     </>
                   )}

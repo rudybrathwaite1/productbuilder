@@ -115,6 +115,9 @@ class Requirement(BaseModel):
     priority: str = "P1"
     status: str = "Not Started"
     assigned_to: str = ""
+    approved: bool = False
+    approved_by: str = ""
+    approved_at: str = ""
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 class RequirementUpdate(BaseModel):
@@ -123,6 +126,9 @@ class RequirementUpdate(BaseModel):
     priority: Optional[str] = None
     status: Optional[str] = None
     assigned_to: Optional[str] = None
+    approved: Optional[bool] = None
+    approved_by: Optional[str] = None
+    approved_at: Optional[str] = None
 
 class StakeholderCreate(BaseModel):
     name: str
