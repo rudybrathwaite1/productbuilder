@@ -57,15 +57,26 @@ const GanttChart = ({ milestones, onMoveUp, onMoveDown }) => {
     const d = new Date(range.min);
     d.setDate(1);
     while (d <= range.max) {
-      const pct = toPercent(d.toISOString().split("T")[0]);
-      if (pct >= 0 && pct <= 100) result.push({ label: d.toLocaleDateString("en-US", { month: "short", year: "2-digit" }), pct });
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const localStr = `${y}-${m}-01`;
+      const pct = toPercent(localStr);
+      if (pct >= 0 && pct <= 100) result.push({ label: d.toLocaleDateString("en-US", { month: "short", year: "numeric" }), pct });
       d.setMonth(d.getMonth() + 1);
     }
     return result;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [range]);
 
-  const todayPct = toPercent(new Date().toISOString().split("T")[0]);
+  const todayStr = (() => {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  })();
+  const todayPct = toPercent(todayStr);
+  const todayLabel = new Date(todayStr + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
   if (!milestones.length) return null;
 
@@ -87,7 +98,7 @@ const GanttChart = ({ milestones, onMoveUp, onMoveDown }) => {
           {/* Today line */}
           {todayPct > 0 && todayPct < 100 && (
             <div className="absolute top-8 bottom-0 w-px bg-red-400 z-10" style={{ left: `${todayPct}%` }}>
-              <div className="absolute -top-5 -translate-x-1/2 text-[9px] font-bold text-red-500 bg-red-50 px-1.5 py-0.5 rounded">TODAY</div>
+              <div className="absolute -top-5 -translate-x-1/2 text-[9px] font-bold text-red-500 bg-red-50 px-1.5 py-0.5 rounded whitespace-nowrap">TODAY {todayLabel}</div>
             </div>
           )}
 
