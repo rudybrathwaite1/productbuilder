@@ -85,25 +85,22 @@ const GanttChart = ({ milestones, onMoveUp, onMoveDown }) => {
       <CardContent className="p-6">
         <h3 className="text-lg font-semibold text-slate-800 font-['Outfit'] mb-1">Timeline</h3>
         <p className="text-[11px] text-slate-400 mb-5">Use arrows to reorder milestone priority</p>
-        <div className="relative">
-          {/* Month headers */}
-          <div className="relative h-8 mb-2 border-b border-slate-100">
-            {months.map((m, i) => (
-              <div key={i} className="absolute text-[10px] font-semibold text-slate-400 uppercase tracking-wider" style={{ left: `${m.pct}%` }}>
-                {m.label}
-              </div>
-            ))}
-          </div>
-
-          {/* Today line */}
-          {todayPct > 0 && todayPct < 100 && (
-            <div className="absolute top-8 bottom-0 w-px bg-red-400 z-10" style={{ left: `${todayPct}%` }}>
-              <div className="absolute -top-5 -translate-x-1/2 text-[9px] font-bold text-red-500 bg-red-50 px-1.5 py-0.5 rounded whitespace-nowrap">TODAY {todayLabel}</div>
-            </div>
-          )}
-
-          {/* Milestone rows */}
+        <div>
+          {/* Milestone rows with aligned headers */}
           <div className="pt-2">
+            {/* Month headers row - aligned with bar area */}
+            <div className="flex items-center gap-0 mb-2">
+              <div className="w-7 flex-shrink-0" />
+              <div className="w-36 flex-shrink-0 pr-3" />
+              <div className="flex-1 relative h-8 border-b border-slate-100">
+                {months.map((m, i) => (
+                  <div key={i} className="absolute text-[10px] font-semibold text-slate-400 uppercase tracking-wider" style={{ left: `${m.pct}%` }}>
+                    {m.label}
+                  </div>
+                ))}
+              </div>
+            </div>
+
             {milestones.map((m, index) => {
               const cfg = statusConfig[m.status] || statusConfig["Not Started"];
               const startPct = toPercent(m.target_start);
@@ -118,7 +115,7 @@ const GanttChart = ({ milestones, onMoveUp, onMoveDown }) => {
               const isLast = index === milestones.length - 1;
 
               return (
-                <div key={m.id} className="flex items-center gap-0 rounded-lg mb-1" data-testid={`gantt-row-${m.id}`}>
+                <div key={m.id} className="flex items-center gap-0 rounded-lg mb-1 relative" data-testid={`gantt-row-${m.id}`}>
                   <div className="w-7 flex-shrink-0 flex flex-col items-center gap-0.5" data-testid={`gantt-arrows-${m.id}`}>
                     <button
                       onClick={() => onMoveUp(index)}
@@ -144,6 +141,10 @@ const GanttChart = ({ milestones, onMoveUp, onMoveDown }) => {
                     <Badge className={`${cfg.bg} ${cfg.text} ${cfg.border} border text-[9px] mt-0.5`}>{m.status}</Badge>
                   </div>
                   <div className={`flex-1 relative h-12 rounded-md border ${lane.border} ${lane.bg}`}>
+                    {/* Today line inside each bar row */}
+                    {todayPct > 0 && todayPct < 100 && (
+                      <div className="absolute top-0 bottom-0 w-px bg-red-400/50 z-10" style={{ left: `${todayPct}%` }} />
+                    )}
                     {/* Status bar */}
                     <div className="absolute top-2 h-3 rounded-full opacity-90" title={`Target: ${fmt(m.target_start)} – ${fmt(m.target_end)}`}
                       style={{ left: `${startPct}%`, width: `${barWidth}%`, backgroundColor: cfg.color }} />
@@ -157,6 +158,17 @@ const GanttChart = ({ milestones, onMoveUp, onMoveDown }) => {
                 </div>
               );
             })}
+
+            {/* Today label row - aligned with bar area */}
+            {todayPct > 0 && todayPct < 100 && (
+              <div className="flex items-center gap-0 mt-1">
+                <div className="w-7 flex-shrink-0" />
+                <div className="w-36 flex-shrink-0 pr-3" />
+                <div className="flex-1 relative h-5">
+                  <div className="absolute -translate-x-1/2 text-[9px] font-bold text-red-500 bg-red-50 px-1.5 py-0.5 rounded whitespace-nowrap" style={{ left: `${todayPct}%` }}>TODAY {todayLabel}</div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Legend */}
