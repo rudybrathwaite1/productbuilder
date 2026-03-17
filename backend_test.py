@@ -4,7 +4,7 @@ import json
 from datetime import datetime
 
 class CASEnhancementsAPITester:
-    def __init__(self, base_url="https://cas-project-portal.preview.emergentagent.com/api"):
+    def __init__(self, base_url="https://rudys-cas.preview.emergentagent.com/api"):
         self.base_url = base_url
         self.tests_run = 0
         self.tests_passed = 0
@@ -268,7 +268,7 @@ class CASEnhancementsAPITester:
 def main():
     """Run all API tests"""
     print("🚀 Starting CAS Enhancements API Testing")
-    print(f"Testing against: https://cas-project-portal.preview.emergentagent.com/api")
+    print(f"Testing against: https://rudys-cas.preview.emergentagent.com/api")
     
     tester = CASEnhancementsAPITester()
     
