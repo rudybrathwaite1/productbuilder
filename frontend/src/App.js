@@ -86,6 +86,7 @@ function App() {
   const [authed, setAuthed] = useState(() => sessionStorage.getItem("cas_auth") === "true");
   const [activePanel, setActivePanel] = useState("overview");
   const [showExportModal, setShowExportModal] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
   if (!authed) return <LoginPage onLogin={() => setAuthed(true)} />;
 
@@ -93,8 +94,8 @@ function App() {
 
   return (
     <div className="flex min-h-screen" data-testid="app-container">
-      <Sidebar activePanel={activePanel} onNavigate={setActivePanel} onExport={() => setShowExportModal(true)} />
-      <main className="ml-64 flex-1 bg-[#F8FAFC] min-h-screen">
+      <Sidebar activePanel={activePanel} onNavigate={setActivePanel} onExport={() => setShowExportModal(true)} collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
+      <main className={`flex-1 bg-[#F8FAFC] min-h-screen transition-all duration-300 ${collapsed ? "ml-16" : "ml-64"}`}>
         <div key={activePanel} className="panel-enter p-8 md:p-12 max-w-7xl">
           <ActiveComponent />
         </div>
