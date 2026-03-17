@@ -136,10 +136,17 @@ export const MappingTable = ({
   const folderIconClass = isBlue ? "text-blue-400" : "text-slate-400";
   const addRowHoverClass = isBlue ? "hover:text-blue-600" : "hover:text-slate-600";
 
+  const [statusFilter, setStatusFilter] = useState("");
+
   const currentCount = rows.filter((r) => r.enhancement_status === "Current").length;
   const enhancementCount = rows.filter((r) => r.enhancement_status === "New Enhancement").length;
   const sectionNames = [...new Set(rows.map((r) => r.section || "Other"))];
-  const sections = rows.reduce((acc, row) => {
+
+  const filteredRows = showEnhancementStatus && statusFilter
+    ? rows.filter((r) => r.enhancement_status === statusFilter)
+    : rows;
+
+  const sections = filteredRows.reduce((acc, row) => {
     const sec = row.section || "Other";
     if (activeSection && sec !== activeSection) return acc;
     if (!acc[sec]) acc[sec] = [];
@@ -187,6 +194,22 @@ export const MappingTable = ({
           </select>
           {activeSection && (
             <button onClick={() => setActiveSection(null)} className={`px-2.5 py-1 rounded-full text-[11px] font-semibold ${clearBtnClass} transition-colors`} data-testid={`${p}section-filter-clear`}>Clear</button>
+          )}
+          {showEnhancementStatus && (
+            <>
+              <span className="text-xs font-medium text-slate-400 ml-4">|</span>
+              <span className="text-xs font-medium text-slate-500">Status:</span>
+              <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}
+                className={`h-8 px-3 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 ${filterRingClass} cursor-pointer appearance-auto`}
+                data-testid={`${p}status-filter-select`}>
+                <option value="">All Statuses</option>
+                <option value="Current">Current</option>
+                <option value="New Enhancement">New Enhancement</option>
+              </select>
+              {statusFilter && (
+                <button onClick={() => setStatusFilter("")} className={`px-2.5 py-1 rounded-full text-[11px] font-semibold ${clearBtnClass} transition-colors`} data-testid={`${p}status-filter-clear`}>Clear</button>
+              )}
+            </>
           )}
         </div>
       )}
