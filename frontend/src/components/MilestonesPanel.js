@@ -17,8 +17,6 @@ const statusConfig = {
   "At Risk": { color: "#eab308", bg: "bg-yellow-50", text: "text-yellow-700", border: "border-yellow-200" },
   "Off Track": { color: "#ef4444", bg: "bg-red-50", text: "text-red-700", border: "border-red-200" },
   "Completed": { color: "#3b82f6", bg: "bg-blue-50", text: "text-blue-700", border: "border-blue-200" },
-  "In Progress": { color: "#22c55e", bg: "bg-green-50", text: "text-green-700", border: "border-green-200" },
-  "Delayed": { color: "#ef4444", bg: "bg-red-50", text: "text-red-700", border: "border-red-200" },
 };
 
 const STATUS_OPTIONS = ["Not Started", "On Time", "At Risk", "Off Track", "Completed"];
@@ -320,7 +318,7 @@ export const MilestonesPanel = () => {
                 <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Status</label>
                   <Select value={formData.status} onValueChange={(val) => setFormData((p) => ({ ...p, status: val }))}>
                     <SelectTrigger className="h-8 text-xs" data-testid="milestone-status-select"><SelectValue /></SelectTrigger>
-                    <SelectContent>{Object.keys(statusConfig).map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+                    <SelectContent>{STATUS_OPTIONS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               </div>
