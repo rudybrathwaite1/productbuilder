@@ -1,14 +1,13 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { Plus, Trash2, RefreshCw, Loader2, CheckCircle2, Clock, Circle, Ban, Pencil, X, Check, ShieldCheck } from "lucide-react";
+import { Plus, Trash2, RefreshCw, Loader2, CheckCircle2, Clock, Circle, Ban, Pencil, X, Check, ShieldCheck, ChevronDown, ChevronRight, Bold, Italic, List, ListOrdered } from "lucide-react";
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -50,6 +49,11 @@ export const RequirementsPanel = () => {
   const [filterStatus, setFilterStatus] = useState(null);
   const [filterPriority, setFilterPriority] = useState(null);
   const [stakeholders, setStakeholders] = useState([]);
+  const [expandedIds, setExpandedIds] = useState({});
+  const editDescRefs = useRef({});
+
+  const toggleExpand = (id) => setExpandedIds((p) => ({ ...p, [id]: !p[id] }));
+  const exec = (id, cmd, val) => { document.execCommand(cmd, false, val); editDescRefs.current[id]?.focus(); };
 
   const fetchRequirements = useCallback(async () => {
     try {
@@ -92,7 +96,8 @@ export const RequirementsPanel = () => {
 
   const saveEdit = async (req) => {
     try {
-      const res = await axios.patch(`${API}/requirements/${req.id}`, editData);
+      const descHtml = editDescRefs.current[req.id]?.innerHTML ?? editData.description ?? req.description;
+      const res = await axios.patch(`${API}/requirements/${req.id}`, { ...editData, description: descHtml });
       setRequirements((prev) => prev.map((r) => (r.id === req.id ? res.data : r)));
       setEditingId(null);
     } catch (err) {
@@ -223,20 +228,39 @@ export const RequirementsPanel = () => {
                 }`}
                 data-testid={`requirement-card-${req.id}`}
               >
-                <CardContent className="p-5">
+                <CardContent className="p-0">
                   {isEditing ? (
-                    <div className="space-y-3">
+                    <div className="p-5 space-y-3">
                       <Input
                         value={editData.title ?? req.title}
                         onChange={(e) => setEditData((p) => ({ ...p, title: e.target.value }))}
                         className="font-semibold"
                         data-testid={`req-edit-title-${req.id}`}
                       />
-                      <Textarea
-                        value={editData.description ?? req.description}
-                        onChange={(e) => setEditData((p) => ({ ...p, description: e.target.value }))}
-                        rows={2}
+                      {/* Rich text toolbar */}
+                      <div className="flex items-center gap-1 border border-slate-200 rounded-lg px-2 py-1 bg-slate-50" data-testid={`req-edit-toolbar-${req.id}`}>
+                        <button type="button" onMouseDown={(e) => { e.preventDefault(); exec(req.id, "bold"); }} className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Bold"><Bold className="w-4 h-4" /></button>
+                        <button type="button" onMouseDown={(e) => { e.preventDefault(); exec(req.id, "italic"); }} className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Italic"><Italic className="w-4 h-4" /></button>
+                        <div className="w-px h-5 bg-slate-200 mx-1" />
+                        <button type="button" onMouseDown={(e) => { e.preventDefault(); exec(req.id, "insertUnorderedList"); }} className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Bullets"><List className="w-4 h-4" /></button>
+                        <button type="button" onMouseDown={(e) => { e.preventDefault(); exec(req.id, "insertOrderedList"); }} className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Numbers"><ListOrdered className="w-4 h-4" /></button>
+                        <div className="w-px h-5 bg-slate-200 mx-1" />
+                        <button type="button" onMouseDown={(e) => { e.preventDefault(); exec(req.id, "fontSize", "3"); }} className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Small"><span className="text-[10px] font-bold">A</span></button>
+                        <button type="button" onMouseDown={(e) => { e.preventDefault(); exec(req.id, "fontSize", "4"); }} className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Normal"><span className="text-xs font-bold">A</span></button>
+                        <button type="button" onMouseDown={(e) => { e.preventDefault(); exec(req.id, "fontSize", "5"); }} className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Large"><span className="text-sm font-bold">A</span></button>
+                      </div>
+                      {/* Content editable description */}
+                      <div
+                        ref={(el) => { editDescRefs.current[req.id] = el; if (el && !el.dataset.init) { el.innerHTML = req.description || ""; el.dataset.init = "1"; } }}
+                        contentEditable
+                        suppressContentEditableWarning
                         data-testid={`req-edit-desc-${req.id}`}
+                        className="min-h-[120px] p-3 border border-slate-200 rounded-lg text-sm text-slate-700 leading-relaxed focus:outline-none focus:ring-2 focus:ring-purple-500/30 focus:border-purple-400 prose prose-sm max-w-none
+                          [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-2
+                          [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-2
+                          [&_li]:my-0.5
+                          [&_b]:font-bold [&_strong]:font-bold
+                          [&_i]:italic [&_em]:italic"
                       />
                       <div className="flex items-center gap-3">
                         <Select
@@ -271,8 +295,14 @@ export const RequirementsPanel = () => {
                     </div>
                   ) : (
                     <>
-                      <div className="flex items-start justify-between gap-4 mb-2">
+                      {/* Clickable header row */}
+                      <div
+                        className="px-5 pt-4 pb-2 flex items-start justify-between gap-4 cursor-pointer select-none"
+                        onClick={() => toggleExpand(req.id)}
+                        data-testid={`req-toggle-${req.id}`}
+                      >
                         <div className="flex items-center gap-2.5 flex-wrap">
+                          {expandedIds[req.id] ? <ChevronDown className="w-4 h-4 text-slate-400 flex-shrink-0" /> : <ChevronRight className="w-4 h-4 text-slate-400 flex-shrink-0" />}
                           <h3 className={`text-base font-semibold font-['Outfit'] ${
                             req.status === "Completed" ? "text-slate-400 line-through" : "text-slate-800"
                           }`}>
@@ -286,8 +316,13 @@ export const RequirementsPanel = () => {
                               &rarr; {req.assigned_to}
                             </span>
                           )}
+                          {req.approved && (
+                            <Badge className="bg-green-50 text-green-700 border border-green-200 text-[10px]">
+                              <ShieldCheck className="w-3 h-3 mr-1" /> Approved
+                            </Badge>
+                          )}
                         </div>
-                        <div className="flex items-center gap-1.5 flex-shrink-0">
+                        <div className="flex items-center gap-1.5 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
                           <button
                             onClick={() => cycleStatus(req)}
                             className={`status-badge px-3 py-1 rounded-full text-xs font-semibold ${sCfg.badge} border flex items-center gap-1.5 hover:opacity-80 transition-opacity`}
@@ -299,72 +334,86 @@ export const RequirementsPanel = () => {
                           </button>
                         </div>
                       </div>
-                      {req.description && (
-                        <p className="text-sm text-slate-500 leading-relaxed mb-3">{req.description}</p>
-                      )}
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => { setEditingId(req.id); setEditData({}); }}
-                          className="p-1.5 rounded hover:bg-slate-100 text-slate-300 hover:text-slate-600 transition-colors"
-                          title="Edit"
-                          data-testid={`req-edit-${req.id}`}
-                        >
-                          <Pencil className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          onClick={() => deleteRequirement(req.id)}
-                          className="p-1.5 rounded hover:bg-red-50 text-slate-300 hover:text-red-500 transition-colors"
-                          title="Delete"
-                          data-testid={`req-delete-${req.id}`}
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                        <span className="text-[11px] text-slate-300 ml-auto">
-                          {new Date(req.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-                        </span>
-                      </div>
 
-                      {/* Approval */}
-                      <div className="mt-3 pt-3 border-t border-slate-100 flex items-center gap-3 flex-wrap" data-testid={`req-approval-${req.id}`}>
-                        <label className="flex items-center gap-2 cursor-pointer select-none">
-                          <input
-                            type="checkbox"
-                            checked={!!req.approved}
-                            onChange={(e) => {
-                              if (!e.target.checked) toggleApproval(req, false);
-                            }}
-                            readOnly={!req.approved}
-                            className="w-4 h-4 rounded border-slate-300 text-green-600 focus:ring-green-500/30 cursor-pointer"
-                            data-testid={`req-approved-check-${req.id}`}
-                          />
-                          <span className={`text-xs font-semibold ${req.approved ? "text-green-700" : "text-slate-500"}`}>
-                            {req.approved ? "Approved" : "Not Approved"}
-                          </span>
-                        </label>
-                        {req.approved ? (
-                          <div className="flex items-center gap-2">
-                            <ShieldCheck className="w-3.5 h-3.5 text-green-600" />
-                            <span className="text-xs text-green-700 font-medium">{req.approved_by}</span>
-                            {req.approved_at && (
-                              <span className="text-[10px] text-slate-400">
-                                {new Date(req.approved_at).toLocaleDateString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+                      {/* Expandable body */}
+                      {expandedIds[req.id] && (
+                        <div className="px-5 pb-4">
+                          {req.description && (
+                            <div className="text-sm text-slate-500 leading-relaxed mb-3 prose prose-sm max-w-none pl-6
+                              [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-2
+                              [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-2
+                              [&_li]:my-0.5
+                              [&_b]:font-bold [&_strong]:font-bold
+                              [&_i]:italic [&_em]:italic"
+                              dangerouslySetInnerHTML={{ __html: req.description }}
+                              data-testid={`req-desc-${req.id}`}
+                            />
+                          )}
+                          <div className="flex items-center gap-2 pl-6">
+                            <button
+                              onClick={() => { setEditingId(req.id); setEditData({}); setExpandedIds((p) => ({ ...p, [req.id]: true })); }}
+                              className="p-1.5 rounded hover:bg-slate-100 text-slate-300 hover:text-slate-600 transition-colors"
+                              title="Edit"
+                              data-testid={`req-edit-${req.id}`}
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              onClick={() => deleteRequirement(req.id)}
+                              className="p-1.5 rounded hover:bg-red-50 text-slate-300 hover:text-red-500 transition-colors"
+                              title="Delete"
+                              data-testid={`req-delete-${req.id}`}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                            <span className="text-[11px] text-slate-300 ml-auto">
+                              {new Date(req.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                            </span>
+                          </div>
+
+                          {/* Approval */}
+                          <div className="mt-3 pt-3 border-t border-slate-100 flex items-center gap-3 flex-wrap pl-6" data-testid={`req-approval-${req.id}`}>
+                            <label className="flex items-center gap-2 cursor-pointer select-none">
+                              <input
+                                type="checkbox"
+                                checked={!!req.approved}
+                                onChange={(e) => {
+                                  if (!e.target.checked) toggleApproval(req, false);
+                                }}
+                                readOnly={!req.approved}
+                                className="w-4 h-4 rounded border-slate-300 text-green-600 focus:ring-green-500/30 cursor-pointer"
+                                data-testid={`req-approved-check-${req.id}`}
+                              />
+                              <span className={`text-xs font-semibold ${req.approved ? "text-green-700" : "text-slate-500"}`}>
+                                {req.approved ? "Approved" : "Not Approved"}
                               </span>
+                            </label>
+                            {req.approved ? (
+                              <div className="flex items-center gap-2">
+                                <ShieldCheck className="w-3.5 h-3.5 text-green-600" />
+                                <span className="text-xs text-green-700 font-medium">{req.approved_by}</span>
+                                {req.approved_at && (
+                                  <span className="text-[10px] text-slate-400">
+                                    {new Date(req.approved_at).toLocaleDateString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+                                  </span>
+                                )}
+                              </div>
+                            ) : (
+                              <select
+                                value=""
+                                onChange={(e) => { if (e.target.value) toggleApproval(req, true, e.target.value); }}
+                                className="h-7 px-2 rounded-md text-xs font-medium border border-slate-200 bg-white text-slate-600 focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-400 cursor-pointer"
+                                data-testid={`req-approver-select-${req.id}`}
+                              >
+                                <option value="">Select approver...</option>
+                                {stakeholders.map((s) => (
+                                  <option key={s.id} value={s.name}>{s.name}</option>
+                                ))}
+                              </select>
                             )}
                           </div>
-                        ) : (
-                          <select
-                            value=""
-                            onChange={(e) => { if (e.target.value) toggleApproval(req, true, e.target.value); }}
-                            className="h-7 px-2 rounded-md text-xs font-medium border border-slate-200 bg-white text-slate-600 focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-400 cursor-pointer"
-                            data-testid={`req-approver-select-${req.id}`}
-                          >
-                            <option value="">Select approver...</option>
-                            {stakeholders.map((s) => (
-                              <option key={s.id} value={s.name}>{s.name}</option>
-                            ))}
-                          </select>
-                        )}
-                      </div>
+                        </div>
+                      )}
                     </>
                   )}
                 </CardContent>
