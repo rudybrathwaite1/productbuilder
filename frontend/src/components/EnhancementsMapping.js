@@ -11,7 +11,7 @@ import { Save, Plus, Trash2, Loader2, Check, Sparkles, FolderPlus, Pencil, X } f
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
-const TABS = ["FLSA", "CASM", "TXAU", "TXDA"];
+const TABS = ["Region 1", "Region 3", "Region 4", "Region 5"];
 
 const statusStyles = {
   Current: { bg: "bg-slate-100", text: "text-slate-600", border: "border-slate-200" },
@@ -19,7 +19,7 @@ const statusStyles = {
 };
 
 export const EnhancementsMapping = () => {
-  const [activeTab, setActiveTab] = useState("FLSA");
+  const [activeTab, setActiveTab] = useState("Region 1");
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState({});
@@ -284,9 +284,9 @@ export const EnhancementsMapping = () => {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-slate-100">
-                          <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[14%]">CAS Section</th>
-                          <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[18%]">CAS Label</th>
-                          <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[18%]">CAS API Field</th>
+                          <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[14%]">Section</th>
+                          <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[18%]">Source Label</th>
+                          <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[18%]">Source Field</th>
                           <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[10%]">SF Object</th>
                           <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[20%]">SF Field</th>
                           <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[145px]">Status</th>

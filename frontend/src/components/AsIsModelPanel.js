@@ -7,21 +7,21 @@ import { Badge } from "@/components/ui/badge";
 import { ChevronRight } from "lucide-react";
 
 const flowSteps = [
-  { label: "Applicant Submits in CAS", sub: "Source System", highlighted: false },
-  { label: "WebAdmit API Export", sub: "Data Pipeline", highlighted: false },
-  { label: "Advisor Opens App Manually", sub: "Manual Step", manual: true },
-  { label: "Advisor Copies Reference, Degree, Hours", sub: "Field-by-Field", manual: true },
-  { label: "Advisor Checks Prerequisites", sub: "Judgment Call", manual: true },
-  { label: "Application Reviewed", sub: "Complete", highlighted: false },
+  { label: "Student Submits Consent", sub: "Source System", highlighted: false },
+  { label: "Data Export", sub: "Data Pipeline", highlighted: false },
+  { label: "Advisor Opens Record Manually", sub: "Manual Step", manual: true },
+  { label: "Advisor Copies Consent Data", sub: "Field-by-Field", manual: true },
+  { label: "Advisor Reviews Compliance", sub: "Review Step", manual: true },
+  { label: "Record Processed", sub: "Complete", highlighted: false },
 ];
 
 const mappingData = [
-  { section: "Applicant", casField: "cas_id", sfField: "CAS_ID__c", process: "Manual" },
-  { section: "Applicant", casField: "first_name", sfField: "FirstName / Company", process: "Manual" },
-  { section: "Designation", casField: "designation", sfField: "Term__c", process: "Manual" },
-  { section: "Colleges", casField: "college_degree", sfField: "Bachelor_Degree_Awarded_CAS__c", process: "Manual" },
-  { section: "Observation", casField: "observation_total_completed_hours", sfField: "Observation_Hours_Notes__c", process: "Manual" },
-  { section: "References", casField: "reference_evaluation_status", sfField: "Reference_1__c / Reference_2__c", process: "Manual" },
+  { section: "Student", casField: "student_id", sfField: "Student_ID__c", process: "Manual" },
+  { section: "Student", casField: "first_name", sfField: "FirstName", process: "Manual" },
+  { section: "Consent", casField: "consent_type", sfField: "Consent_Type__c", process: "Manual" },
+  { section: "Consent", casField: "consent_date", sfField: "Consent_Date__c", process: "Manual" },
+  { section: "Compliance", casField: "compliance_status", sfField: "Compliance_Status__c", process: "Manual" },
+  { section: "Verification", casField: "verification_status", sfField: "Verification__c", process: "Manual" },
 ];
 
 export const AsIsModelPanel = () => {
@@ -34,7 +34,7 @@ export const AsIsModelPanel = () => {
         As-Is Model
       </h1>
       <p className="text-base text-slate-500 mt-2">
-        How the current WebAdmit to Salesforce workflow operates
+        How the current consent data workflow operates
       </p>
 
       <Separator className="my-8 bg-slate-200" />
@@ -85,8 +85,8 @@ export const AsIsModelPanel = () => {
               <TableHeader>
                 <TableRow className="bg-slate-50">
                   <TableHead className="font-semibold text-slate-700">Section</TableHead>
-                  <TableHead className="font-semibold text-slate-700">CAS API Field</TableHead>
-                  <TableHead className="font-semibold text-slate-700">Salesforce Field</TableHead>
+                  <TableHead className="font-semibold text-slate-700">Source Field</TableHead>
+                  <TableHead className="font-semibold text-slate-700">Target Field</TableHead>
                   <TableHead className="font-semibold text-slate-700">Process</TableHead>
                 </TableRow>
               </TableHeader>

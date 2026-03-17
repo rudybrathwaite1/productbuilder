@@ -4,45 +4,45 @@ import { Badge } from "@/components/ui/badge";
 import { ChevronRight, ArrowRight } from "lucide-react";
 
 const flowSteps = [
-  { label: "Applicant Submits in CAS", sub: "Source System", type: "normal" },
-  { label: "WebAdmit API Export", sub: "Data Pipeline", type: "normal" },
+  { label: "Student Submits Consent", sub: "Source System", type: "normal" },
+  { label: "Data Export", sub: "Data Pipeline", type: "normal" },
   { label: "Automation Layer", sub: "Transform & Map", type: "highlighted" },
-  { label: "Advisor Reviews", sub: "Prerequisites Focus", type: "normal" },
-  { label: "Application Reviewed", sub: "Complete", type: "normal" },
+  { label: "Advisor Reviews", sub: "Compliance Focus", type: "normal" },
+  { label: "Record Processed", sub: "Complete", type: "normal" },
 ];
 
 const pipelineRules = [
   {
     id: 1,
-    source: "reference_evaluation_status + reference_occupation_name",
-    rule: 'IF Completed AND PT/OT/SLP THEN "Clinician"',
-    dest: "Reference 1 / Reference 2",
+    source: "consent_type + consent_date",
+    rule: 'IF Active AND Valid THEN "Compliant"',
+    dest: "Compliance Status",
     color: "#F5B731",
     bgColor: "bg-amber-50",
     borderColor: "border-amber-200",
   },
   {
     id: 2,
-    source: "college_degree + code + name + date + major",
-    rule: "Concatenate fields by degree type",
-    dest: "OTS Degree Conferred Notes",
+    source: "student_name + consent_details",
+    rule: "Concatenate fields by consent type",
+    dest: "Consent Summary Notes",
     color: "#00D4C8",
     bgColor: "bg-teal-50",
     borderColor: "border-teal-200",
   },
   {
     id: 3,
-    source: "observation_total_completed_hours",
-    rule: "SUM if Verified (OTCAS/PTCAS only)",
-    dest: "Observation Hours Notes",
+    source: "verification_status",
+    rule: "Check if verified within policy period",
+    dest: "Verification Status Notes",
     color: "#39D98A",
     bgColor: "bg-green-50",
     borderColor: "border-green-200",
   },
   {
     id: 4,
-    source: 'prerequisite_fulfilled = "No"',
-    rule: "Append unmet names to running list",
+    source: 'compliance_met = "No"',
+    rule: "Append non-compliant items to list",
     dest: "Pending Items (Phase 2)",
     color: "#FF6B6B",
     bgColor: "bg-red-50",
@@ -132,7 +132,7 @@ export const ToBeModelPanel = () => {
 
                 {/* Destination */}
                 <div className="flex-1 min-w-0 text-right">
-                  <p className="text-xs text-slate-400 font-medium mb-1">Salesforce</p>
+                  <p className="text-xs text-slate-400 font-medium mb-1">Target System</p>
                   <code className="sf-field text-xs">{rule.dest}</code>
                 </div>
               </div>

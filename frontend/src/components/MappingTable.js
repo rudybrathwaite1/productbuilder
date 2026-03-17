@@ -13,9 +13,9 @@ import axios from "axios";
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const PROGRAM_TABS = {
-  PTCAS: ["FLSA", "FLMI", "CASM", "TXAU", "TXDA"],
-  OTCAS: ["FLSA", "FLMI", "CASM", "TXAU", "TXDA"],
-  CSDCAS: ["FLSA", "CASM", "TXAU", "TXDA"],
+  "Program A": ["Region 1", "Region 2", "Region 3", "Region 4", "Region 5"],
+  "Program B": ["Region 1", "Region 2", "Region 3", "Region 4", "Region 5"],
+  "Program C": ["Region 1", "Region 3", "Region 4", "Region 5"],
 };
 const PROGRAMS = Object.keys(PROGRAM_TABS);
 
@@ -35,8 +35,8 @@ export const MappingTable = ({
   accentColor = "teal",
   testIdPrefix = "",
 }) => {
-  const [activeProgram, setActiveProgram] = useState("CSDCAS");
-  const tabs = showProgramFilter ? (PROGRAM_TABS[activeProgram] || PROGRAM_TABS.CSDCAS) : PROGRAM_TABS.CSDCAS;
+  const [activeProgram, setActiveProgram] = useState("Program C");
+  const tabs = showProgramFilter ? (PROGRAM_TABS[activeProgram] || PROGRAM_TABS["Program C"]) : PROGRAM_TABS["Program C"];
   const [activeTab, setActiveTab] = useState(tabs[0]);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -66,7 +66,7 @@ export const MappingTable = ({
   // Reset tab when program changes
   useEffect(() => {
     if (showProgramFilter) {
-      const newTabs = PROGRAM_TABS[activeProgram] || PROGRAM_TABS.CSDCAS;
+      const newTabs = PROGRAM_TABS[activeProgram] || PROGRAM_TABS["Program C"];
       if (!newTabs.includes(activeTab)) {
         setActiveTab(newTabs[0]);
       } else {
@@ -286,9 +286,9 @@ export const MappingTable = ({
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-slate-100">
-                          <th className={`text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider ${showEnhancementStatus ? "w-[14%]" : "w-[15%]"}`}>CAS Section</th>
-                          <th className={`text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider ${showEnhancementStatus ? "w-[18%]" : "w-[22%]"}`}>CAS Label</th>
-                          <th className={`text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider ${showEnhancementStatus ? "w-[18%]" : "w-[22%]"}`}>CAS API Field</th>
+                          <th className={`text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider ${showEnhancementStatus ? "w-[14%]" : "w-[15%]"}`}>Section</th>
+                          <th className={`text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider ${showEnhancementStatus ? "w-[18%]" : "w-[22%]"}`}>Source Label</th>
+                          <th className={`text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider ${showEnhancementStatus ? "w-[18%]" : "w-[22%]"}`}>Source Field</th>
                           <th className={`text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider ${showEnhancementStatus ? "w-[10%]" : "w-[12%]"}`}>SF Object</th>
                           <th className={`text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider ${showEnhancementStatus ? "w-[20%]" : "w-[22%]"}`}>SF Field</th>
                           {showEnhancementStatus && <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[145px]">Status</th>}

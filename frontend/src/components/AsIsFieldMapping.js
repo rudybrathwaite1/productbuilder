@@ -6,7 +6,7 @@ export const AsIsFieldMapping = () => (
     subtitleLabel="Current State"
     subtitleColor="text-[#475569]"
     title="As-Is Field Mapping"
-    description="CSDCAS configuration mapping across all campus programs"
+    description="Field configuration mapping across all programs"
     showEnhancementStatus={false}
     accentColor="teal"
     testIdPrefix="mapping"

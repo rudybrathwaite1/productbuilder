@@ -11,7 +11,7 @@ import { Save, Plus, Trash2, Loader2, Check, Sparkles, FolderPlus, Pencil, X, Ch
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
-const TABS = ["FLSA", "CASM", "TXAU", "TXDA"];
+const TABS = ["Region 1", "Region 3", "Region 4", "Region 5"];
 
 const statusStyles = {
   Current: { bg: "bg-slate-100", text: "text-slate-600", border: "border-slate-200" },
@@ -19,22 +19,22 @@ const statusStyles = {
 };
 
 const flowSteps = [
-  { label: "Applicant Submits in CAS", sub: "Source System", type: "normal" },
-  { label: "WebAdmit API Export", sub: "Data Pipeline", type: "normal" },
+  { label: "Student Submits Consent", sub: "Source System", type: "normal" },
+  { label: "Data Export", sub: "Data Pipeline", type: "normal" },
   { label: "Automation Layer", sub: "Transform & Map", type: "highlighted" },
-  { label: "Advisor Reviews", sub: "Prerequisites Focus", type: "normal" },
-  { label: "Application Reviewed", sub: "Complete", type: "normal" },
+  { label: "Advisor Reviews", sub: "Compliance Focus", type: "normal" },
+  { label: "Record Processed", sub: "Complete", type: "normal" },
 ];
 
 const pipelineRules = [
-  { id: 1, source: "reference_evaluation_status + reference_occupation_name", rule: 'IF Completed AND PT/OT/SLP THEN "Clinician"', dest: "Reference 1 / Reference 2", color: "#F5B731", bgColor: "bg-amber-50", borderColor: "border-amber-200" },
-  { id: 2, source: "college_degree + code + name + date + major", rule: "Concatenate fields by degree type", dest: "OTS Degree Conferred Notes", color: "#00D4C8", bgColor: "bg-teal-50", borderColor: "border-teal-200" },
-  { id: 3, source: "observation_total_completed_hours", rule: "SUM if Verified (OTCAS/PTCAS only)", dest: "Observation Hours Notes", color: "#39D98A", bgColor: "bg-green-50", borderColor: "border-green-200" },
-  { id: 4, source: 'prerequisite_fulfilled = "No"', rule: "Append unmet names to running list", dest: "Pending Items (Phase 2)", color: "#FF6B6B", bgColor: "bg-red-50", borderColor: "border-red-200" },
+  { id: 1, source: "consent_type + consent_date", rule: 'IF Active AND Valid THEN "Compliant"', dest: "Compliance Status", color: "#F5B731", bgColor: "bg-amber-50", borderColor: "border-amber-200" },
+  { id: 2, source: "student_name + consent_details", rule: "Concatenate fields by consent type", dest: "Consent Summary Notes", color: "#00D4C8", bgColor: "bg-teal-50", borderColor: "border-teal-200" },
+  { id: 3, source: "verification_status", rule: "Check if verified within policy period", dest: "Verification Status Notes", color: "#39D98A", bgColor: "bg-green-50", borderColor: "border-green-200" },
+  { id: 4, source: 'compliance_met = "No"', rule: "Append non-compliant items to list", dest: "Pending Items (Phase 2)", color: "#FF6B6B", bgColor: "bg-red-50", borderColor: "border-red-200" },
 ];
 
 export const ToBeEnhancements = () => {
-  const [activeTab, setActiveTab] = useState("FLSA");
+  const [activeTab, setActiveTab] = useState("Region 1");
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState({});
@@ -166,7 +166,7 @@ export const ToBeEnhancements = () => {
                   <Badge className={`${rule.bgColor} ${rule.borderColor} border text-slate-700 text-[11px] font-medium whitespace-nowrap hover:${rule.bgColor}`}>{rule.rule}</Badge>
                 </div>
                 <div className="flex-1 min-w-0 text-right">
-                  <p className="text-xs text-slate-400 font-medium mb-1">Salesforce</p>
+                  <p className="text-xs text-slate-400 font-medium mb-1">Target System</p>
                   <code className="sf-field text-xs">{rule.dest}</code>
                 </div>
               </div>
@@ -236,9 +236,9 @@ export const ToBeEnhancements = () => {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-slate-100">
-                          <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[14%]">CAS Section</th>
-                          <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[18%]">CAS Label</th>
-                          <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[18%]">CAS API Field</th>
+                          <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[14%]">Section</th>
+                          <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[18%]">Source Label</th>
+                          <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[18%]">Source Field</th>
                           <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[10%]">SF Object</th>
                           <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[20%]">SF Field</th>
                           <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[145px]">Status</th>
