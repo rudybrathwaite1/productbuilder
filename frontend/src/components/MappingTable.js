@@ -11,7 +11,13 @@ import { Save, Plus, Trash2, Loader2, Check, Sparkles, FolderPlus, Pencil, X } f
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
-const TABS = ["FLSA", "CASM", "TXAU", "TXDA"];
+
+const PROGRAM_TABS = {
+  PTCAS: ["FLSA", "FLMI", "CASM", "TXAU", "TXDA"],
+  OTCAS: ["FLSA", "FLMI", "CASM", "TXAU", "TXDA"],
+  CSDCAS: ["FLSA", "CASM", "TXAU", "TXDA"],
+};
+const PROGRAMS = Object.keys(PROGRAM_TABS);
 
 const statusStyles = {
   Current: { bg: "bg-slate-100", text: "text-slate-600", border: "border-slate-200" },
@@ -25,10 +31,13 @@ export const MappingTable = ({
   title,
   description,
   showEnhancementStatus = false,
+  showProgramFilter = false,
   accentColor = "teal",
   testIdPrefix = "",
 }) => {
-  const [activeTab, setActiveTab] = useState("FLSA");
+  const [activeProgram, setActiveProgram] = useState("CSDCAS");
+  const tabs = showProgramFilter ? (PROGRAM_TABS[activeProgram] || PROGRAM_TABS.CSDCAS) : PROGRAM_TABS.CSDCAS;
+  const [activeTab, setActiveTab] = useState(tabs[0]);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState({});
@@ -43,15 +52,29 @@ export const MappingTable = ({
   const fetchRows = useCallback(async (tab) => {
     setLoading(true);
     try {
-      const res = await axios.get(`${API}/mappings/${tab}`);
+      const params = showProgramFilter ? `?program=${activeProgram}` : "";
+      const res = await axios.get(`${API}/mappings/${tab}${params}`);
       setRows(res.data);
     } catch (err) {
       console.error("Failed to fetch mappings:", err);
     }
     setLoading(false);
-  }, []);
+  }, [activeProgram, showProgramFilter]);
 
   useEffect(() => { fetchRows(activeTab); }, [activeTab, fetchRows]);
+
+  // Reset tab when program changes
+  useEffect(() => {
+    if (showProgramFilter) {
+      const newTabs = PROGRAM_TABS[activeProgram] || PROGRAM_TABS.CSDCAS;
+      if (!newTabs.includes(activeTab)) {
+        setActiveTab(newTabs[0]);
+      } else {
+        fetchRows(activeTab);
+      }
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeProgram]);
 
   const handleCellChange = (rowId, field, value) => {
     setRows((prev) => prev.map((r) => (r.id === rowId ? { ...r, [field]: value } : r)));
@@ -78,7 +101,8 @@ export const MappingTable = ({
     try {
       const payload = { section: sectionName, cas_label: "", cas_api_field: "", sf_object: "Lead", sf_field: "" };
       if (showEnhancementStatus) payload.enhancement_status = "New Enhancement";
-      const res = await axios.post(`${API}/mappings/${activeTab}`, payload);
+      const params = showProgramFilter ? `?program=${activeProgram}` : "";
+      const res = await axios.post(`${API}/mappings/${activeTab}${params}`, payload);
       setRows((prev) => [...prev, res.data]);
     } catch (err) {
       console.error("Failed to add row:", err);
@@ -91,7 +115,8 @@ export const MappingTable = ({
     try {
       const payload = { section: name, cas_label: "", cas_api_field: "", sf_object: "Lead", sf_field: "" };
       if (showEnhancementStatus) payload.enhancement_status = "New Enhancement";
-      const res = await axios.post(`${API}/mappings/${activeTab}`, payload);
+      const params = showProgramFilter ? `?program=${activeProgram}` : "";
+      const res = await axios.post(`${API}/mappings/${activeTab}${params}`, payload);
       setRows((prev) => [...prev, res.data]);
       setNewSectionName("");
     } catch (err) {
@@ -162,9 +187,21 @@ export const MappingTable = ({
 
       <Separator className="my-8 bg-slate-200" />
 
+      {/* Program selector */}
+      {showProgramFilter && (
+        <div className="flex items-center gap-2 mb-5" data-testid={`${p}program-selector`}>
+          {PROGRAMS.map((prog) => (
+            <button key={prog} onClick={() => { setActiveProgram(prog); setActiveSection(null); setStatusFilter(""); }} data-testid={`${p}program-${prog}`}
+              className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 ${activeProgram === prog ? "bg-[#0F172A] text-white shadow-md" : "bg-white text-slate-500 border border-slate-200 hover:border-slate-300 hover:text-slate-700"}`}>
+              {prog}
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* Tab bar */}
       <div className="flex items-center gap-2 mb-4 flex-wrap" data-testid={`${p}tabs`}>
-        {TABS.map((tab) => (
+        {tabs.map((tab) => (
           <button key={tab} onClick={() => { setActiveTab(tab); setActiveSection(null); }} data-testid={`${p}tab-${tab}`}
             className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${activeTab === tab ? "bg-[#0F172A] text-white shadow-sm" : "bg-white text-slate-500 border border-slate-200 hover:border-slate-300 hover:text-slate-700"}`}>
             {tab}

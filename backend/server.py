@@ -49,6 +49,7 @@ class FeedbackStatusUpdate(BaseModel):
 class MappingRow(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    program: str = "CSDCAS"
     tab: str
     section: str = ""
     cas_label: str = ""
@@ -75,6 +76,12 @@ class MappingRowCreate(BaseModel):
     sf_field: str = ""
     logic: str = ""
     enhancement_status: str = "Current"
+
+PROGRAM_TABS = {
+    "PTCAS": ["FLSA", "FLMI", "CASM", "TXAU", "TXDA"],
+    "OTCAS": ["FLSA", "FLMI", "CASM", "TXAU", "TXDA"],
+    "CSDCAS": ["FLSA", "CASM", "TXAU", "TXDA"],
+}
 
 class PainPointCreate(BaseModel):
     title: str
@@ -524,17 +531,22 @@ async def delete_gonogo(vid: str):
     return {"status": "deleted"}
 
 # Mappings
+@api_router.get("/mappings/programs")
+async def get_programs():
+    return {"programs": list(PROGRAM_TABS.keys()), "program_tabs": PROGRAM_TABS}
+
 @api_router.get("/mappings/tabs")
-async def get_mapping_tabs():
-    tabs = await db.mappings.distinct("tab")
-    return {"tabs": sorted(tabs) if tabs else ["FLSA", "CASM", "TXAU", "TXDA"]}
+async def get_mapping_tabs(program: str = "CSDCAS"):
+    tabs = PROGRAM_TABS.get(program, ["FLSA", "CASM", "TXAU", "TXDA"])
+    return {"tabs": tabs}
 
 @api_router.get("/mappings/{tab}")
-async def get_mappings(tab: str):
-    items = await db.mappings.find({"tab": tab}, {"_id": 0}).to_list(500)
+async def get_mappings(tab: str, program: str = "CSDCAS"):
+    items = await db.mappings.find({"tab": tab, "program": program}, {"_id": 0}).to_list(500)
     if not items:
-        await seed_tab(tab)
-        items = await db.mappings.find({"tab": tab}, {"_id": 0}).to_list(500)
+        # Try seeding from CSDCAS data or seed file
+        await seed_program_tab(program, tab)
+        items = await db.mappings.find({"tab": tab, "program": program}, {"_id": 0}).to_list(500)
     return items
 
 @api_router.patch("/mappings/{row_id}")
@@ -548,10 +560,10 @@ async def update_mapping(row_id: str, update: MappingRowUpdate):
     return result
 
 @api_router.post("/mappings/{tab}")
-async def create_mapping(tab: str, row: MappingRowCreate):
-    mapping = MappingRow(tab=tab, **row.model_dump())
+async def create_mapping(tab: str, row: MappingRowCreate, program: str = "CSDCAS"):
+    mapping = MappingRow(program=program, tab=tab, **row.model_dump())
     await db.mappings.insert_one(mapping.model_dump())
-    return mapping
+    return {k: v for k, v in mapping.model_dump().items() if k != "_id"}
 
 @api_router.delete("/mappings/{row_id}")
 async def delete_mapping(row_id: str):
@@ -559,6 +571,30 @@ async def delete_mapping(row_id: str):
     if r.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Not found")
     return {"status": "deleted"}
+
+async def seed_program_tab(program: str, tab: str):
+    """Seed a program+tab combo. For CSDCAS, use seed file. For others, clone from CSDCAS. For FLMI, clone from FLSA."""
+    source_tab = "FLSA" if tab == "FLMI" else tab
+    source_program = "CSDCAS"
+
+    if program == "CSDCAS":
+        # Seed from file
+        await seed_tab(tab)
+        return
+
+    # Clone from CSDCAS source_tab
+    source_docs = await db.mappings.find({"tab": source_tab, "program": source_program}, {"_id": 0}).to_list(500)
+    if not source_docs:
+        await seed_tab(source_tab)
+        source_docs = await db.mappings.find({"tab": source_tab, "program": source_program}, {"_id": 0}).to_list(500)
+
+    if source_docs:
+        new_docs = []
+        for doc in source_docs:
+            new_doc = {**doc, "id": str(uuid.uuid4()), "program": program, "tab": tab}
+            new_docs.append(new_doc)
+        if new_docs:
+            await db.mappings.insert_many(new_docs)
 
 async def seed_tab(tab: str):
     seed_file = ROOT_DIR / "mapping_seed_data.json"
@@ -568,7 +604,7 @@ async def seed_tab(tab: str):
         data = json.load(f)
     if tab not in data:
         return
-    docs = [MappingRow(tab=tab, **row).model_dump() for row in data[tab]]
+    docs = [MappingRow(program="CSDCAS", tab=tab, **row).model_dump() for row in data[tab]]
     if docs:
         await db.mappings.insert_many(docs)
 
@@ -949,6 +985,12 @@ app.add_middleware(
 )
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+
+@app.on_event("startup")
+async def migrate_mappings_program():
+    # Tag existing mappings without a program field as CSDCAS
+    await db.mappings.update_many({"program": {"$exists": False}}, {"$set": {"program": "CSDCAS"}})
+
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
