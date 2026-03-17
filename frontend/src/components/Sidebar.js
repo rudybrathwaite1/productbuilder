@@ -23,11 +23,11 @@ export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle
       <div className={`pt-5 pb-4 border-b border-[#1E293B] ${collapsed ? "px-3" : "px-5"}`}>
         <div className="flex items-center justify-between">
           <div className={`flex items-center ${collapsed ? "justify-center w-full" : "gap-3"}`}>
-            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#00D4C8] to-[#39D98A] flex items-center justify-center text-[#0F172A] font-bold text-sm font-['Outfit'] flex-shrink-0">CAS</div>
+            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#00D4C8] to-[#39D98A] flex items-center justify-center text-[#0F172A] font-bold text-sm font-['Outfit'] flex-shrink-0">PCP</div>
             {!collapsed && (
               <div>
-                <h1 className="text-base font-semibold tracking-tight font-['Outfit'] text-slate-100" data-testid="sidebar-title">CAS Enhancements</h1>
-                <p className="text-xs text-slate-500 mt-0.5 font-medium">WebAdmit &rarr; Salesforce</p>
+                <h1 className="text-base font-semibold tracking-tight font-['Outfit'] text-slate-100" data-testid="sidebar-title">Prospect Consent Project</h1>
+                <p className="text-xs text-slate-500 mt-0.5 font-medium">Student Consent Compliance</p>
               </div>
             )}
           </div>
@@ -72,7 +72,7 @@ export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle
       {/* Footer */}
       {!collapsed && (
         <div className="px-5 py-4 border-t border-[#1E293B]">
-          <p className="text-[11px] text-slate-600 font-medium">PRD v1.0 &middot; Integration Proposal</p>
+          <p className="text-[11px] text-slate-600 font-medium">PRD v1.0 &middot; Consent Compliance</p>
         </div>
       )}
     </aside>
