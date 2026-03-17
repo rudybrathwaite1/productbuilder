@@ -41,7 +41,7 @@ const LoginPage = ({ onLogin }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (username === "2026CAS" && password === "CAS2026USA") {
+    if (username === "2026Consent" && password === "Consent2026USA") {
       sessionStorage.setItem("cas_auth", "true");
       onLogin();
     } else {
