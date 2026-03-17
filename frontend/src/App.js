@@ -54,9 +54,9 @@ const LoginPage = ({ onLogin }) => {
       <div className="w-full max-w-sm mx-4">
         <div className="text-center mb-8">
           <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#00D4C8] to-[#39D98A] flex items-center justify-center mx-auto mb-4">
-            <span className="text-[#0F172A] font-bold text-xl font-['Outfit']">PCP</span>
+            <span className="text-[#0F172A] font-bold text-xl font-['Outfit']">PC</span>
           </div>
-          <h1 className="text-2xl font-bold text-white font-['Outfit']">Prospect Consent Project</h1>
+          <h1 className="text-2xl font-bold text-white font-['Outfit']">Prospect Consent</h1>
           <p className="text-sm text-slate-400 mt-1">Student Consent Compliance Initiative</p>
         </div>
         <div className="bg-white rounded-xl shadow-2xl p-6">

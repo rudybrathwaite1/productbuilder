@@ -225,7 +225,7 @@ class MilestoneUpdate(BaseModel):
 
 @api_router.get("/")
 async def root():
-    return {"message": "Prospect Consent Project API"}
+    return {"message": "Prospect Consent API"}
 
 # Dashboard
 @api_router.get("/project-goal")
@@ -736,7 +736,7 @@ async def export_pdf():
 
     # Title
     pdf.set_font("Helvetica", "B", 24)
-    pdf.cell(0, 14, "Prospect Consent Project PRD", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 14, "Prospect Consent PRD", new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", "", 11)
     pdf.set_text_color(100, 100, 100)
     pdf.cell(0, 8, "Student Consent Compliance Initiative", new_x="LMARGIN", new_y="NEXT")
@@ -852,7 +852,7 @@ async def export_pdf():
     buf = io.BytesIO()
     pdf.output(buf)
     buf.seek(0)
-    return StreamingResponse(buf, media_type="application/pdf", headers={"Content-Disposition": "attachment; filename=Prospect_Consent_Project_PRD.pdf"})
+    return StreamingResponse(buf, media_type="application/pdf", headers={"Content-Disposition": "attachment; filename=Prospect_Consent_PRD.pdf"})
 
 
 @api_router.get("/export/word")
@@ -864,7 +864,7 @@ async def export_word():
     style.font.name = "Calibri"
 
     # Title
-    title = doc.add_heading("Prospect Consent Project PRD", level=0)
+    title = doc.add_heading("Prospect Consent PRD", level=0)
     title.alignment = WD_ALIGN_PARAGRAPH.LEFT
     sub = doc.add_paragraph("Student Consent Compliance Initiative")
     sub.runs[0].font.color.rgb = RGBColor(100, 100, 100)
@@ -977,7 +977,7 @@ async def export_word():
     buf = io.BytesIO()
     doc.save(buf)
     buf.seek(0)
-    return StreamingResponse(buf, media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document", headers={"Content-Disposition": "attachment; filename=Prospect_Consent_Project_PRD.docx"})
+    return StreamingResponse(buf, media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document", headers={"Content-Disposition": "attachment; filename=Prospect_Consent_PRD.docx"})
 
 app.include_router(api_router)
 app.mount("/api/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
