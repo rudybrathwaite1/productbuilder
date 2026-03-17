@@ -8,7 +8,6 @@ const navItems = [
   { id: "stakeholders", label: "Stakeholders", icon: Users },
   { id: "painpoints", label: "Pain Points", icon: AlertTriangle },
   { id: "asis-flow", label: "As-Is Process Flow", icon: GitMerge },
-  { id: "asis-mapping", label: "As-Is Field Mapping", icon: Table2 },
   { id: "tobe-flow", label: "To-Be Process Flow", icon: Workflow },
   { id: "tobe-mapping", label: "To-Be Field Mapping", icon: Table2 },
   { id: "tobe-enhancements", label: "Requirements", icon: Sparkles },
