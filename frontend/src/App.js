@@ -119,10 +119,12 @@ function App() {
               Would you like to export this project application as a PRD? Click the options below to select either PDF or Word Document.
             </p>
             <div className="flex gap-3">
-              <Button className="flex-1 bg-[#0F172A] hover:bg-slate-800 text-white" data-testid="export-pdf-btn">
+              <Button className="flex-1 bg-[#0F172A] hover:bg-slate-800 text-white" data-testid="export-pdf-btn"
+                onClick={() => { window.open(`${process.env.REACT_APP_BACKEND_URL}/api/export/pdf`, "_blank"); setShowExportModal(false); }}>
                 <FileDown className="w-4 h-4 mr-2" />PDF
               </Button>
-              <Button className="flex-1 bg-[#0F172A] hover:bg-slate-800 text-white" data-testid="export-word-btn">
+              <Button className="flex-1 bg-[#0F172A] hover:bg-slate-800 text-white" data-testid="export-word-btn"
+                onClick={() => { window.open(`${process.env.REACT_APP_BACKEND_URL}/api/export/word`, "_blank"); setShowExportModal(false); }}>
                 <FileText className="w-4 h-4 mr-2" />Word Document
               </Button>
             </div>
