@@ -224,6 +224,7 @@ class UATItem(BaseModel):
     description: str = ""
     priority: str = "P1"
     status: str = "Not Started"
+    order: int = 0
     assigned_to: str = ""
     tester_name: str = ""
     tested_at: str = ""
@@ -235,6 +236,7 @@ class UATItemUpdate(BaseModel):
     description: Optional[str] = None
     priority: Optional[str] = None
     status: Optional[str] = None
+    order: Optional[int] = None
     assigned_to: Optional[str] = None
     tester_name: Optional[str] = None
     tested_at: Optional[str] = None
@@ -658,13 +660,44 @@ async def reorder_stakeholders(data: ReorderRequest):
 # UAT
 @api_router.get("/uat")
 async def get_uat():
-    return await db.uat.find({}, {"_id": 0}).sort("created_at", -1).to_list(200)
+    return await db.uat.find({}, {"_id": 0}).sort([("order", 1), ("created_at", 1)]).to_list(200)
 
 @api_router.post("/uat")
 async def create_uat(data: UATItemCreate):
-    item = UATItem(**data.model_dump())
+    last_order = await db.uat.find_one({}, sort=[("order", -1)])
+    next_order = (last_order.get("order", 0) if last_order else 0) + 1
+    item = UATItem(order=next_order, **data.model_dump())
     await db.uat.insert_one(item.model_dump())
     return item
+
+@api_router.post("/uat/reorder")
+async def reorder_uat(data: dict):
+    item_id = data.get("id")
+    direction = data.get("direction")
+    if not item_id or direction not in ["up", "down"]:
+        raise HTTPException(status_code=400, detail="Invalid parameters")
+    current = await db.uat.find_one({"id": item_id}, {"_id": 0})
+    if not current:
+        raise HTTPException(status_code=404, detail="UAT item not found")
+    current_order = current.get("order", 0)
+    if direction == "up":
+        adjacent = await db.uat.find_one(
+            {"order": {"$lt": current_order}},
+            sort=[("order", -1)],
+            projection={"_id": 0}
+        )
+    else:
+        adjacent = await db.uat.find_one(
+            {"order": {"$gt": current_order}},
+            sort=[("order", 1)],
+            projection={"_id": 0}
+        )
+    if not adjacent:
+        return {"status": "no_change", "message": "Already at boundary"}
+    adjacent_order = adjacent.get("order", 0)
+    await db.uat.update_one({"id": item_id}, {"$set": {"order": adjacent_order}})
+    await db.uat.update_one({"id": adjacent["id"]}, {"$set": {"order": current_order}})
+    return {"status": "reordered"}
 
 @api_router.patch("/uat/{uid}")
 async def update_uat(uid: str, update: UATItemUpdate):
@@ -1197,6 +1230,12 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(level
 async def migrate_mappings_program():
     # Tag existing mappings without a program field as Program C
     await db.mappings.update_many({"program": {"$exists": False}}, {"$set": {"program": "Program C"}})
+    # Initialize order field for existing UAT items that don't have one
+    uat_items = await db.uat.find({"order": {"$exists": False}}, {"_id": 0, "id": 1}).to_list(500)
+    for i, item in enumerate(uat_items):
+        await db.uat.update_one({"id": item["id"]}, {"$set": {"order": i + 1}})
+    # Create index for UAT ordering
+    await db.uat.create_index([("order", 1)])
 
 
 @app.on_event("shutdown")

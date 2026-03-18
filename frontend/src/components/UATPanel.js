@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2, RefreshCw, Pencil, X, Check, FlaskConical, Loader2, UserCheck, ImagePlus, Images, ChevronDown, ChevronRight } from "lucide-react";
+import { Plus, Trash2, RefreshCw, Pencil, X, Check, FlaskConical, Loader2, UserCheck, ImagePlus, Images, ChevronDown, ChevronRight, ArrowUp, ArrowDown } from "lucide-react";
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -135,6 +135,15 @@ export const UATPanel = () => {
 
   const toggleImages = (itemId) => setShowImages((p) => ({ ...p, [itemId]: !p[itemId] }));
 
+  const moveItem = async (itemId, direction) => {
+    try {
+      await axios.post(`${API}/uat/reorder`, { id: itemId, direction });
+      fetchItems();
+    } catch (err) {
+      console.error("Failed to reorder:", err);
+    }
+  };
+
   const filtered = items.filter((r) => !filterStatus || r.status === filterStatus);
   const counts = { total: items.length, "Not Started": items.filter((r) => r.status === "Not Started").length, "In Progress": items.filter((r) => r.status === "In Progress").length, Passed: items.filter((r) => r.status === "Passed").length, Failed: items.filter((r) => r.status === "Failed").length };
 
@@ -172,7 +181,17 @@ export const UATPanel = () => {
                       <Textarea value={editData.description ?? item.description} onChange={(e) => setEditData((p) => ({ ...p, description: e.target.value }))} rows={2} />
                       <div className="flex items-center gap-3">
                         <Select value={editData.priority ?? item.priority} onValueChange={(val) => setEditData((p) => ({ ...p, priority: val }))}><SelectTrigger className="w-32 h-8 text-xs"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="P0">P0</SelectItem><SelectItem value="P1">P1</SelectItem><SelectItem value="P2">P2</SelectItem><SelectItem value="P3">P3</SelectItem></SelectContent></Select>
-                        <Input value={editData.assigned_to ?? item.assigned_to} onChange={(e) => setEditData((p) => ({ ...p, assigned_to: e.target.value }))} placeholder="Assigned to..." className="h-8 text-xs w-40" />
+                        <select
+                          value={editData.assigned_to ?? item.assigned_to ?? ""}
+                          onChange={(e) => setEditData((p) => ({ ...p, assigned_to: e.target.value }))}
+                          className="h-8 px-2 rounded-md text-xs font-medium border border-slate-200 bg-white text-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/30 focus:border-purple-400 cursor-pointer w-48"
+                          data-testid={`uat-edit-assigned-${item.id}`}
+                        >
+                          <option value="">Assigned to...</option>
+                          {stakeholders.map((s) => (
+                            <option key={s.id} value={s.name}>{s.name}</option>
+                          ))}
+                        </select>
                         <div className="flex gap-1 ml-auto"><Button size="sm" onClick={() => saveEdit(item)} className="h-7 bg-green-600 hover:bg-green-700 text-white text-xs"><Check className="w-3.5 h-3.5 mr-1" />Save</Button><Button size="sm" variant="outline" onClick={() => setEditingId(null)} className="h-7 text-xs"><X className="w-3.5 h-3.5 mr-1" />Cancel</Button></div>
                       </div>
                     </div>
@@ -184,7 +203,25 @@ export const UATPanel = () => {
                           <Badge className={`${pCfg.badge} border text-[11px] font-semibold hover:opacity-90`}>{item.priority}</Badge>
                           {item.assigned_to && <span className="text-[11px] text-slate-400 font-medium">&rarr; {item.assigned_to}</span>}
                         </div>
-                        <button onClick={() => cycleStatus(item)} className={`status-badge px-3 py-1 rounded-full text-xs font-semibold ${sCfg.badge} border flex items-center gap-1.5 hover:opacity-80`} data-testid={`uat-status-${item.id}`}><RefreshCw className="w-3 h-3" />{item.status}</button>
+                        <div className="flex items-center gap-1.5 flex-shrink-0">
+                          <button
+                            onClick={() => moveItem(item.id, "up")}
+                            className="p-1 rounded hover:bg-slate-100 text-slate-300 hover:text-slate-600 transition-colors"
+                            title="Move Up"
+                            data-testid={`uat-move-up-${item.id}`}
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => moveItem(item.id, "down")}
+                            className="p-1 rounded hover:bg-slate-100 text-slate-300 hover:text-slate-600 transition-colors"
+                            title="Move Down"
+                            data-testid={`uat-move-down-${item.id}`}
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </button>
+                          <button onClick={() => cycleStatus(item)} className={`status-badge px-3 py-1 rounded-full text-xs font-semibold ${sCfg.badge} border flex items-center gap-1.5 hover:opacity-80`} data-testid={`uat-status-${item.id}`}><RefreshCw className="w-3 h-3" />{item.status}</button>
+                        </div>
                       </div>
                       {item.description && <p className="text-sm text-slate-500 leading-relaxed mb-3">{item.description}</p>}
 
@@ -296,7 +333,17 @@ export const UATPanel = () => {
               <Textarea placeholder="Description" rows={2} value={formData.description} onChange={(e) => setFormData((p) => ({ ...p, description: e.target.value }))} data-testid="uat-desc-input" />
               <div className="flex items-center gap-3">
                 <Select value={formData.priority} onValueChange={(val) => setFormData((p) => ({ ...p, priority: val }))}><SelectTrigger className="w-40 h-9" data-testid="uat-priority-select"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="P0">P0 - Critical</SelectItem><SelectItem value="P1">P1 - High</SelectItem><SelectItem value="P2">P2 - Medium</SelectItem><SelectItem value="P3">P3 - Low</SelectItem></SelectContent></Select>
-                <Input placeholder="Assigned to" value={formData.assigned_to} onChange={(e) => setFormData((p) => ({ ...p, assigned_to: e.target.value }))} className="w-48" data-testid="uat-assigned-input" />
+                <select
+                  value={formData.assigned_to}
+                  onChange={(e) => setFormData((p) => ({ ...p, assigned_to: e.target.value }))}
+                  className="h-9 px-3 rounded-md text-sm border border-slate-200 bg-white text-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/30 focus:border-purple-400 cursor-pointer w-48"
+                  data-testid="uat-assigned-input"
+                >
+                  <option value="">Assigned to...</option>
+                  {stakeholders.map((s) => (
+                    <option key={s.id} value={s.name}>{s.name}</option>
+                  ))}
+                </select>
               </div>
               <div className="flex gap-2"><Button onClick={addItem} disabled={submitting || !formData.title.trim()} className="bg-[#0F172A] hover:bg-slate-800 text-white" data-testid="uat-submit-btn"><Plus className="w-4 h-4 mr-2" />{submitting ? "Adding..." : "Add UAT Item"}</Button><Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button></div>
             </div>

@@ -426,12 +426,17 @@ export const RequirementsPanel = () => {
                             <SelectItem value="P3">P3 - Low</SelectItem>
                           </SelectContent>
                         </Select>
-                        <Input
-                          value={editData.assigned_to ?? req.assigned_to}
+                        <select
+                          value={editData.assigned_to ?? req.assigned_to ?? ""}
                           onChange={(e) => setEditData((p) => ({ ...p, assigned_to: e.target.value }))}
-                          placeholder="Assigned to..."
-                          className="h-8 text-xs w-40"
-                        />
+                          className="h-8 px-2 rounded-md text-xs font-medium border border-slate-200 bg-white text-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/30 focus:border-purple-400 cursor-pointer w-48"
+                          data-testid={`req-edit-assigned-${req.id}`}
+                        >
+                          <option value="">Assigned to...</option>
+                          {stakeholders.map((s) => (
+                            <option key={s.id} value={s.name}>{s.name}</option>
+                          ))}
+                        </select>
                         <div className="flex items-center gap-1 ml-auto">
                           <Button size="sm" onClick={() => saveEdit(req)} className="h-7 bg-green-600 hover:bg-green-700 text-white text-xs">
                             <Check className="w-3.5 h-3.5 mr-1" /> Save
@@ -799,13 +804,17 @@ export const RequirementsPanel = () => {
                     <SelectItem value="P3">P3 - Low</SelectItem>
                   </SelectContent>
                 </Select>
-                <Input
-                  placeholder="Assigned to (optional)"
+                <select
                   value={formData.assigned_to}
                   onChange={(e) => setFormData((p) => ({ ...p, assigned_to: e.target.value }))}
-                  className="w-48"
+                  className="h-9 px-3 rounded-md text-sm border border-slate-200 bg-white text-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/30 focus:border-purple-400 cursor-pointer w-48"
                   data-testid="req-assigned-input"
-                />
+                >
+                  <option value="">Assigned to...</option>
+                  {stakeholders.map((s) => (
+                    <option key={s.id} value={s.name}>{s.name}</option>
+                  ))}
+                </select>
               </div>
               <div className="flex items-center gap-2">
                 <Button
