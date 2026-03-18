@@ -114,6 +114,7 @@ class Requirement(BaseModel):
     description: str = ""
     priority: str = "P1"
     status: str = "Not Started"
+    blocked_reason: str = ""
     assigned_to: str = ""
     approved: bool = False
     approved_by: str = ""
@@ -125,10 +126,23 @@ class RequirementUpdate(BaseModel):
     description: Optional[str] = None
     priority: Optional[str] = None
     status: Optional[str] = None
+    blocked_reason: Optional[str] = None
     assigned_to: Optional[str] = None
     approved: Optional[bool] = None
     approved_by: Optional[str] = None
     approved_at: Optional[str] = None
+
+class RequirementCommentCreate(BaseModel):
+    author_name: str
+    comment: str
+
+class RequirementComment(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    requirement_id: str
+    author_name: str
+    comment: str
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 class StakeholderCreate(BaseModel):
     name: str
@@ -412,6 +426,30 @@ async def update_requirement(rid: str, update: RequirementUpdate):
 @api_router.delete("/requirements/{rid}")
 async def delete_requirement(rid: str):
     r = await db.requirements.delete_one({"id": rid})
+    if r.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Not found")
+    # Also delete associated comments
+    await db.requirement_comments.delete_many({"requirement_id": rid})
+    return {"status": "deleted"}
+
+# Requirement Comments
+@api_router.get("/requirements/{rid}/comments")
+async def get_requirement_comments(rid: str):
+    return await db.requirement_comments.find({"requirement_id": rid}, {"_id": 0}).sort("created_at", 1).to_list(100)
+
+@api_router.post("/requirements/{rid}/comments")
+async def create_requirement_comment(rid: str, data: RequirementCommentCreate):
+    # Verify requirement exists
+    existing = await db.requirements.find_one({"id": rid}, {"_id": 0})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Requirement not found")
+    comment = RequirementComment(requirement_id=rid, **data.model_dump())
+    await db.requirement_comments.insert_one(comment.model_dump())
+    return comment
+
+@api_router.delete("/requirements/comments/{cid}")
+async def delete_requirement_comment(cid: str):
+    r = await db.requirement_comments.delete_one({"id": cid})
     if r.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Not found")
     return {"status": "deleted"}
