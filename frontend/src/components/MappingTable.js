@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { Save, Plus, Trash2, Loader2, Check, Sparkles, FolderPlus, Pencil, X } from "lucide-react";
+import { Save, Plus, Trash2, Loader2, Check, Sparkles, FolderPlus, Pencil, X, Columns, GripVertical } from "lucide-react";
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -47,8 +47,29 @@ export const MappingTable = ({
   const [activeSection, setActiveSection] = useState(null);
   const [editingSection, setEditingSection] = useState(null);
   const [editSectionValue, setEditSectionValue] = useState("");
+  
+  // Column management state
+  const [columns, setColumns] = useState([]);
+  const [showColumnManager, setShowColumnManager] = useState(false);
+  const [newColumnName, setNewColumnName] = useState("");
+  const [editingColumnId, setEditingColumnId] = useState(null);
+  const [editColumnName, setEditColumnName] = useState("");
 
   const p = testIdPrefix ? `${testIdPrefix}-` : "";
+
+  // Fetch columns
+  const fetchColumns = useCallback(async () => {
+    try {
+      const res = await axios.get(`${API}/mapping-columns`);
+      setColumns(res.data);
+    } catch (err) {
+      console.error("Failed to fetch columns:", err);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchColumns();
+  }, [fetchColumns]);
 
   const fetchRows = useCallback(async (tab) => {
     setLoading(true);
@@ -148,6 +169,58 @@ export const MappingTable = ({
     setEditingSection(null);
   };
 
+  // Column management functions
+  const addColumn = async () => {
+    const name = newColumnName.trim();
+    if (!name) return;
+    try {
+      const res = await axios.post(`${API}/mapping-columns`, { name });
+      setColumns((prev) => [...prev, res.data]);
+      setNewColumnName("");
+    } catch (err) {
+      console.error("Failed to add column:", err);
+    }
+  };
+
+  const updateColumnName = async (colId) => {
+    const name = editColumnName.trim();
+    if (!name) { setEditingColumnId(null); return; }
+    try {
+      await axios.patch(`${API}/mapping-columns/${colId}?name=${encodeURIComponent(name)}`);
+      setColumns((prev) => prev.map((c) => c.id === colId ? { ...c, name } : c));
+    } catch (err) {
+      console.error("Failed to update column:", err);
+    }
+    setEditingColumnId(null);
+  };
+
+  const deleteColumn = async (colId) => {
+    try {
+      await axios.delete(`${API}/mapping-columns/${colId}`);
+      setColumns((prev) => prev.filter((c) => c.id !== colId));
+    } catch (err) {
+      console.error("Failed to delete column:", err);
+      alert(err.response?.data?.detail || "Cannot delete this column");
+    }
+  };
+
+  // Get cell value for a row and column
+  const getCellValue = (row, col) => {
+    if (col.key in row) return row[col.key] || "";
+    return row.custom_fields?.[col.key] || "";
+  };
+
+  // Set cell value for a row and column
+  const handleDynamicCellChange = (rowId, col, value) => {
+    setRows((prev) => prev.map((r) => {
+      if (r.id !== rowId) return r;
+      if (col.key in r) {
+        return { ...r, [col.key]: value };
+      }
+      return { ...r, custom_fields: { ...(r.custom_fields || {}), [col.key]: value } };
+    }));
+  };
+
   const isBlue = accentColor === "blue";
   const clearBtnClass = isBlue
     ? "bg-blue-600 text-white hover:bg-blue-700"
@@ -224,16 +297,98 @@ export const MappingTable = ({
 
       {/* Status counts when tabs are hidden */}
       {!showTabs && (
-        <div className="flex items-center gap-2 mb-4">
-          {showEnhancementStatus ? (
-            <>
-              <Badge className="bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-100">{currentCount} Current</Badge>
-              <Badge className="bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-50"><Sparkles className="w-3 h-3 mr-1" />{enhancementCount} New</Badge>
-            </>
-          ) : (
-            <Badge className="bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-100">{rows.length} fields</Badge>
-          )}
+        <div className="flex items-center justify-between gap-2 mb-4">
+          <div className="flex items-center gap-2">
+            {showEnhancementStatus ? (
+              <>
+                <Badge className="bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-100">{currentCount} Current</Badge>
+                <Badge className="bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-50"><Sparkles className="w-3 h-3 mr-1" />{enhancementCount} New</Badge>
+              </>
+            ) : (
+              <Badge className="bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-100">{rows.length} fields</Badge>
+            )}
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowColumnManager(!showColumnManager)}
+            className="text-xs"
+          >
+            <Columns className="w-3.5 h-3.5 mr-1.5" />
+            Manage Columns
+          </Button>
         </div>
+      )}
+
+      {/* Column Manager */}
+      {showColumnManager && (
+        <Card className="border border-blue-200 bg-blue-50/50 mb-6">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-semibold text-slate-700">Column Manager</h3>
+              <button onClick={() => setShowColumnManager(false)} className="p-1 rounded hover:bg-slate-200 text-slate-400">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="space-y-2 mb-4">
+              {columns.map((col) => (
+                <div key={col.id} className="flex items-center gap-2 bg-white p-2 rounded-lg border border-slate-200">
+                  <GripVertical className="w-4 h-4 text-slate-300" />
+                  {editingColumnId === col.id ? (
+                    <>
+                      <Input
+                        value={editColumnName}
+                        onChange={(e) => setEditColumnName(e.target.value)}
+                        className="h-7 text-xs flex-1"
+                        autoFocus
+                        onKeyDown={(e) => { if (e.key === "Enter") updateColumnName(col.id); if (e.key === "Escape") setEditingColumnId(null); }}
+                      />
+                      <button onClick={() => updateColumnName(col.id)} className="p-1 rounded hover:bg-green-100 text-green-600">
+                        <Check className="w-3.5 h-3.5" />
+                      </button>
+                      <button onClick={() => setEditingColumnId(null)} className="p-1 rounded hover:bg-slate-200 text-slate-400">
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-sm text-slate-700 flex-1">{col.name}</span>
+                      <span className="text-[10px] text-slate-400 font-mono">{col.key}</span>
+                      <button
+                        onClick={() => { setEditingColumnId(col.id); setEditColumnName(col.name); }}
+                        className="p-1 rounded hover:bg-slate-100 text-slate-400 hover:text-slate-600"
+                        title="Rename"
+                      >
+                        <Pencil className="w-3 h-3" />
+                      </button>
+                      {col.deletable !== false && (
+                        <button
+                          onClick={() => deleteColumn(col.id)}
+                          className="p-1 rounded hover:bg-red-50 text-slate-400 hover:text-red-500"
+                          title="Delete"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+              ))}
+            </div>
+            <div className="flex items-center gap-2">
+              <Input
+                placeholder="New column name..."
+                value={newColumnName}
+                onChange={(e) => setNewColumnName(e.target.value)}
+                className="h-8 text-xs flex-1"
+                onKeyDown={(e) => { if (e.key === "Enter") addColumn(); }}
+              />
+              <Button onClick={addColumn} disabled={!newColumnName.trim()} size="sm" className="h-8 bg-blue-600 hover:bg-blue-700 text-white">
+                <Plus className="w-3.5 h-3.5 mr-1" /> Add Column
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       )}
 
       {/* Section filter */}
@@ -303,11 +458,11 @@ export const MappingTable = ({
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-slate-100">
-                          <th className={`text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider ${showEnhancementStatus ? "w-[14%]" : "w-[15%]"}`}>Section</th>
-                          <th className={`text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider ${showEnhancementStatus ? "w-[18%]" : "w-[22%]"}`}>Source Label</th>
-                          <th className={`text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider ${showEnhancementStatus ? "w-[18%]" : "w-[22%]"}`}>Source Field</th>
-                          <th className={`text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider ${showEnhancementStatus ? "w-[10%]" : "w-[12%]"}`}>SF Object</th>
-                          <th className={`text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider ${showEnhancementStatus ? "w-[20%]" : "w-[22%]"}`}>SF Field</th>
+                          {columns.map((col) => (
+                            <th key={col.id} className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                              {col.name}
+                            </th>
+                          ))}
                           {showEnhancementStatus && <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[145px]">Status</th>}
                           <th className="px-2 py-2.5 w-[70px]"></th>
                         </tr>
@@ -317,11 +472,15 @@ export const MappingTable = ({
                           const st = statusStyles[row.enhancement_status] || statusStyles.Current;
                           return (
                             <tr key={row.id} className={`border-b border-slate-200 hover:bg-slate-50/50 transition-colors group ${showEnhancementStatus && row.enhancement_status === "New Enhancement" ? "bg-blue-50/30" : ""}`} data-testid={`${p}row-${row.id}`}>
-                              <td className="px-2 py-1.5"><Input value={row.section} onChange={(e) => handleCellChange(row.id, "section", e.target.value)} className="h-8 text-xs border-transparent bg-transparent hover:border-slate-200 focus:border-slate-300 focus:bg-white" /></td>
-                              <td className="px-2 py-1.5"><Input value={row.cas_label} onChange={(e) => handleCellChange(row.id, "cas_label", e.target.value)} className="h-8 text-xs border-transparent bg-transparent hover:border-slate-200 focus:border-slate-300 focus:bg-white" /></td>
-                              <td className="px-2 py-1.5"><Input value={row.cas_api_field} onChange={(e) => handleCellChange(row.id, "cas_api_field", e.target.value)} className="h-8 text-xs font-mono border-transparent bg-transparent hover:border-slate-200 focus:border-slate-300 focus:bg-white" /></td>
-                              <td className="px-2 py-1.5"><Input value={row.sf_object} onChange={(e) => handleCellChange(row.id, "sf_object", e.target.value)} className="h-8 text-xs border-transparent bg-transparent hover:border-slate-200 focus:border-slate-300 focus:bg-white" /></td>
-                              <td className="px-2 py-1.5"><Input value={row.sf_field} onChange={(e) => handleCellChange(row.id, "sf_field", e.target.value)} className="h-8 text-xs font-mono text-blue-700 border-transparent bg-transparent hover:border-slate-200 focus:border-slate-300 focus:bg-white" /></td>
+                              {columns.map((col) => (
+                                <td key={col.id} className="px-2 py-1.5">
+                                  <Input 
+                                    value={getCellValue(row, col)} 
+                                    onChange={(e) => handleDynamicCellChange(row.id, col, e.target.value)} 
+                                    className="h-8 text-xs border-transparent bg-transparent hover:border-slate-200 focus:border-slate-300 focus:bg-white" 
+                                  />
+                                </td>
+                              ))}
                               {showEnhancementStatus && (
                                 <td className="px-2 py-1.5">
                                   <Select value={row.enhancement_status} onValueChange={(val) => handleCellChange(row.id, "enhancement_status", val)}>

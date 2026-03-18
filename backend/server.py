@@ -46,6 +46,19 @@ class Feedback(BaseModel):
 class FeedbackStatusUpdate(BaseModel):
     status: str
 
+# Mapping Column Definition
+class MappingColumn(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    key: str
+    order: int = 0
+    width: str = "w-[15%]"
+
+class MappingColumnCreate(BaseModel):
+    name: str
+    key: str = ""
+
 class MappingRow(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
@@ -58,6 +71,7 @@ class MappingRow(BaseModel):
     sf_field: str = ""
     logic: str = ""
     enhancement_status: str = "Current"
+    custom_fields: dict = Field(default_factory=dict)
 
 class MappingRowUpdate(BaseModel):
     section: Optional[str] = None
@@ -67,6 +81,7 @@ class MappingRowUpdate(BaseModel):
     sf_field: Optional[str] = None
     logic: Optional[str] = None
     enhancement_status: Optional[str] = None
+    custom_fields: Optional[dict] = None
 
 class MappingRowCreate(BaseModel):
     section: str = ""
@@ -76,6 +91,7 @@ class MappingRowCreate(BaseModel):
     sf_field: str = ""
     logic: str = ""
     enhancement_status: str = "Current"
+    custom_fields: dict = Field(default_factory=dict)
 
 PROGRAM_TABS = {
     "Program A": ["Region 1", "Region 2", "Region 3", "Region 4", "Region 5"],
@@ -601,6 +617,62 @@ async def create_mapping(tab: str, row: MappingRowCreate, program: str = "Progra
 @api_router.delete("/mappings/{row_id}")
 async def delete_mapping(row_id: str):
     r = await db.mappings.delete_one({"id": row_id})
+    if r.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Not found")
+    return {"status": "deleted"}
+
+# Mapping Columns
+DEFAULT_COLUMNS = [
+    {"id": "col_section", "name": "Section", "key": "section", "order": 0, "width": "w-[12%]", "editable": True, "deletable": False},
+    {"id": "col_source_label", "name": "Source Label", "key": "cas_label", "order": 1, "width": "w-[15%]", "editable": True, "deletable": True},
+    {"id": "col_source_field", "name": "Source Field", "key": "cas_api_field", "order": 2, "width": "w-[15%]", "editable": True, "deletable": True},
+    {"id": "col_sf_object", "name": "SF Object", "key": "sf_object", "order": 3, "width": "w-[12%]", "editable": True, "deletable": True},
+    {"id": "col_sf_field", "name": "SF Field", "key": "sf_field", "order": 4, "width": "w-[15%]", "editable": True, "deletable": True},
+]
+
+@api_router.get("/mapping-columns")
+async def get_mapping_columns():
+    columns = await db.mapping_columns.find({}, {"_id": 0}).sort("order", 1).to_list(50)
+    if not columns:
+        # Seed default columns
+        for col in DEFAULT_COLUMNS:
+            await db.mapping_columns.insert_one(col)
+        columns = DEFAULT_COLUMNS
+    return columns
+
+@api_router.post("/mapping-columns")
+async def create_mapping_column(data: MappingColumnCreate):
+    # Generate key from name if not provided
+    key = data.key if data.key else data.name.lower().replace(" ", "_")
+    # Get next order
+    last_col = await db.mapping_columns.find_one({}, sort=[("order", -1)])
+    next_order = (last_col.get("order", 0) if last_col else 0) + 1
+    col = MappingColumn(name=data.name, key=key, order=next_order)
+    col_dict = col.model_dump()
+    col_dict["editable"] = True
+    col_dict["deletable"] = True
+    await db.mapping_columns.insert_one(col_dict)
+    return col_dict
+
+@api_router.patch("/mapping-columns/{col_id}")
+async def update_mapping_column(col_id: str, name: str):
+    result = await db.mapping_columns.find_one_and_update(
+        {"id": col_id}, 
+        {"$set": {"name": name}}, 
+        return_document=True, 
+        projection={"_id": 0}
+    )
+    if not result:
+        raise HTTPException(status_code=404, detail="Not found")
+    return result
+
+@api_router.delete("/mapping-columns/{col_id}")
+async def delete_mapping_column(col_id: str):
+    # Check if column is deletable
+    col = await db.mapping_columns.find_one({"id": col_id})
+    if col and col.get("deletable") == False:
+        raise HTTPException(status_code=400, detail="This column cannot be deleted")
+    r = await db.mapping_columns.delete_one({"id": col_id})
     if r.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Not found")
     return {"status": "deleted"}
