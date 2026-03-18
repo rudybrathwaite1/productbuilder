@@ -57,9 +57,11 @@ export const RequirementsPanel = () => {
   const [commentAuthor, setCommentAuthor] = useState({});
   const [loadingComments, setLoadingComments] = useState({});
   const editDescRefs = useRef({});
+  const newDescRef = useRef(null);
 
   const toggleExpand = (id) => setExpandedIds((p) => ({ ...p, [id]: !p[id] }));
   const exec = (id, cmd, val) => { document.execCommand(cmd, false, val); editDescRefs.current[id]?.focus(); };
+  const execNew = (cmd, val) => { document.execCommand(cmd, false, val); newDescRef.current?.focus(); };
 
   const fetchRequirements = useCallback(async () => {
     try {
@@ -80,9 +82,11 @@ export const RequirementsPanel = () => {
     if (!formData.title.trim()) return;
     setSubmitting(true);
     try {
-      const res = await axios.post(`${API}/requirements`, formData);
-      setRequirements((prev) => [res.data, ...prev]);
+      const descHtml = newDescRef.current?.innerHTML || "";
+      const res = await axios.post(`${API}/requirements`, { ...formData, description: descHtml });
+      setRequirements((prev) => [...prev, res.data]);
       setFormData({ title: "", description: "", priority: "P1", assigned_to: "" });
+      if (newDescRef.current) newDescRef.current.innerHTML = "";
       setShowForm(false);
     } catch (err) {
       console.error("Failed to add requirement:", err);
@@ -610,12 +614,28 @@ export const RequirementsPanel = () => {
                 onChange={(e) => setFormData((p) => ({ ...p, title: e.target.value }))}
                 data-testid="req-title-input"
               />
-              <Textarea
-                placeholder="Description (optional)"
-                rows={2}
-                value={formData.description}
-                onChange={(e) => setFormData((p) => ({ ...p, description: e.target.value }))}
+              {/* Rich text toolbar for new requirement */}
+              <div className="flex items-center gap-1 border border-slate-200 rounded-lg px-2 py-1 bg-slate-50">
+                <button type="button" onMouseDown={(e) => { e.preventDefault(); execNew("bold"); }} className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Bold"><Bold className="w-4 h-4" /></button>
+                <button type="button" onMouseDown={(e) => { e.preventDefault(); execNew("italic"); }} className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Italic"><Italic className="w-4 h-4" /></button>
+                <div className="w-px h-5 bg-slate-200 mx-1" />
+                <button type="button" onMouseDown={(e) => { e.preventDefault(); execNew("insertUnorderedList"); }} className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Bullets"><List className="w-4 h-4" /></button>
+                <button type="button" onMouseDown={(e) => { e.preventDefault(); execNew("insertOrderedList"); }} className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Numbered List"><ListOrdered className="w-4 h-4" /></button>
+              </div>
+              {/* Content editable description */}
+              <div
+                ref={newDescRef}
+                contentEditable
+                suppressContentEditableWarning
                 data-testid="req-description-input"
+                data-placeholder="Description (optional)"
+                className="min-h-[80px] p-3 border border-slate-200 rounded-lg text-sm text-slate-700 leading-relaxed focus:outline-none focus:ring-2 focus:ring-purple-500/30 focus:border-purple-400 prose prose-sm max-w-none
+                  [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-2
+                  [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-2
+                  [&_li]:my-0.5
+                  [&_b]:font-bold [&_strong]:font-bold
+                  [&_i]:italic [&_em]:italic
+                  empty:before:content-[attr(data-placeholder)] empty:before:text-slate-400"
               />
               <div className="flex items-center gap-3">
                 <Select
