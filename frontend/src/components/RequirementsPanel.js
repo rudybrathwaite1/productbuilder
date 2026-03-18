@@ -584,7 +584,7 @@ export const RequirementsPanel = () => {
                               <label className="cursor-pointer">
                                 <input
                                   type="file"
-                                  accept="image/*,.pdf,.doc,.docx,.xls,.xlsx"
+                                  accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.gif,.bmp,.tiff,.tif,.webp,.svg,.heic,.heif"
                                   className="hidden"
                                   ref={(el) => (imageInputRefs.current[req.id] = el)}
                                   onChange={(e) => uploadImage(req.id, e.target.files?.[0])}
