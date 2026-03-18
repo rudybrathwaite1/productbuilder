@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { Plus, Trash2, RefreshCw, Loader2, CheckCircle2, Clock, Circle, Ban, Pencil, X, Check, ShieldCheck, ChevronDown, ChevronRight, Bold, Italic, List, ListOrdered, MessageSquare, AlertTriangle, Send } from "lucide-react";
+import { Plus, Trash2, RefreshCw, Loader2, CheckCircle2, Clock, Circle, Ban, Pencil, X, Check, ShieldCheck, ChevronDown, ChevronRight, Bold, Italic, List, ListOrdered, MessageSquare, AlertTriangle, Send, ImagePlus, Images } from "lucide-react";
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -56,8 +56,11 @@ export const RequirementsPanel = () => {
   const [newComment, setNewComment] = useState({});
   const [commentAuthor, setCommentAuthor] = useState({});
   const [loadingComments, setLoadingComments] = useState({});
+  const [uploadingImage, setUploadingImage] = useState({});
+  const [showImages, setShowImages] = useState({});
   const editDescRefs = useRef({});
   const newDescRef = useRef(null);
+  const imageInputRefs = useRef({});
 
   const toggleExpand = (id) => setExpandedIds((p) => ({ ...p, [id]: !p[id] }));
   const exec = (id, cmd, val) => { document.execCommand(cmd, false, val); editDescRefs.current[id]?.focus(); };
@@ -198,6 +201,50 @@ export const RequirementsPanel = () => {
     const d = new Date(dateStr);
     return d.toLocaleDateString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
   };
+
+  // Image upload functions
+  const uploadImage = async (reqId, file) => {
+    if (!file) return;
+    setUploadingImage((p) => ({ ...p, [reqId]: true }));
+    try {
+      // Get signature
+      const sigRes = await axios.get(`${API}/cloudinary/signature?folder=requirements`);
+      const sig = sigRes.data;
+      // Upload to Cloudinary
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("api_key", sig.api_key);
+      formData.append("timestamp", sig.timestamp);
+      formData.append("signature", sig.signature);
+      formData.append("folder", sig.folder);
+      const cloudRes = await fetch(`https://api.cloudinary.com/v1_1/${sig.cloud_name}/image/upload`, { method: "POST", body: formData });
+      const cloudData = await cloudRes.json();
+      if (cloudData.secure_url) {
+        const req = requirements.find((r) => r.id === reqId);
+        const newImages = [...(req.images || []), { url: cloudData.secure_url, public_id: cloudData.public_id, uploaded_at: new Date().toISOString() }];
+        await axios.patch(`${API}/requirements/${reqId}`, { images: newImages });
+        setRequirements((prev) => prev.map((r) => r.id === reqId ? { ...r, images: newImages } : r));
+      }
+    } catch (err) {
+      console.error("Image upload failed:", err);
+      alert("Image upload failed");
+    }
+    setUploadingImage((p) => ({ ...p, [reqId]: false }));
+    if (imageInputRefs.current[reqId]) imageInputRefs.current[reqId].value = "";
+  };
+
+  const deleteImage = async (reqId, imageIndex) => {
+    const req = requirements.find((r) => r.id === reqId);
+    const newImages = (req.images || []).filter((_, i) => i !== imageIndex);
+    try {
+      await axios.patch(`${API}/requirements/${reqId}`, { images: newImages });
+      setRequirements((prev) => prev.map((r) => r.id === reqId ? { ...r, images: newImages } : r));
+    } catch (err) {
+      console.error("Failed to delete image:", err);
+    }
+  };
+
+  const toggleImages = (reqId) => setShowImages((p) => ({ ...p, [reqId]: !p[reqId] }));
 
   const filtered = requirements.filter((r) => {
     if (filterStatus && r.status !== filterStatus) return false;
@@ -507,6 +554,50 @@ export const RequirementsPanel = () => {
                               />
                             </div>
                           )}
+
+                          {/* Images Section */}
+                          <div className="mt-3 pt-3 border-t border-slate-100 pl-6">
+                            <div className="flex items-center justify-between">
+                              <button
+                                onClick={() => toggleImages(req.id)}
+                                className="flex items-center gap-2 text-xs font-medium text-slate-500 hover:text-slate-700 transition-colors"
+                              >
+                                <Images className="w-4 h-4" />
+                                <span>Images {(req.images || []).length > 0 ? `(${req.images.length})` : ""}</span>
+                                {showImages[req.id] ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
+                              </button>
+                              <label className="cursor-pointer">
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="hidden"
+                                  ref={(el) => (imageInputRefs.current[req.id] = el)}
+                                  onChange={(e) => uploadImage(req.id, e.target.files?.[0])}
+                                />
+                                <span className="flex items-center gap-1.5 text-xs font-medium text-purple-600 hover:text-purple-700">
+                                  {uploadingImage[req.id] ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImagePlus className="w-3.5 h-3.5" />}
+                                  {uploadingImage[req.id] ? "Uploading..." : "Add Image"}
+                                </span>
+                              </label>
+                            </div>
+                            {showImages[req.id] && (req.images || []).length > 0 && (
+                              <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                {(req.images || []).map((img, idx) => (
+                                  <div key={idx} className="relative group">
+                                    <img src={img.url} alt={`Attachment ${idx + 1}`} className="w-full h-32 object-cover rounded-lg border border-slate-200" />
+                                    <button
+                                      onClick={() => deleteImage(req.id, idx)}
+                                      className="absolute top-1 right-1 p-1 rounded bg-red-500 text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                                      title="Delete image"
+                                    >
+                                      <Trash2 className="w-3 h-3" />
+                                    </button>
+                                    <a href={img.url} target="_blank" rel="noopener noreferrer" className="absolute bottom-1 left-1 text-[10px] bg-black/50 text-white px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity">View Full</a>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
 
                           {/* Comments Section */}
                           <div className="mt-3 pt-3 border-t border-slate-100 pl-6">

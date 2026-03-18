@@ -148,6 +148,7 @@ class Requirement(BaseModel):
     approved: bool = False
     approved_by: str = ""
     approved_at: str = ""
+    images: List[dict] = Field(default_factory=list)
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 class RequirementUpdate(BaseModel):
@@ -160,6 +161,7 @@ class RequirementUpdate(BaseModel):
     approved: Optional[bool] = None
     approved_by: Optional[str] = None
     approved_at: Optional[str] = None
+    images: Optional[List[dict]] = None
 
 class RequirementCommentCreate(BaseModel):
     author_name: str
@@ -209,6 +211,7 @@ class UATItem(BaseModel):
     assigned_to: str = ""
     tester_name: str = ""
     tested_at: str = ""
+    images: List[dict] = Field(default_factory=list)
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 class UATItemUpdate(BaseModel):
@@ -219,6 +222,7 @@ class UATItemUpdate(BaseModel):
     assigned_to: Optional[str] = None
     tester_name: Optional[str] = None
     tested_at: Optional[str] = None
+    images: Optional[List[dict]] = None
 
 class GoNoGoVoteCreate(BaseModel):
     stakeholder_id: str
@@ -277,7 +281,7 @@ async def generate_cloudinary_signature(
     folder: str = Query("consent-project")
 ):
     """Generate a signature for secure frontend uploads to Cloudinary"""
-    ALLOWED_FOLDERS = ("consent-project", "asis-flow", "tobe-flow", "uploads")
+    ALLOWED_FOLDERS = ("consent-project", "asis-flow", "tobe-flow", "uploads", "requirements", "uat")
     if folder not in ALLOWED_FOLDERS:
         raise HTTPException(status_code=400, detail="Invalid folder path")
 

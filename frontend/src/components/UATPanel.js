@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2, RefreshCw, Pencil, X, Check, FlaskConical, Loader2, UserCheck } from "lucide-react";
+import { Plus, Trash2, RefreshCw, Pencil, X, Check, FlaskConical, Loader2, UserCheck, ImagePlus, Images, ChevronDown, ChevronRight } from "lucide-react";
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -33,6 +33,9 @@ export const UATPanel = () => {
   const [filterStatus, setFilterStatus] = useState(null);
   const [testerEditId, setTesterEditId] = useState(null);
   const [testerName, setTesterName] = useState("");
+  const [uploadingImage, setUploadingImage] = useState({});
+  const [showImages, setShowImages] = useState({});
+  const imageInputRefs = useRef({});
 
   const fetchItems = useCallback(async () => {
     try {
@@ -74,6 +77,48 @@ export const UATPanel = () => {
       setTesterName("");
     } catch (e) { console.error(e); }
   };
+
+  // Image upload functions
+  const uploadImage = async (itemId, file) => {
+    if (!file) return;
+    setUploadingImage((p) => ({ ...p, [itemId]: true }));
+    try {
+      const sigRes = await axios.get(`${API}/cloudinary/signature?folder=uat`);
+      const sig = sigRes.data;
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("api_key", sig.api_key);
+      formData.append("timestamp", sig.timestamp);
+      formData.append("signature", sig.signature);
+      formData.append("folder", sig.folder);
+      const cloudRes = await fetch(`https://api.cloudinary.com/v1_1/${sig.cloud_name}/image/upload`, { method: "POST", body: formData });
+      const cloudData = await cloudRes.json();
+      if (cloudData.secure_url) {
+        const item = items.find((i) => i.id === itemId);
+        const newImages = [...(item.images || []), { url: cloudData.secure_url, public_id: cloudData.public_id, uploaded_at: new Date().toISOString() }];
+        await axios.patch(`${API}/uat/${itemId}`, { images: newImages });
+        setItems((p) => p.map((x) => x.id === itemId ? { ...x, images: newImages } : x));
+      }
+    } catch (err) {
+      console.error("Image upload failed:", err);
+      alert("Image upload failed");
+    }
+    setUploadingImage((p) => ({ ...p, [itemId]: false }));
+    if (imageInputRefs.current[itemId]) imageInputRefs.current[itemId].value = "";
+  };
+
+  const deleteImage = async (itemId, imageIndex) => {
+    const item = items.find((i) => i.id === itemId);
+    const newImages = (item.images || []).filter((_, i) => i !== imageIndex);
+    try {
+      await axios.patch(`${API}/uat/${itemId}`, { images: newImages });
+      setItems((p) => p.map((x) => x.id === itemId ? { ...x, images: newImages } : x));
+    } catch (err) {
+      console.error("Failed to delete image:", err);
+    }
+  };
+
+  const toggleImages = (itemId) => setShowImages((p) => ({ ...p, [itemId]: !p[itemId] }));
 
   const filtered = items.filter((r) => !filterStatus || r.status === filterStatus);
   const counts = { total: items.length, "Not Started": items.filter((r) => r.status === "Not Started").length, "In Progress": items.filter((r) => r.status === "In Progress").length, Passed: items.filter((r) => r.status === "Passed").length, Failed: items.filter((r) => r.status === "Failed").length };
@@ -155,6 +200,50 @@ export const UATPanel = () => {
                             <button onClick={() => { setTesterEditId(item.id); setTesterName(item.tester_name || ""); }} className="ml-auto p-1 rounded hover:bg-slate-200 text-slate-400 hover:text-slate-600" data-testid={`uat-tester-edit-${item.id}`}>
                               <Pencil className="w-3 h-3" />
                             </button>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Images Section */}
+                      <div className="mb-3 py-2 px-3 rounded-lg bg-slate-50 border border-slate-100">
+                        <div className="flex items-center justify-between">
+                          <button
+                            onClick={() => toggleImages(item.id)}
+                            className="flex items-center gap-2 text-xs font-medium text-slate-500 hover:text-slate-700 transition-colors"
+                          >
+                            <Images className="w-3.5 h-3.5" />
+                            <span>Images {(item.images || []).length > 0 ? `(${item.images.length})` : ""}</span>
+                            {showImages[item.id] ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
+                          </button>
+                          <label className="cursor-pointer">
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              ref={(el) => (imageInputRefs.current[item.id] = el)}
+                              onChange={(e) => uploadImage(item.id, e.target.files?.[0])}
+                            />
+                            <span className="flex items-center gap-1.5 text-xs font-medium text-purple-600 hover:text-purple-700">
+                              {uploadingImage[item.id] ? <Loader2 className="w-3 h-3 animate-spin" /> : <ImagePlus className="w-3 h-3" />}
+                              {uploadingImage[item.id] ? "Uploading..." : "Add"}
+                            </span>
+                          </label>
+                        </div>
+                        {showImages[item.id] && (item.images || []).length > 0 && (
+                          <div className="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            {(item.images || []).map((img, idx) => (
+                              <div key={idx} className="relative group">
+                                <img src={img.url} alt={`Attachment ${idx + 1}`} className="w-full h-20 object-cover rounded border border-slate-200" />
+                                <button
+                                  onClick={() => deleteImage(item.id, idx)}
+                                  className="absolute top-0.5 right-0.5 p-0.5 rounded bg-red-500 text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                                  title="Delete"
+                                >
+                                  <Trash2 className="w-2.5 h-2.5" />
+                                </button>
+                                <a href={img.url} target="_blank" rel="noopener noreferrer" className="absolute bottom-0.5 left-0.5 text-[9px] bg-black/50 text-white px-1 rounded opacity-0 group-hover:opacity-100 transition-opacity">View</a>
+                              </div>
+                            ))}
                           </div>
                         )}
                       </div>
