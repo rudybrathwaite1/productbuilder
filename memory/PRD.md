@@ -18,7 +18,9 @@ A full-stack project management application for tracking the "Prospect Consent P
 
 ## Latest Changes (March 18, 2026)
 - Refactored Requirement Card UI: moved reorder arrows (up/down) to collapsed card view, removed chevron icons, entire card header is clickable to expand/collapse
-- All tests passed (8/8 frontend tests)
+- Added UAT card reorder functionality (up/down arrows on each card, new POST /api/uat/reorder endpoint)
+- Changed "Assigned to" from free text to stakeholder picklist dropdown on both Requirements and UAT pages (add + edit forms)
+- All tests passed (14/14 backend, all frontend verified)
 
 ## Architecture
 - Frontend: React + TailwindCSS + Shadcn/UI (port 3000)
