@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { Plus, Trash2, RefreshCw, Loader2, CheckCircle2, Clock, Circle, Ban, Pencil, X, Check, ShieldCheck, ChevronDown, ChevronRight, ChevronUp, Bold, Italic, List, ListOrdered, MessageSquare, AlertTriangle, Send, ImagePlus, Images, ArrowUp, ArrowDown } from "lucide-react";
+import { Plus, Trash2, RefreshCw, Loader2, CheckCircle2, Clock, Circle, Ban, Pencil, X, Check, ShieldCheck, ChevronDown, ChevronRight, Bold, Italic, List, ListOrdered, MessageSquare, AlertTriangle, Send, ImagePlus, Images, ArrowUp, ArrowDown } from "lucide-react";
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -451,7 +451,6 @@ export const RequirementsPanel = () => {
                         data-testid={`req-toggle-${req.id}`}
                       >
                         <div className="flex items-center gap-2.5 flex-wrap">
-                          {expandedIds[req.id] ? <ChevronDown className="w-4 h-4 text-slate-400 flex-shrink-0" /> : <ChevronRight className="w-4 h-4 text-slate-400 flex-shrink-0" />}
                           <h3 className={`text-base font-semibold font-['Outfit'] ${
                             req.status === "Completed" ? "text-slate-400 line-through" : "text-slate-800"
                           }`}>
@@ -473,6 +472,22 @@ export const RequirementsPanel = () => {
                           )}
                         </div>
                         <div className="flex items-center gap-1.5 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            onClick={() => moveRequirement(req.id, "up")}
+                            className="p-1 rounded hover:bg-slate-100 text-slate-300 hover:text-slate-600 transition-colors"
+                            title="Move Up"
+                            data-testid={`req-move-up-${req.id}`}
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => moveRequirement(req.id, "down")}
+                            className="p-1 rounded hover:bg-slate-100 text-slate-300 hover:text-slate-600 transition-colors"
+                            title="Move Down"
+                            data-testid={`req-move-down-${req.id}`}
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </button>
                           <button
                             onClick={() => cycleStatus(req)}
                             className={`status-badge px-3 py-1 rounded-full text-xs font-semibold ${sCfg.badge} border flex items-center gap-1.5 hover:opacity-80 transition-opacity`}
@@ -500,23 +515,6 @@ export const RequirementsPanel = () => {
                             />
                           )}
                           <div className="flex items-center gap-2 pl-6">
-                            {/* Reorder buttons */}
-                            <div className="flex flex-col mr-2">
-                              <button
-                                onClick={() => moveRequirement(req.id, "up")}
-                                className="p-1 rounded hover:bg-slate-100 text-slate-300 hover:text-slate-600 transition-colors"
-                                title="Move Up"
-                              >
-                                <ArrowUp className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                onClick={() => moveRequirement(req.id, "down")}
-                                className="p-1 rounded hover:bg-slate-100 text-slate-300 hover:text-slate-600 transition-colors"
-                                title="Move Down"
-                              >
-                                <ArrowDown className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
                             <button
                               onClick={() => { setEditingId(req.id); setEditData({}); setExpandedIds((p) => ({ ...p, [req.id]: true })); }}
                               className="p-1.5 rounded hover:bg-slate-100 text-slate-300 hover:text-slate-600 transition-colors"
