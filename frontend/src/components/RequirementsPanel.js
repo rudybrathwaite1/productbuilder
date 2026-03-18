@@ -548,12 +548,16 @@ export const RequirementsPanel = () => {
 
                                     {/* Add New Comment */}
                                     <div className="bg-white rounded-lg border border-slate-200 p-3">
-                                      <Input
-                                        placeholder="Your name..."
+                                      <select
                                         value={commentAuthor[req.id] || ""}
                                         onChange={(e) => setCommentAuthor((p) => ({ ...p, [req.id]: e.target.value }))}
-                                        className="mb-2 h-8 text-xs"
-                                      />
+                                        className="w-full mb-2 h-8 text-xs px-2 rounded-md border border-slate-200 bg-white text-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/30 focus:border-purple-400"
+                                      >
+                                        <option value="">Select your name...</option>
+                                        {stakeholders.map((s) => (
+                                          <option key={s.id} value={s.name}>{s.name}</option>
+                                        ))}
+                                      </select>
                                       <div className="flex gap-2">
                                         <Textarea
                                           placeholder="Add a comment..."
@@ -564,7 +568,7 @@ export const RequirementsPanel = () => {
                                         />
                                         <Button
                                           onClick={() => addComment(req.id)}
-                                          disabled={!newComment[req.id]?.trim()}
+                                          disabled={!newComment[req.id]?.trim() || !commentAuthor[req.id]}
                                           className="h-auto px-3 bg-purple-600 hover:bg-purple-700 text-white"
                                         >
                                           <Send className="w-4 h-4" />
