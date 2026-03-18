@@ -324,6 +324,7 @@ export const RequirementsPanel = () => {
                         <button type="button" onMouseDown={(e) => { e.preventDefault(); exec(req.id, "fontSize", "3"); }} className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Small"><span className="text-[10px] font-bold">A</span></button>
                         <button type="button" onMouseDown={(e) => { e.preventDefault(); exec(req.id, "fontSize", "4"); }} className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Normal"><span className="text-xs font-bold">A</span></button>
                         <button type="button" onMouseDown={(e) => { e.preventDefault(); exec(req.id, "fontSize", "5"); }} className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Large"><span className="text-sm font-bold">A</span></button>
+                        <button type="button" onMouseDown={(e) => { e.preventDefault(); exec(req.id, "fontSize", "6"); }} className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Extra Large"><span className="text-base font-bold">A</span></button>
                       </div>
                       {/* Content editable description */}
                       <div
@@ -621,6 +622,11 @@ export const RequirementsPanel = () => {
                 <div className="w-px h-5 bg-slate-200 mx-1" />
                 <button type="button" onMouseDown={(e) => { e.preventDefault(); execNew("insertUnorderedList"); }} className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Bullets"><List className="w-4 h-4" /></button>
                 <button type="button" onMouseDown={(e) => { e.preventDefault(); execNew("insertOrderedList"); }} className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Numbered List"><ListOrdered className="w-4 h-4" /></button>
+                <div className="w-px h-5 bg-slate-200 mx-1" />
+                <button type="button" onMouseDown={(e) => { e.preventDefault(); execNew("fontSize", "3"); }} className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Small"><span className="text-[10px] font-bold">A</span></button>
+                <button type="button" onMouseDown={(e) => { e.preventDefault(); execNew("fontSize", "4"); }} className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Normal"><span className="text-xs font-bold">A</span></button>
+                <button type="button" onMouseDown={(e) => { e.preventDefault(); execNew("fontSize", "5"); }} className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Large"><span className="text-sm font-bold">A</span></button>
+                <button type="button" onMouseDown={(e) => { e.preventDefault(); execNew("fontSize", "6"); }} className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Extra Large"><span className="text-base font-bold">A</span></button>
               </div>
               {/* Content editable description */}
               <div
