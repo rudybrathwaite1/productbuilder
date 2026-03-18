@@ -139,6 +139,7 @@ class Requirement(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     req_number: int = 0
+    order: int = 0
     title: str
     description: str = ""
     priority: str = "P1"
@@ -158,6 +159,7 @@ class RequirementUpdate(BaseModel):
     status: Optional[str] = None
     blocked_reason: Optional[str] = None
     assigned_to: Optional[str] = None
+    order: Optional[int] = None
     approved: Optional[bool] = None
     approved_by: Optional[str] = None
     approved_at: Optional[str] = None
@@ -496,16 +498,59 @@ async def delete_painpoint(pid: str):
 # Requirements (To-Be Enhancements)
 @api_router.get("/requirements")
 async def get_requirements():
-    # Sort by created_at ascending (oldest first)
-    return await db.requirements.find({}, {"_id": 0}).sort("created_at", 1).to_list(200)
+    # Sort by order first, then by created_at
+    return await db.requirements.find({}, {"_id": 0}).sort([("order", 1), ("created_at", 1)]).to_list(200)
 
 @api_router.post("/requirements")
 async def create_requirement(data: RequirementCreate):
-    # Get the highest req_number and increment
+    # Get the highest req_number and order, then increment
     last_req = await db.requirements.find_one({}, sort=[("req_number", -1)])
     next_number = (last_req.get("req_number", 0) if last_req else 0) + 1
-    req = Requirement(req_number=next_number, **data.model_dump())
+    last_order = await db.requirements.find_one({}, sort=[("order", -1)])
+    next_order = (last_order.get("order", 0) if last_order else 0) + 1
+    req = Requirement(req_number=next_number, order=next_order, **data.model_dump())
     await db.requirements.insert_one(req.model_dump())
+    return req
+
+@api_router.post("/requirements/reorder")
+async def reorder_requirements(data: dict):
+    """Reorder requirements by swapping two items"""
+    req_id = data.get("id")
+    direction = data.get("direction")  # "up" or "down"
+    
+    if not req_id or direction not in ["up", "down"]:
+        raise HTTPException(status_code=400, detail="Invalid parameters")
+    
+    # Get current requirement
+    current = await db.requirements.find_one({"id": req_id}, {"_id": 0})
+    if not current:
+        raise HTTPException(status_code=404, detail="Requirement not found")
+    
+    current_order = current.get("order", 0)
+    
+    # Find the adjacent requirement
+    if direction == "up":
+        adjacent = await db.requirements.find_one(
+            {"order": {"$lt": current_order}},
+            sort=[("order", -1)],
+            projection={"_id": 0}
+        )
+    else:  # down
+        adjacent = await db.requirements.find_one(
+            {"order": {"$gt": current_order}},
+            sort=[("order", 1)],
+            projection={"_id": 0}
+        )
+    
+    if not adjacent:
+        return {"status": "no_change", "message": "Already at boundary"}
+    
+    # Swap orders
+    adjacent_order = adjacent.get("order", 0)
+    await db.requirements.update_one({"id": req_id}, {"$set": {"order": adjacent_order}})
+    await db.requirements.update_one({"id": adjacent["id"]}, {"$set": {"order": current_order}})
+    
+    return {"status": "reordered"}
     return req
 
 @api_router.patch("/requirements/{rid}")

@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { Plus, Trash2, RefreshCw, Loader2, CheckCircle2, Clock, Circle, Ban, Pencil, X, Check, ShieldCheck, ChevronDown, ChevronRight, Bold, Italic, List, ListOrdered, MessageSquare, AlertTriangle, Send, ImagePlus, Images } from "lucide-react";
+import { Plus, Trash2, RefreshCw, Loader2, CheckCircle2, Clock, Circle, Ban, Pencil, X, Check, ShieldCheck, ChevronDown, ChevronRight, ChevronUp, Bold, Italic, List, ListOrdered, MessageSquare, AlertTriangle, Send, ImagePlus, Images, ArrowUp, ArrowDown } from "lucide-react";
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -261,6 +261,16 @@ export const RequirementsPanel = () => {
 
   const toggleImages = (reqId) => setShowImages((p) => ({ ...p, [reqId]: !p[reqId] }));
 
+  // Reorder requirements
+  const moveRequirement = async (reqId, direction) => {
+    try {
+      await axios.post(`${API}/requirements/reorder`, { id: reqId, direction });
+      fetchRequirements();
+    } catch (err) {
+      console.error("Failed to reorder:", err);
+    }
+  };
+
   const filtered = requirements.filter((r) => {
     if (filterStatus && r.status !== filterStatus) return false;
     if (filterPriority && r.priority !== filterPriority) return false;
@@ -490,6 +500,23 @@ export const RequirementsPanel = () => {
                             />
                           )}
                           <div className="flex items-center gap-2 pl-6">
+                            {/* Reorder buttons */}
+                            <div className="flex flex-col mr-2">
+                              <button
+                                onClick={() => moveRequirement(req.id, "up")}
+                                className="p-1 rounded hover:bg-slate-100 text-slate-300 hover:text-slate-600 transition-colors"
+                                title="Move Up"
+                              >
+                                <ArrowUp className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                onClick={() => moveRequirement(req.id, "down")}
+                                className="p-1 rounded hover:bg-slate-100 text-slate-300 hover:text-slate-600 transition-colors"
+                                title="Move Down"
+                              >
+                                <ArrowDown className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
                             <button
                               onClick={() => { setEditingId(req.id); setEditData({}); setExpandedIds((p) => ({ ...p, [req.id]: true })); }}
                               className="p-1.5 rounded hover:bg-slate-100 text-slate-300 hover:text-slate-600 transition-colors"
