@@ -43,7 +43,7 @@ export const ToBeProcessFlow = () => {
   return (
     <div data-testid="tobe-process-flow-panel">
       <p className="text-xs font-semibold tracking-widest uppercase text-[#3B82F6] mb-3">Proposed State</p>
-      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit']">To-Be Process Flow</h1>
+      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit']">To-Be Experience Model</h1>
       <p className="text-base text-slate-500 mt-2">The enhanced workflow with automation layer</p>
       <Separator className="my-8 bg-slate-200" />
 
@@ -64,14 +64,14 @@ export const ToBeProcessFlow = () => {
                 </div>
               </div>
               <div className="overflow-auto border border-slate-100 rounded-lg bg-slate-50 max-h-[75vh]" data-testid="tobe-image-container">
-                <img src={`${BASE}${imageUrl}`} alt="To-Be Process Flow" style={{ width: `${zoom}%`, minWidth: "100%" }} className="block" data-testid="tobe-flow-image" />
+                <img src={`${BASE}${imageUrl}`} alt="To-Be Experience Model" style={{ width: `${zoom}%`, minWidth: "100%" }} className="block" data-testid="tobe-flow-image" />
               </div>
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-20 border-2 border-dashed border-slate-200 rounded-xl cursor-pointer hover:border-[#3B82F6] hover:bg-blue-50/30 transition-all"
               onClick={() => fileRef.current?.click()} data-testid="tobe-upload-area">
               <ImageIcon className="w-12 h-12 text-slate-300 mb-4" />
-              <p className="text-sm font-semibold text-slate-600 mb-1">{uploading ? "Uploading..." : "Upload To-Be Process Flow Diagram"}</p>
+              <p className="text-sm font-semibold text-slate-600 mb-1">{uploading ? "Uploading..." : "Upload To-Be Experience Model Diagram"}</p>
               <p className="text-xs text-slate-400">Click to upload an image (PNG, JPG, SVG, GIF)</p>
             </div>
           )}
@@ -82,7 +82,7 @@ export const ToBeProcessFlow = () => {
       {/* Fullscreen modal */}
       {fullscreen && imageUrl && (
         <div className="fixed inset-0 z-[70] bg-black/90 flex items-center justify-center cursor-pointer" onClick={() => setFullscreen(false)} data-testid="tobe-fullscreen-modal">
-          <img src={`${BASE}${imageUrl}`} alt="To-Be Process Flow" className="max-w-[95vw] max-h-[95vh] object-contain" />
+          <img src={`${BASE}${imageUrl}`} alt="To-Be Experience Model" className="max-w-[95vw] max-h-[95vh] object-contain" />
         </div>
       )}
     </div>

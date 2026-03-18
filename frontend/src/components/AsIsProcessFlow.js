@@ -43,7 +43,7 @@ export const AsIsProcessFlow = () => {
   return (
     <div data-testid="asis-process-flow-panel">
       <p className="text-xs font-semibold tracking-widest uppercase text-[#475569] mb-3">Current State</p>
-      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit']">As-Is Process Flow</h1>
+      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit']">As-Is Experience Model</h1>
       <p className="text-base text-slate-500 mt-2">How the current consent data workflow operates</p>
       <Separator className="my-8 bg-slate-200" />
 
@@ -64,14 +64,14 @@ export const AsIsProcessFlow = () => {
                 </div>
               </div>
               <div className="overflow-auto border border-slate-100 rounded-lg bg-slate-50 max-h-[75vh]" data-testid="asis-image-container">
-                <img src={`${BASE}${imageUrl}`} alt="As-Is Process Flow" style={{ width: `${zoom}%`, minWidth: "100%" }} className="block" data-testid="asis-flow-image" />
+                <img src={`${BASE}${imageUrl}`} alt="As-Is Experience Model" style={{ width: `${zoom}%`, minWidth: "100%" }} className="block" data-testid="asis-flow-image" />
               </div>
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-20 border-2 border-dashed border-slate-200 rounded-xl cursor-pointer hover:border-[#00D4C8] hover:bg-teal-50/30 transition-all"
               onClick={() => fileRef.current?.click()} data-testid="asis-upload-area">
               <ImageIcon className="w-12 h-12 text-slate-300 mb-4" />
-              <p className="text-sm font-semibold text-slate-600 mb-1">{uploading ? "Uploading..." : "Upload As-Is Process Flow Diagram"}</p>
+              <p className="text-sm font-semibold text-slate-600 mb-1">{uploading ? "Uploading..." : "Upload As-Is Experience Model Diagram"}</p>
               <p className="text-xs text-slate-400">Click to upload an image (PNG, JPG, SVG, GIF)</p>
             </div>
           )}
@@ -82,7 +82,7 @@ export const AsIsProcessFlow = () => {
       {/* Fullscreen modal */}
       {fullscreen && imageUrl && (
         <div className="fixed inset-0 z-[70] bg-black/90 flex items-center justify-center cursor-pointer" onClick={() => setFullscreen(false)} data-testid="asis-fullscreen-modal">
-          <img src={`${BASE}${imageUrl}`} alt="As-Is Process Flow" className="max-w-[95vw] max-h-[95vh] object-contain" />
+          <img src={`${BASE}${imageUrl}`} alt="As-Is Experience Model" className="max-w-[95vw] max-h-[95vh] object-contain" />
         </div>
       )}
     </div>
