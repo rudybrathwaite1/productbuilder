@@ -277,7 +277,7 @@ async def root():
 # Cloudinary Signature for Signed Uploads
 @api_router.get("/cloudinary/signature")
 async def generate_cloudinary_signature(
-    resource_type: str = Query("image", enum=["image", "video"]),
+    resource_type: str = Query("image", enum=["image", "video", "auto", "raw"]),
     folder: str = Query("consent-project")
 ):
     """Generate a signature for secure frontend uploads to Cloudinary"""

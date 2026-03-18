@@ -83,7 +83,7 @@ export const UATPanel = () => {
     if (!file) return;
     setUploadingImage((p) => ({ ...p, [itemId]: true }));
     try {
-      const sigRes = await axios.get(`${API}/cloudinary/signature?folder=uat`);
+      const sigRes = await axios.get(`${API}/cloudinary/signature?folder=uat&resource_type=auto`);
       const sig = sigRes.data;
       const formData = new FormData();
       formData.append("file", file);
@@ -91,17 +91,32 @@ export const UATPanel = () => {
       formData.append("timestamp", sig.timestamp);
       formData.append("signature", sig.signature);
       formData.append("folder", sig.folder);
-      const cloudRes = await fetch(`https://api.cloudinary.com/v1_1/${sig.cloud_name}/image/upload`, { method: "POST", body: formData });
+      formData.append("resource_type", "auto");
+      
+      const cloudRes = await fetch(`https://api.cloudinary.com/v1_1/${sig.cloud_name}/auto/upload`, { method: "POST", body: formData });
       const cloudData = await cloudRes.json();
+      console.log("Cloudinary UAT response:", cloudData);
+      
       if (cloudData.secure_url) {
         const item = items.find((i) => i.id === itemId);
-        const newImages = [...(item.images || []), { url: cloudData.secure_url, public_id: cloudData.public_id, uploaded_at: new Date().toISOString() }];
+        const newImages = [...(item.images || []), { 
+          url: cloudData.secure_url, 
+          public_id: cloudData.public_id, 
+          uploaded_at: new Date().toISOString(),
+          format: cloudData.format,
+          resource_type: cloudData.resource_type
+        }];
         await axios.patch(`${API}/uat/${itemId}`, { images: newImages });
         setItems((p) => p.map((x) => x.id === itemId ? { ...x, images: newImages } : x));
+        // Auto-expand images section after upload
+        setShowImages((p) => ({ ...p, [itemId]: true }));
+      } else {
+        console.error("Cloudinary error:", cloudData);
+        alert("Upload failed: " + (cloudData.error?.message || "Unknown error"));
       }
     } catch (err) {
       console.error("Image upload failed:", err);
-      alert("Image upload failed");
+      alert("Image upload failed: " + err.message);
     }
     setUploadingImage((p) => ({ ...p, [itemId]: false }));
     if (imageInputRefs.current[itemId]) imageInputRefs.current[itemId].value = "";
@@ -212,13 +227,13 @@ export const UATPanel = () => {
                             className="flex items-center gap-2 text-xs font-medium text-slate-500 hover:text-slate-700 transition-colors"
                           >
                             <Images className="w-3.5 h-3.5" />
-                            <span>Images {(item.images || []).length > 0 ? `(${item.images.length})` : ""}</span>
+                            <span>Attachments {(item.images || []).length > 0 ? `(${item.images.length})` : ""}</span>
                             {showImages[item.id] ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
                           </button>
                           <label className="cursor-pointer">
                             <input
                               type="file"
-                              accept="image/*"
+                              accept="image/*,.pdf,.doc,.docx,.xls,.xlsx"
                               className="hidden"
                               ref={(el) => (imageInputRefs.current[item.id] = el)}
                               onChange={(e) => uploadImage(item.id, e.target.files?.[0])}
@@ -233,7 +248,14 @@ export const UATPanel = () => {
                           <div className="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2">
                             {(item.images || []).map((img, idx) => (
                               <div key={idx} className="relative group">
-                                <img src={img.url} alt={`Attachment ${idx + 1}`} className="w-full h-20 object-cover rounded border border-slate-200" />
+                                {img.format === 'pdf' || img.resource_type === 'raw' ? (
+                                  <div className="w-full h-20 flex flex-col items-center justify-center bg-white rounded border border-slate-200">
+                                    <span className="text-xl">📄</span>
+                                    <span className="text-[9px] text-slate-500">PDF</span>
+                                  </div>
+                                ) : (
+                                  <img src={img.url} alt={`Attachment ${idx + 1}`} className="w-full h-20 object-cover rounded border border-slate-200" />
+                                )}
                                 <button
                                   onClick={() => deleteImage(item.id, idx)}
                                   className="absolute top-0.5 right-0.5 p-0.5 rounded bg-red-500 text-white opacity-0 group-hover:opacity-100 transition-opacity"
@@ -245,6 +267,9 @@ export const UATPanel = () => {
                               </div>
                             ))}
                           </div>
+                        )}
+                        {showImages[item.id] && (item.images || []).length === 0 && (
+                          <p className="mt-2 text-xs text-slate-400">No attachments yet</p>
                         )}
                       </div>
 

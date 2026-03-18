@@ -207,27 +207,42 @@ export const RequirementsPanel = () => {
     if (!file) return;
     setUploadingImage((p) => ({ ...p, [reqId]: true }));
     try {
-      // Get signature
-      const sigRes = await axios.get(`${API}/cloudinary/signature?folder=requirements`);
+      // Get signature - use 'auto' resource type to support images and PDFs
+      const sigRes = await axios.get(`${API}/cloudinary/signature?folder=requirements&resource_type=auto`);
       const sig = sigRes.data;
-      // Upload to Cloudinary
+      // Upload to Cloudinary with auto resource type
       const formData = new FormData();
       formData.append("file", file);
       formData.append("api_key", sig.api_key);
       formData.append("timestamp", sig.timestamp);
       formData.append("signature", sig.signature);
       formData.append("folder", sig.folder);
-      const cloudRes = await fetch(`https://api.cloudinary.com/v1_1/${sig.cloud_name}/image/upload`, { method: "POST", body: formData });
+      formData.append("resource_type", "auto");
+      
+      const cloudRes = await fetch(`https://api.cloudinary.com/v1_1/${sig.cloud_name}/auto/upload`, { method: "POST", body: formData });
       const cloudData = await cloudRes.json();
+      console.log("Cloudinary response:", cloudData);
+      
       if (cloudData.secure_url) {
         const req = requirements.find((r) => r.id === reqId);
-        const newImages = [...(req.images || []), { url: cloudData.secure_url, public_id: cloudData.public_id, uploaded_at: new Date().toISOString() }];
+        const newImages = [...(req.images || []), { 
+          url: cloudData.secure_url, 
+          public_id: cloudData.public_id, 
+          uploaded_at: new Date().toISOString(),
+          format: cloudData.format,
+          resource_type: cloudData.resource_type
+        }];
         await axios.patch(`${API}/requirements/${reqId}`, { images: newImages });
         setRequirements((prev) => prev.map((r) => r.id === reqId ? { ...r, images: newImages } : r));
+        // Auto-expand images section after upload
+        setShowImages((p) => ({ ...p, [reqId]: true }));
+      } else {
+        console.error("Cloudinary error:", cloudData);
+        alert("Upload failed: " + (cloudData.error?.message || "Unknown error"));
       }
     } catch (err) {
       console.error("Image upload failed:", err);
-      alert("Image upload failed");
+      alert("Image upload failed: " + err.message);
     }
     setUploadingImage((p) => ({ ...p, [reqId]: false }));
     if (imageInputRefs.current[reqId]) imageInputRefs.current[reqId].value = "";
@@ -563,20 +578,20 @@ export const RequirementsPanel = () => {
                                 className="flex items-center gap-2 text-xs font-medium text-slate-500 hover:text-slate-700 transition-colors"
                               >
                                 <Images className="w-4 h-4" />
-                                <span>Images {(req.images || []).length > 0 ? `(${req.images.length})` : ""}</span>
+                                <span>Attachments {(req.images || []).length > 0 ? `(${req.images.length})` : ""}</span>
                                 {showImages[req.id] ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
                               </button>
                               <label className="cursor-pointer">
                                 <input
                                   type="file"
-                                  accept="image/*"
+                                  accept="image/*,.pdf,.doc,.docx,.xls,.xlsx"
                                   className="hidden"
                                   ref={(el) => (imageInputRefs.current[req.id] = el)}
                                   onChange={(e) => uploadImage(req.id, e.target.files?.[0])}
                                 />
                                 <span className="flex items-center gap-1.5 text-xs font-medium text-purple-600 hover:text-purple-700">
                                   {uploadingImage[req.id] ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImagePlus className="w-3.5 h-3.5" />}
-                                  {uploadingImage[req.id] ? "Uploading..." : "Add Image"}
+                                  {uploadingImage[req.id] ? "Uploading..." : "Add File"}
                                 </span>
                               </label>
                             </div>
@@ -584,18 +599,28 @@ export const RequirementsPanel = () => {
                               <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-3">
                                 {(req.images || []).map((img, idx) => (
                                   <div key={idx} className="relative group">
-                                    <img src={img.url} alt={`Attachment ${idx + 1}`} className="w-full h-32 object-cover rounded-lg border border-slate-200" />
+                                    {img.format === 'pdf' || img.resource_type === 'raw' ? (
+                                      <div className="w-full h-32 flex flex-col items-center justify-center bg-slate-100 rounded-lg border border-slate-200">
+                                        <span className="text-2xl">📄</span>
+                                        <span className="text-xs text-slate-500 mt-1">PDF</span>
+                                      </div>
+                                    ) : (
+                                      <img src={img.url} alt={`Attachment ${idx + 1}`} className="w-full h-32 object-cover rounded-lg border border-slate-200" />
+                                    )}
                                     <button
                                       onClick={() => deleteImage(req.id, idx)}
                                       className="absolute top-1 right-1 p-1 rounded bg-red-500 text-white opacity-0 group-hover:opacity-100 transition-opacity"
-                                      title="Delete image"
+                                      title="Delete"
                                     >
                                       <Trash2 className="w-3 h-3" />
                                     </button>
-                                    <a href={img.url} target="_blank" rel="noopener noreferrer" className="absolute bottom-1 left-1 text-[10px] bg-black/50 text-white px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity">View Full</a>
+                                    <a href={img.url} target="_blank" rel="noopener noreferrer" className="absolute bottom-1 left-1 text-[10px] bg-black/50 text-white px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity">View</a>
                                   </div>
                                 ))}
                               </div>
+                            )}
+                            {showImages[req.id] && (req.images || []).length === 0 && (
+                              <p className="mt-2 text-xs text-slate-400">No attachments yet. Click "Add File" to upload.</p>
                             )}
                           </div>
 
