@@ -32,6 +32,7 @@ export const MappingTable = ({
   description,
   showEnhancementStatus = false,
   showProgramFilter = false,
+  showTabs = true,
   accentColor = "teal",
   testIdPrefix = "",
 }) => {
@@ -200,14 +201,30 @@ export const MappingTable = ({
       )}
 
       {/* Tab bar */}
-      <div className="flex items-center gap-2 mb-4 flex-wrap" data-testid={`${p}tabs`}>
-        {tabs.map((tab) => (
-          <button key={tab} onClick={() => { setActiveTab(tab); setActiveSection(null); }} data-testid={`${p}tab-${tab}`}
-            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${activeTab === tab ? "bg-[#0F172A] text-white shadow-sm" : "bg-white text-slate-500 border border-slate-200 hover:border-slate-300 hover:text-slate-700"}`}>
-            {tab}
-          </button>
-        ))}
-        <div className="ml-auto flex items-center gap-2">
+      {showTabs && (
+        <div className="flex items-center gap-2 mb-4 flex-wrap" data-testid={`${p}tabs`}>
+          {tabs.map((tab) => (
+            <button key={tab} onClick={() => { setActiveTab(tab); setActiveSection(null); }} data-testid={`${p}tab-${tab}`}
+              className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${activeTab === tab ? "bg-[#0F172A] text-white shadow-sm" : "bg-white text-slate-500 border border-slate-200 hover:border-slate-300 hover:text-slate-700"}`}>
+              {tab}
+            </button>
+          ))}
+          <div className="ml-auto flex items-center gap-2">
+            {showEnhancementStatus ? (
+              <>
+                <Badge className="bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-100">{currentCount} Current</Badge>
+                <Badge className="bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-50"><Sparkles className="w-3 h-3 mr-1" />{enhancementCount} New</Badge>
+              </>
+            ) : (
+              <Badge className="bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-100">{rows.length} fields</Badge>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Status counts when tabs are hidden */}
+      {!showTabs && (
+        <div className="flex items-center gap-2 mb-4">
           {showEnhancementStatus ? (
             <>
               <Badge className="bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-100">{currentCount} Current</Badge>
@@ -217,7 +234,7 @@ export const MappingTable = ({
             <Badge className="bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-100">{rows.length} fields</Badge>
           )}
         </div>
-      </div>
+      )}
 
       {/* Section filter */}
       {!loading && sectionNames.length > 0 && (

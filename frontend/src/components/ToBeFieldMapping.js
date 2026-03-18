@@ -8,7 +8,8 @@ export const ToBeFieldMapping = () => (
     title="To-Be Field Mapping"
     description="Enhanced field mapping with Current / New Enhancement status"
     showEnhancementStatus={true}
-    showProgramFilter={true}
+    showProgramFilter={false}
+    showTabs={false}
     accentColor="blue"
     testIdPrefix="enh"
   />
