@@ -2,11 +2,10 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
-import { Upload, Trash2, ImageIcon, ZoomIn, ZoomOut, Maximize2 } from "lucide-react";
+import { Upload, Trash2, ImageIcon, ZoomIn, ZoomOut, Maximize2, Loader2 } from "lucide-react";
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
-const BASE = process.env.REACT_APP_BACKEND_URL;
 
 export const AsIsProcessFlow = () => {
   const [imageUrl, setImageUrl] = useState("");
@@ -16,28 +15,72 @@ export const AsIsProcessFlow = () => {
   const fileRef = useRef(null);
 
   const fetchImage = useCallback(async () => {
-    try { const r = await axios.get(`${API}/process-flow/image/asis`); setImageUrl(r.data.url); } catch (e) { console.error(e); }
+    try {
+      const r = await axios.get(`${API}/cloudinary/get-url/asis_flow_image`);
+      if (r.data.url) setImageUrl(r.data.url);
+    } catch (e) {
+      console.error(e);
+    }
   }, []);
 
-  useEffect(() => { fetchImage(); }, [fetchImage]);
+  useEffect(() => {
+    fetchImage();
+  }, [fetchImage]);
 
   const handleUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
-    const fd = new FormData();
-    fd.append("file", file);
+
     try {
-      const r = await axios.post(`${API}/process-flow/upload/asis`, fd, { headers: { "Content-Type": "multipart/form-data" } });
-      setImageUrl(r.data.url);
-      setZoom(100);
-    } catch (err) { console.error(err); }
+      // 1. Get signature from backend
+      const sigRes = await axios.get(`${API}/cloudinary/signature?folder=asis-flow`);
+      const sig = sigRes.data;
+
+      // 2. Upload directly to Cloudinary
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("api_key", sig.api_key);
+      formData.append("timestamp", sig.timestamp);
+      formData.append("signature", sig.signature);
+      formData.append("folder", sig.folder);
+
+      const cloudinaryRes = await fetch(
+        `https://api.cloudinary.com/v1_1/${sig.cloud_name}/image/upload`,
+        { method: "POST", body: formData }
+      );
+      const cloudinaryData = await cloudinaryRes.json();
+
+      if (cloudinaryData.secure_url) {
+        // 3. Save URL to database
+        await axios.post(`${API}/cloudinary/save-url`, {
+          key: "asis_flow_image",
+          url: cloudinaryData.secure_url,
+          public_id: cloudinaryData.public_id
+        });
+        setImageUrl(cloudinaryData.secure_url);
+        setZoom(100);
+      }
+    } catch (err) {
+      console.error("Upload failed:", err);
+      alert("Upload failed. Please try again.");
+    }
+
     setUploading(false);
     if (fileRef.current) fileRef.current.value = "";
   };
 
   const deleteImage = async () => {
-    try { await axios.delete(`${API}/process-flow/image/asis`); setImageUrl(""); } catch (e) { console.error(e); }
+    try {
+      await axios.post(`${API}/cloudinary/save-url`, {
+        key: "asis_flow_image",
+        url: "",
+        public_id: ""
+      });
+      setImageUrl("");
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   return (
@@ -64,15 +107,25 @@ export const AsIsProcessFlow = () => {
                 </div>
               </div>
               <div className="overflow-auto border border-slate-100 rounded-lg bg-slate-50 max-h-[75vh]" data-testid="asis-image-container">
-                <img src={`${BASE}${imageUrl}`} alt="As-Is Experience Model" style={{ width: `${zoom}%`, minWidth: "100%" }} className="block" data-testid="asis-flow-image" />
+                <img src={imageUrl} alt="As-Is Experience Model" style={{ width: `${zoom}%`, minWidth: "100%" }} className="block" data-testid="asis-flow-image" />
               </div>
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-20 border-2 border-dashed border-slate-200 rounded-xl cursor-pointer hover:border-[#00D4C8] hover:bg-teal-50/30 transition-all"
-              onClick={() => fileRef.current?.click()} data-testid="asis-upload-area">
-              <ImageIcon className="w-12 h-12 text-slate-300 mb-4" />
-              <p className="text-sm font-semibold text-slate-600 mb-1">{uploading ? "Uploading..." : "Upload As-Is Experience Model Diagram"}</p>
-              <p className="text-xs text-slate-400">Click to upload an image (PNG, JPG, SVG, GIF)</p>
+              onClick={() => !uploading && fileRef.current?.click()} data-testid="asis-upload-area">
+              {uploading ? (
+                <>
+                  <Loader2 className="w-12 h-12 text-[#00D4C8] mb-4 animate-spin" />
+                  <p className="text-sm font-semibold text-slate-600 mb-1">Uploading to Cloudinary...</p>
+                  <p className="text-xs text-slate-400">Please wait</p>
+                </>
+              ) : (
+                <>
+                  <ImageIcon className="w-12 h-12 text-slate-300 mb-4" />
+                  <p className="text-sm font-semibold text-slate-600 mb-1">Upload As-Is Experience Model Diagram</p>
+                  <p className="text-xs text-slate-400">Click to upload an image (PNG, JPG, SVG, GIF)</p>
+                </>
+              )}
             </div>
           )}
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleUpload} data-testid="asis-file-input" />
@@ -82,7 +135,7 @@ export const AsIsProcessFlow = () => {
       {/* Fullscreen modal */}
       {fullscreen && imageUrl && (
         <div className="fixed inset-0 z-[70] bg-black/90 flex items-center justify-center cursor-pointer" onClick={() => setFullscreen(false)} data-testid="asis-fullscreen-modal">
-          <img src={`${BASE}${imageUrl}`} alt="As-Is Experience Model" className="max-w-[95vw] max-h-[95vh] object-contain" />
+          <img src={imageUrl} alt="As-Is Experience Model" className="max-w-[95vw] max-h-[95vh] object-contain" />
         </div>
       )}
     </div>

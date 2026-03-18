@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, HTTPException, UploadFile, File
+from fastapi import FastAPI, APIRouter, HTTPException, UploadFile, File, Query
 from fastapi.responses import StreamingResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
@@ -7,16 +7,28 @@ from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 import json
+import time
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
+import cloudinary
+import cloudinary.utils
+import cloudinary.uploader
 
 ROOT_DIR = Path(__file__).parent
 UPLOADS_DIR = ROOT_DIR / "uploads"
 UPLOADS_DIR.mkdir(exist_ok=True)
 load_dotenv(ROOT_DIR / '.env')
+
+# Cloudinary Configuration
+cloudinary.config(
+    cloud_name=os.getenv("CLOUDINARY_CLOUD_NAME"),
+    api_key=os.getenv("CLOUDINARY_API_KEY"),
+    api_secret=os.getenv("CLOUDINARY_API_SECRET"),
+    secure=True
+)
 
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
@@ -257,6 +269,64 @@ class MilestoneUpdate(BaseModel):
 @api_router.get("/")
 async def root():
     return {"message": "Prospect Consent API"}
+
+# Cloudinary Signature for Signed Uploads
+@api_router.get("/cloudinary/signature")
+async def generate_cloudinary_signature(
+    resource_type: str = Query("image", enum=["image", "video"]),
+    folder: str = Query("consent-project")
+):
+    """Generate a signature for secure frontend uploads to Cloudinary"""
+    ALLOWED_FOLDERS = ("consent-project", "asis-flow", "tobe-flow", "uploads")
+    if folder not in ALLOWED_FOLDERS:
+        raise HTTPException(status_code=400, detail="Invalid folder path")
+
+    timestamp = int(time.time())
+    params = {
+        "timestamp": timestamp,
+        "folder": folder,
+    }
+
+    signature = cloudinary.utils.api_sign_request(
+        params,
+        os.getenv("CLOUDINARY_API_SECRET")
+    )
+
+    return {
+        "signature": signature,
+        "timestamp": timestamp,
+        "cloud_name": os.getenv("CLOUDINARY_CLOUD_NAME"),
+        "api_key": os.getenv("CLOUDINARY_API_KEY"),
+        "folder": folder,
+        "resource_type": resource_type
+    }
+
+# Save Cloudinary URL to database
+@api_router.post("/cloudinary/save-url")
+async def save_cloudinary_url(data: dict):
+    """Save the Cloudinary URL after successful upload"""
+    key = data.get("key")  # e.g., "asis_flow_image" or "tobe_flow_image"
+    url = data.get("url")
+    public_id = data.get("public_id")
+    
+    if not key or not url:
+        raise HTTPException(status_code=400, detail="Missing key or url")
+    
+    await db.settings.update_one(
+        {"key": key},
+        {"$set": {"key": key, "value": url, "public_id": public_id}},
+        upsert=True
+    )
+    return {"status": "saved", "url": url}
+
+# Get Cloudinary URL from database
+@api_router.get("/cloudinary/get-url/{key}")
+async def get_cloudinary_url(key: str):
+    """Get stored Cloudinary URL"""
+    doc = await db.settings.find_one({"key": key}, {"_id": 0})
+    if doc:
+        return {"url": doc.get("value"), "public_id": doc.get("public_id")}
+    return {"url": None, "public_id": None}
 
 # Dashboard
 @api_router.get("/project-goal")
