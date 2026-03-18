@@ -24,14 +24,14 @@ const statusConfig = {
   "Not Started": { badge: "bg-slate-100 text-slate-600 border-slate-200", icon: Circle, dot: "bg-slate-400" },
   "In Progress": { badge: "bg-amber-50 text-amber-700 border-amber-200", icon: Clock, dot: "bg-amber-500" },
   Completed: { badge: "bg-green-50 text-green-700 border-green-200", icon: CheckCircle2, dot: "bg-green-500" },
-  Deferred: { badge: "bg-purple-50 text-purple-700 border-purple-200", icon: Ban, dot: "bg-purple-500" },
+  Blocked: { badge: "bg-red-50 text-red-700 border-red-200", icon: Ban, dot: "bg-red-500" },
 };
 
 const statusCycle = {
   "Not Started": "In Progress",
   "In Progress": "Completed",
-  Completed: "Deferred",
-  Deferred: "Not Started",
+  Completed: "Blocked",
+  Blocked: "Not Started",
 };
 
 export const RequirementsPanel = () => {
@@ -138,7 +138,7 @@ export const RequirementsPanel = () => {
     "Not Started": requirements.filter((r) => r.status === "Not Started").length,
     "In Progress": requirements.filter((r) => r.status === "In Progress").length,
     Completed: requirements.filter((r) => r.status === "Completed").length,
-    Deferred: requirements.filter((r) => r.status === "Deferred").length,
+    Blocked: requirements.filter((r) => r.status === "Blocked").length,
   };
 
   return (
@@ -160,7 +160,7 @@ export const RequirementsPanel = () => {
         <Badge className="bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-100">
           {counts.total} Total
         </Badge>
-        {["Not Started", "In Progress", "Completed", "Deferred"].map((s) => {
+        {["Not Started", "In Progress", "Completed", "Blocked"].map((s) => {
           const cfg = statusConfig[s];
           return (
             <Badge key={s} className={`${cfg.badge} border hover:opacity-90`}>
@@ -184,7 +184,7 @@ export const RequirementsPanel = () => {
           <option value="Not Started">Not Started</option>
           <option value="In Progress">In Progress</option>
           <option value="Completed">Completed</option>
-          <option value="Deferred">Deferred</option>
+          <option value="Blocked">Blocked</option>
         </select>
         <select
           value={filterPriority || ""}
