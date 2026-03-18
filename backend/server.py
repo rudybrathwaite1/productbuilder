@@ -1,7 +1,8 @@
 from fastapi import FastAPI, APIRouter, HTTPException, UploadFile, File, Query
-from fastapi.responses import StreamingResponse
+from fastapi.responses import StreamingResponse, JSONResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
+from starlette.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
@@ -16,6 +17,8 @@ from datetime import datetime, timezone
 import cloudinary
 import cloudinary.utils
 import cloudinary.uploader
+from functools import lru_cache
+import asyncio
 
 ROOT_DIR = Path(__file__).parent
 UPLOADS_DIR = ROOT_DIR / "uploads"
@@ -31,10 +34,21 @@ cloudinary.config(
 )
 
 mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
+# Optimized MongoDB connection with connection pooling
+client = AsyncIOMotorClient(
+    mongo_url,
+    maxPoolSize=50,
+    minPoolSize=10,
+    maxIdleTimeMS=30000,
+    serverSelectionTimeoutMS=5000
+)
 db = client[os.environ['DB_NAME']]
 
 app = FastAPI()
+
+# Add GZip compression for responses
+app.add_middleware(GZipMiddleware, minimum_size=500)
+
 api_router = APIRouter(prefix="/api")
 
 # ─── Models ───
@@ -348,22 +362,27 @@ async def update_project_goal(data: dict):
 
 @api_router.get("/dashboard")
 async def get_dashboard():
-    painpoints = await db.painpoints.count_documents({})
-    pp_completed = await db.painpoints.count_documents({"status": "Solution Completed"})
-    reqs = await db.requirements.count_documents({})
-    reqs_completed = await db.requirements.count_documents({"status": "Completed"})
-    uat_total = await db.uat.count_documents({})
-    uat_passed = await db.uat.count_documents({"status": "Passed"})
-    stakeholders = await db.stakeholders.count_documents({})
-    feedback_total = await db.feedback.count_documents({})
-    asis_mappings = await db.mappings.count_documents({"enhancement_status": {"$ne": "New Enhancement"}})
-    tobe_mappings = await db.mappings.count_documents({"enhancement_status": "New Enhancement"})
-    ms_total = await db.milestones.count_documents({})
-    ms_completed = await db.milestones.count_documents({"status": "Completed"})
-    ms_not_started = await db.milestones.count_documents({"status": "Not Started"})
+    # Run all count queries in parallel for better performance
+    results = await asyncio.gather(
+        db.painpoints.count_documents({}),
+        db.painpoints.count_documents({"status": "Solution Completed"}),
+        db.requirements.count_documents({}),
+        db.requirements.count_documents({"status": "Completed"}),
+        db.uat.count_documents({}),
+        db.uat.count_documents({"status": "Passed"}),
+        db.stakeholders.count_documents({}),
+        db.feedback.count_documents({}),
+        db.mappings.count_documents({"enhancement_status": {"$ne": "New Enhancement"}}),
+        db.mappings.count_documents({"enhancement_status": "New Enhancement"}),
+        db.milestones.count_documents({}),
+        db.milestones.count_documents({"status": "Completed"}),
+        db.milestones.count_documents({"status": "Not Started"}),
+        db.milestones.count_documents({"status": {"$in": ["Delayed", "At Risk", "Off Track"]}}),
+        db.gonogo.find({}, {"_id": 0}).to_list(100),
+    )
+    
+    painpoints, pp_completed, reqs, reqs_completed, uat_total, uat_passed, stakeholders, feedback_total, asis_mappings, tobe_mappings, ms_total, ms_completed, ms_not_started, ms_delayed, votes = results
     ms_in_progress = ms_total - ms_completed - ms_not_started
-    ms_delayed = await db.milestones.count_documents({"status": {"$in": ["Delayed", "At Risk", "Off Track"]}})
-    votes = await db.gonogo.find({}, {"_id": 0}).to_list(100)
     go_count = sum(1 for v in votes if v.get("vote") == "Go")
     nogo_count = sum(1 for v in votes if v.get("vote") == "No Go")
     return {
