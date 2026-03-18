@@ -300,12 +300,15 @@ export const RequirementsPanel = () => {
                 <CardContent className="p-0">
                   {isEditing ? (
                     <div className="p-5 space-y-3">
-                      <Input
-                        value={editData.title ?? req.title}
-                        onChange={(e) => setEditData((p) => ({ ...p, title: e.target.value }))}
-                        className="font-semibold"
-                        data-testid={`req-edit-title-${req.id}`}
-                      />
+                      <div className="flex items-center gap-2">
+                        <span className="text-purple-600 font-mono font-semibold">{String(req.req_number || 0).padStart(3, '0')}.</span>
+                        <Input
+                          value={editData.title ?? req.title}
+                          onChange={(e) => setEditData((p) => ({ ...p, title: e.target.value }))}
+                          className="font-semibold flex-1"
+                          data-testid={`req-edit-title-${req.id}`}
+                        />
+                      </div>
                       {/* Rich text toolbar */}
                       <div className="flex items-center gap-1 border border-slate-200 rounded-lg px-2 py-1 bg-slate-50" data-testid={`req-edit-toolbar-${req.id}`}>
                         <button type="button" onMouseDown={(e) => { e.preventDefault(); exec(req.id, "bold"); }} className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Bold"><Bold className="w-4 h-4" /></button>
@@ -375,6 +378,7 @@ export const RequirementsPanel = () => {
                           <h3 className={`text-base font-semibold font-['Outfit'] ${
                             req.status === "Completed" ? "text-slate-400 line-through" : "text-slate-800"
                           }`}>
+                            <span className="text-purple-600 font-mono mr-2">{String(req.req_number || 0).padStart(3, '0')}.</span>
                             {req.title}
                           </h3>
                           <Badge className={`${pCfg.badge} border text-[11px] font-semibold hover:opacity-90`}>

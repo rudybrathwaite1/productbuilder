@@ -110,6 +110,7 @@ class RequirementCreate(BaseModel):
 class Requirement(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    req_number: int = 0
     title: str
     description: str = ""
     priority: str = "P1"
@@ -405,11 +406,15 @@ async def delete_painpoint(pid: str):
 # Requirements (To-Be Enhancements)
 @api_router.get("/requirements")
 async def get_requirements():
-    return await db.requirements.find({}, {"_id": 0}).sort("created_at", -1).to_list(200)
+    # Sort by created_at ascending (oldest first)
+    return await db.requirements.find({}, {"_id": 0}).sort("created_at", 1).to_list(200)
 
 @api_router.post("/requirements")
 async def create_requirement(data: RequirementCreate):
-    req = Requirement(**data.model_dump())
+    # Get the highest req_number and increment
+    last_req = await db.requirements.find_one({}, sort=[("req_number", -1)])
+    next_number = (last_req.get("req_number", 0) if last_req else 0) + 1
+    req = Requirement(req_number=next_number, **data.model_dump())
     await db.requirements.insert_one(req.model_dump())
     return req
 
