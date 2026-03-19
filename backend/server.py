@@ -221,6 +221,7 @@ class UATItemCreate(BaseModel):
 class UATItem(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    uat_number: int = 0
     title: str
     description: str = ""
     priority: str = "P1"
@@ -238,6 +239,7 @@ class UATItemUpdate(BaseModel):
     priority: Optional[str] = None
     status: Optional[str] = None
     order: Optional[int] = None
+    uat_number: Optional[int] = None
     assigned_to: Optional[str] = None
     tester_name: Optional[str] = None
     tested_at: Optional[str] = None
@@ -668,7 +670,9 @@ async def get_uat():
 async def create_uat(data: UATItemCreate):
     last_order = await db.uat.find_one({}, sort=[("order", -1)])
     next_order = (last_order.get("order", 0) if last_order else 0) + 1
-    item = UATItem(order=next_order, **data.model_dump())
+    last_num = await db.uat.find_one({}, sort=[("uat_number", -1)])
+    next_number = (last_num.get("uat_number", 0) if last_num else 0) + 1
+    item = UATItem(order=next_order, uat_number=next_number, **data.model_dump())
     await db.uat.insert_one(item.model_dump())
     return item
 
@@ -697,8 +701,10 @@ async def reorder_uat(data: dict):
     if not adjacent:
         return {"status": "no_change", "message": "Already at boundary"}
     adjacent_order = adjacent.get("order", 0)
-    await db.uat.update_one({"id": item_id}, {"$set": {"order": adjacent_order}})
-    await db.uat.update_one({"id": adjacent["id"]}, {"$set": {"order": current_order}})
+    current_uat_number = current.get("uat_number", 0)
+    adjacent_uat_number = adjacent.get("uat_number", 0)
+    await db.uat.update_one({"id": item_id}, {"$set": {"order": adjacent_order, "uat_number": adjacent_uat_number}})
+    await db.uat.update_one({"id": adjacent["id"]}, {"$set": {"order": current_order, "uat_number": current_uat_number}})
     return {"status": "reordered"}
 
 @api_router.patch("/uat/{uid}")
@@ -1236,6 +1242,17 @@ async def migrate_mappings_program():
     uat_items = await db.uat.find({"order": {"$exists": False}}, {"_id": 0, "id": 1}).to_list(500)
     for i, item in enumerate(uat_items):
         await db.uat.update_one({"id": item["id"]}, {"$set": {"order": i + 1}})
+    # Initialize uat_number for existing UAT items that don't have one
+    uat_no_num = await db.uat.find({"uat_number": {"$exists": False}}).sort([("order", 1)]).to_list(500)
+    for i, item in enumerate(uat_no_num):
+        await db.uat.update_one({"_id": item["_id"]}, {"$set": {"uat_number": i + 1}})
+    # Fix uat_number=0 items
+    uat_zero = await db.uat.find({"uat_number": 0}).sort([("order", 1)]).to_list(500)
+    if uat_zero:
+        last_num_doc = await db.uat.find_one({"uat_number": {"$gt": 0}}, sort=[("uat_number", -1)])
+        start = (last_num_doc.get("uat_number", 0) if last_num_doc else 0)
+        for i, item in enumerate(uat_zero):
+            await db.uat.update_one({"_id": item["_id"]}, {"$set": {"uat_number": start + i + 1}})
     # Create index for UAT ordering
     await db.uat.create_index([("order", 1)])
 

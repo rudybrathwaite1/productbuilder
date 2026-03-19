@@ -225,7 +225,10 @@ export const UATPanel = () => {
                               <ChevronDown className="w-3.5 h-3.5" />
                             </button>
                           </div>
-                          <h3 className={`text-base font-semibold font-['Outfit'] ${item.status === "Passed" ? "text-slate-400 line-through" : "text-slate-800"}`}>{item.title}</h3>
+                          <h3 className={`text-base font-semibold font-['Outfit'] ${item.status === "Passed" ? "text-slate-400 line-through" : "text-slate-800"}`}>
+                            <span className="text-purple-600 font-mono mr-2">{String(item.uat_number || 0).padStart(3, '0')}.</span>
+                            {item.title}
+                          </h3>
                           <Badge className={`${pCfg.badge} border text-[11px] font-semibold hover:opacity-90`}>{item.priority}</Badge>
                           {item.assigned_to && <span className="text-[11px] text-slate-400 font-medium">&rarr; {item.assigned_to}</span>}
                         </div>
