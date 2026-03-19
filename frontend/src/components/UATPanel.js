@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2, RefreshCw, Pencil, X, Check, FlaskConical, Loader2, UserCheck, ImagePlus, Images, ChevronDown, ChevronRight, ArrowUp, ArrowDown } from "lucide-react";
+import { Plus, Trash2, RefreshCw, Pencil, X, Check, FlaskConical, Loader2, UserCheck, ImagePlus, Images, ChevronDown, ChevronRight, ChevronUp } from "lucide-react";
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -35,7 +35,10 @@ export const UATPanel = () => {
   const [testerName, setTesterName] = useState("");
   const [uploadingImage, setUploadingImage] = useState({});
   const [showImages, setShowImages] = useState({});
+  const [expandedIds, setExpandedIds] = useState({});
   const imageInputRefs = useRef({});
+
+  const toggleExpand = (id) => setExpandedIds((p) => ({ ...p, [id]: !p[id] }));
 
   const fetchItems = useCallback(async () => {
     try {
@@ -174,9 +177,9 @@ export const UATPanel = () => {
             const isEditing = editingId === item.id;
             return (
               <Card key={item.id} className={`border border-slate-200 shadow-sm bg-white hover:shadow-md transition-all ${item.status === "Passed" ? "opacity-70" : ""}`} data-testid={`uat-card-${item.id}`}>
-                <CardContent className="p-5">
+                <CardContent className="p-0">
                   {isEditing ? (
-                    <div className="space-y-3">
+                    <div className="p-5 space-y-3">
                       <Input value={editData.title ?? item.title} onChange={(e) => setEditData((p) => ({ ...p, title: e.target.value }))} className="font-semibold" />
                       <Textarea value={editData.description ?? item.description} onChange={(e) => setEditData((p) => ({ ...p, description: e.target.value }))} rows={2} />
                       <div className="flex items-center gap-3">
@@ -197,123 +200,136 @@ export const UATPanel = () => {
                     </div>
                   ) : (
                     <>
-                      <div className="flex items-start justify-between gap-4 mb-2">
+                      {/* Clickable header row */}
+                      <div
+                        className="px-5 pt-4 pb-2 flex items-start justify-between gap-4 cursor-pointer select-none"
+                        onClick={() => toggleExpand(item.id)}
+                        data-testid={`uat-toggle-${item.id}`}
+                      >
                         <div className="flex items-center gap-2.5 flex-wrap">
+                          <div className="flex flex-col -mr-1" onClick={(e) => e.stopPropagation()}>
+                            <button
+                              onClick={() => moveItem(item.id, "up")}
+                              className="p-0.5 rounded hover:bg-slate-100 text-slate-300 hover:text-slate-600 transition-colors"
+                              title="Move Up"
+                              data-testid={`uat-move-up-${item.id}`}
+                            >
+                              <ChevronUp className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              onClick={() => moveItem(item.id, "down")}
+                              className="p-0.5 rounded hover:bg-slate-100 text-slate-300 hover:text-slate-600 transition-colors"
+                              title="Move Down"
+                              data-testid={`uat-move-down-${item.id}`}
+                            >
+                              <ChevronDown className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
                           <h3 className={`text-base font-semibold font-['Outfit'] ${item.status === "Passed" ? "text-slate-400 line-through" : "text-slate-800"}`}>{item.title}</h3>
                           <Badge className={`${pCfg.badge} border text-[11px] font-semibold hover:opacity-90`}>{item.priority}</Badge>
                           {item.assigned_to && <span className="text-[11px] text-slate-400 font-medium">&rarr; {item.assigned_to}</span>}
                         </div>
-                        <div className="flex items-center gap-1.5 flex-shrink-0">
-                          <button
-                            onClick={() => moveItem(item.id, "up")}
-                            className="p-1 rounded hover:bg-slate-100 text-slate-300 hover:text-slate-600 transition-colors"
-                            title="Move Up"
-                            data-testid={`uat-move-up-${item.id}`}
-                          >
-                            <ArrowUp className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            onClick={() => moveItem(item.id, "down")}
-                            className="p-1 rounded hover:bg-slate-100 text-slate-300 hover:text-slate-600 transition-colors"
-                            title="Move Down"
-                            data-testid={`uat-move-down-${item.id}`}
-                          >
-                            <ArrowDown className="w-3.5 h-3.5" />
-                          </button>
+                        <div className="flex items-center gap-1.5 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
                           <button onClick={() => cycleStatus(item)} className={`status-badge px-3 py-1 rounded-full text-xs font-semibold ${sCfg.badge} border flex items-center gap-1.5 hover:opacity-80`} data-testid={`uat-status-${item.id}`}><RefreshCw className="w-3 h-3" />{item.status}</button>
                         </div>
                       </div>
-                      {item.description && <p className="text-sm text-slate-500 leading-relaxed mb-3">{item.description}</p>}
 
-                      {/* Tester section */}
-                      <div className="flex items-center gap-3 mb-3 py-2 px-3 rounded-lg bg-slate-50 border border-slate-100">
-                        <UserCheck className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
-                        {testerEditId === item.id ? (
-                          <div className="flex items-center gap-2 flex-1">
-                            <Select value={testerName} onValueChange={setTesterName}>
-                              <SelectTrigger className="h-7 text-xs w-48" data-testid={`uat-tester-select-${item.id}`}><SelectValue placeholder="Select tester" /></SelectTrigger>
-                              <SelectContent>
-                                {stakeholders.map((s) => (<SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>))}
-                              </SelectContent>
-                            </Select>
-                            <Button size="sm" onClick={() => saveTester(item)} disabled={!testerName} className="h-7 text-xs bg-green-600 hover:bg-green-700 text-white" data-testid={`uat-tester-save-${item.id}`}><Check className="w-3 h-3" /></Button>
-                            <Button size="sm" variant="outline" onClick={() => { setTesterEditId(null); setTesterName(""); }} className="h-7 text-xs"><X className="w-3 h-3" /></Button>
-                          </div>
-                        ) : (
-                          <div className="flex items-center gap-2 flex-1">
-                            {item.tester_name ? (
-                              <>
-                                <span className="text-xs font-medium text-slate-700">Tested by: <span className="font-semibold">{item.tester_name}</span></span>
-                                {item.tested_at && <span className="text-[10px] text-slate-400">{formatTimestamp(item.tested_at)}</span>}
-                              </>
-                            ) : (
-                              <span className="text-xs text-slate-400">No tester assigned</span>
-                            )}
-                            <button onClick={() => { setTesterEditId(item.id); setTesterName(item.tester_name || ""); }} className="ml-auto p-1 rounded hover:bg-slate-200 text-slate-400 hover:text-slate-600" data-testid={`uat-tester-edit-${item.id}`}>
-                              <Pencil className="w-3 h-3" />
-                            </button>
-                          </div>
-                        )}
-                      </div>
+                      {/* Expandable body */}
+                      {expandedIds[item.id] && (
+                        <div className="px-5 pb-4">
+                          {item.description && <p className="text-sm text-slate-500 leading-relaxed mb-3 pl-6">{item.description}</p>}
 
-                      {/* Images Section */}
-                      <div className="mb-3 py-2 px-3 rounded-lg bg-slate-50 border border-slate-100">
-                        <div className="flex items-center justify-between">
-                          <button
-                            onClick={() => toggleImages(item.id)}
-                            className="flex items-center gap-2 text-xs font-medium text-slate-500 hover:text-slate-700 transition-colors"
-                          >
-                            <Images className="w-3.5 h-3.5" />
-                            <span>Attachments {(item.images || []).length > 0 ? `(${item.images.length})` : ""}</span>
-                            {showImages[item.id] ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
-                          </button>
-                          <label className="cursor-pointer">
-                            <input
-                              type="file"
-                              accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.gif,.bmp,.tiff,.tif,.webp,.svg,.heic,.heif"
-                              className="hidden"
-                              ref={(el) => (imageInputRefs.current[item.id] = el)}
-                              onChange={(e) => uploadImage(item.id, e.target.files?.[0])}
-                            />
-                            <span className="flex items-center gap-1.5 text-xs font-medium text-purple-600 hover:text-purple-700">
-                              {uploadingImage[item.id] ? <Loader2 className="w-3 h-3 animate-spin" /> : <ImagePlus className="w-3 h-3" />}
-                              {uploadingImage[item.id] ? "Uploading..." : "Add"}
-                            </span>
-                          </label>
-                        </div>
-                        {showImages[item.id] && (item.images || []).length > 0 && (
-                          <div className="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2">
-                            {(item.images || []).map((img, idx) => (
-                              <div key={idx} className="relative group">
-                                {img.format === 'pdf' || img.resource_type === 'raw' ? (
-                                  <div className="w-full h-20 flex flex-col items-center justify-center bg-white rounded border border-slate-200">
-                                    <span className="text-xl">📄</span>
-                                    <span className="text-[9px] text-slate-500">PDF</span>
-                                  </div>
-                                ) : (
-                                  <img src={img.url} alt={`Attachment ${idx + 1}`} className="w-full h-20 object-cover rounded border border-slate-200" />
-                                )}
-                                <button
-                                  onClick={() => deleteImage(item.id, idx)}
-                                  className="absolute top-0.5 right-0.5 p-0.5 rounded bg-red-500 text-white opacity-0 group-hover:opacity-100 transition-opacity"
-                                  title="Delete"
-                                >
-                                  <Trash2 className="w-2.5 h-2.5" />
-                                </button>
-                                <a href={img.url} target="_blank" rel="noopener noreferrer" className="absolute bottom-0.5 left-0.5 text-[9px] bg-black/50 text-white px-1 rounded opacity-0 group-hover:opacity-100 transition-opacity">View</a>
+                          {/* Tester section */}
+                          <div className="flex items-center gap-3 mb-3 py-2 px-3 rounded-lg bg-slate-50 border border-slate-100 ml-6">
+                            <UserCheck className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+                            {testerEditId === item.id ? (
+                              <div className="flex items-center gap-2 flex-1">
+                                <Select value={testerName} onValueChange={setTesterName}>
+                                  <SelectTrigger className="h-7 text-xs w-48" data-testid={`uat-tester-select-${item.id}`}><SelectValue placeholder="Select tester" /></SelectTrigger>
+                                  <SelectContent>
+                                    {stakeholders.map((s) => (<SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>))}
+                                  </SelectContent>
+                                </Select>
+                                <Button size="sm" onClick={() => saveTester(item)} disabled={!testerName} className="h-7 text-xs bg-green-600 hover:bg-green-700 text-white" data-testid={`uat-tester-save-${item.id}`}><Check className="w-3 h-3" /></Button>
+                                <Button size="sm" variant="outline" onClick={() => { setTesterEditId(null); setTesterName(""); }} className="h-7 text-xs"><X className="w-3 h-3" /></Button>
                               </div>
-                            ))}
+                            ) : (
+                              <div className="flex items-center gap-2 flex-1">
+                                {item.tester_name ? (
+                                  <>
+                                    <span className="text-xs font-medium text-slate-700">Tested by: <span className="font-semibold">{item.tester_name}</span></span>
+                                    {item.tested_at && <span className="text-[10px] text-slate-400">{formatTimestamp(item.tested_at)}</span>}
+                                  </>
+                                ) : (
+                                  <span className="text-xs text-slate-400">No tester assigned</span>
+                                )}
+                                <button onClick={() => { setTesterEditId(item.id); setTesterName(item.tester_name || ""); }} className="ml-auto p-1 rounded hover:bg-slate-200 text-slate-400 hover:text-slate-600" data-testid={`uat-tester-edit-${item.id}`}>
+                                  <Pencil className="w-3 h-3" />
+                                </button>
+                              </div>
+                            )}
                           </div>
-                        )}
-                        {showImages[item.id] && (item.images || []).length === 0 && (
-                          <p className="mt-2 text-xs text-slate-400">No attachments yet</p>
-                        )}
-                      </div>
 
-                      <div className="flex items-center gap-2">
-                        <button onClick={() => { setEditingId(item.id); setEditData({}); }} className="p-1.5 rounded hover:bg-slate-100 text-slate-300 hover:text-slate-600"><Pencil className="w-3.5 h-3.5" /></button>
-                        <button onClick={() => deleteItem(item.id)} className="p-1.5 rounded hover:bg-red-50 text-slate-300 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>
-                      </div>
+                          {/* Images Section */}
+                          <div className="mb-3 py-2 px-3 rounded-lg bg-slate-50 border border-slate-100 ml-6">
+                            <div className="flex items-center justify-between">
+                              <button
+                                onClick={() => toggleImages(item.id)}
+                                className="flex items-center gap-2 text-xs font-medium text-slate-500 hover:text-slate-700 transition-colors"
+                              >
+                                <Images className="w-3.5 h-3.5" />
+                                <span>Attachments {(item.images || []).length > 0 ? `(${item.images.length})` : ""}</span>
+                                {showImages[item.id] ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
+                              </button>
+                              <label className="cursor-pointer">
+                                <input
+                                  type="file"
+                                  accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.gif,.bmp,.tiff,.tif,.webp,.svg,.heic,.heif"
+                                  className="hidden"
+                                  ref={(el) => (imageInputRefs.current[item.id] = el)}
+                                  onChange={(e) => uploadImage(item.id, e.target.files?.[0])}
+                                />
+                                <span className="flex items-center gap-1.5 text-xs font-medium text-purple-600 hover:text-purple-700">
+                                  {uploadingImage[item.id] ? <Loader2 className="w-3 h-3 animate-spin" /> : <ImagePlus className="w-3 h-3" />}
+                                  {uploadingImage[item.id] ? "Uploading..." : "Add"}
+                                </span>
+                              </label>
+                            </div>
+                            {showImages[item.id] && (item.images || []).length > 0 && (
+                              <div className="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                {(item.images || []).map((img, idx) => (
+                                  <div key={idx} className="relative group">
+                                    {img.format === 'pdf' || img.resource_type === 'raw' ? (
+                                      <div className="w-full h-20 flex flex-col items-center justify-center bg-white rounded border border-slate-200">
+                                        <span className="text-xl">📄</span>
+                                        <span className="text-[9px] text-slate-500">PDF</span>
+                                      </div>
+                                    ) : (
+                                      <img src={img.url} alt={`Attachment ${idx + 1}`} className="w-full h-20 object-cover rounded border border-slate-200" />
+                                    )}
+                                    <button
+                                      onClick={() => deleteImage(item.id, idx)}
+                                      className="absolute top-0.5 right-0.5 p-0.5 rounded bg-red-500 text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                                      title="Delete"
+                                    >
+                                      <Trash2 className="w-2.5 h-2.5" />
+                                    </button>
+                                    <a href={img.url} target="_blank" rel="noopener noreferrer" className="absolute bottom-0.5 left-0.5 text-[9px] bg-black/50 text-white px-1 rounded opacity-0 group-hover:opacity-100 transition-opacity">View</a>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                            {showImages[item.id] && (item.images || []).length === 0 && (
+                              <p className="mt-2 text-xs text-slate-400">No attachments yet</p>
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-2 pl-6">
+                            <button onClick={() => { setEditingId(item.id); setEditData({}); setExpandedIds((p) => ({ ...p, [item.id]: true })); }} className="p-1.5 rounded hover:bg-slate-100 text-slate-300 hover:text-slate-600" data-testid={`uat-edit-${item.id}`}><Pencil className="w-3.5 h-3.5" /></button>
+                            <button onClick={() => deleteItem(item.id)} className="p-1.5 rounded hover:bg-red-50 text-slate-300 hover:text-red-500" data-testid={`uat-delete-${item.id}`}><Trash2 className="w-3.5 h-3.5" /></button>
+                          </div>
+                        </div>
+                      )}
                     </>
                   )}
                 </CardContent>
