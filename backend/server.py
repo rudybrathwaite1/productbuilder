@@ -174,6 +174,7 @@ class RequirementUpdate(BaseModel):
     blocked_reason: Optional[str] = None
     assigned_to: Optional[str] = None
     order: Optional[int] = None
+    req_number: Optional[int] = None
     approved: Optional[bool] = None
     approved_by: Optional[str] = None
     approved_at: Optional[str] = None
@@ -566,13 +567,14 @@ async def reorder_requirements(data: dict):
     if not adjacent:
         return {"status": "no_change", "message": "Already at boundary"}
     
-    # Swap orders
+    # Swap both order and req_number so display numbers follow position
     adjacent_order = adjacent.get("order", 0)
-    await db.requirements.update_one({"id": req_id}, {"$set": {"order": adjacent_order}})
-    await db.requirements.update_one({"id": adjacent["id"]}, {"$set": {"order": current_order}})
+    current_req_number = current.get("req_number", 0)
+    adjacent_req_number = adjacent.get("req_number", 0)
+    await db.requirements.update_one({"id": req_id}, {"$set": {"order": adjacent_order, "req_number": adjacent_req_number}})
+    await db.requirements.update_one({"id": adjacent["id"]}, {"$set": {"order": current_order, "req_number": current_req_number}})
     
     return {"status": "reordered"}
-    return req
 
 @api_router.patch("/requirements/{rid}")
 async def update_requirement(rid: str, update: RequirementUpdate):
