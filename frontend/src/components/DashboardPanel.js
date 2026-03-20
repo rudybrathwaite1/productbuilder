@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
-import { BarChart3, AlertCircle, CheckCircle2, Users, MessageSquare, ThumbsUp, ThumbsDown, FlaskConical, Milestone } from "lucide-react";
+import { BarChart3, AlertCircle, CheckCircle2, Users, MessageSquare, ThumbsUp, ThumbsDown, FlaskConical, Milestone, Bell } from "lucide-react";
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -24,7 +24,7 @@ export const DashboardPanel = () => {
     { label: "Completed", value: `${data.milestones.completed}/${data.milestones.total}`, sub: "milestones", icon: Milestone, color: "#3B82F6", bg: "bg-blue-50" },
     { label: "In Progress", value: data.milestones.in_progress, sub: "milestones", icon: Milestone, color: "#22C55E", bg: "bg-green-50" },
     { label: "Delayed/At Risk", value: data.milestones.delayed, sub: "milestones", icon: Milestone, color: "#EF4444", bg: "bg-red-50" },
-    { label: "Feedback", value: data.feedback, icon: MessageSquare, color: "#64748B", bg: "bg-slate-100" },
+    { label: "Feedback", value: data.feedback.total, sub: data.feedback.needs_response > 0 ? `${data.feedback.needs_response} needs response` : null, icon: MessageSquare, color: "#64748B", bg: "bg-slate-100", alert: data.feedback.needs_response > 0 ? data.feedback.needs_response : 0 },
   ];
 
   const goPercent = data.gonogo.total > 0 ? Math.round((data.gonogo.go / data.gonogo.total) * 100) : 0;
@@ -41,12 +41,17 @@ export const DashboardPanel = () => {
         {cards.map((c) => {
           const Icon = c.icon;
           return (
-            <Card key={c.label} className="border border-slate-200 shadow-sm bg-white hover:shadow-md transition-all duration-300 hover:-translate-y-1">
+            <Card key={c.label} className="border border-slate-200 shadow-sm bg-white hover:shadow-md transition-all duration-300 hover:-translate-y-1 relative">
+              {c.alert > 0 && (
+                <div className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-red-500 text-white text-xs font-bold flex items-center justify-center shadow-md animate-pulse" data-testid="feedback-alert-badge">
+                  {c.alert}
+                </div>
+              )}
               <CardContent className="p-5 flex items-start justify-between">
                 <div>
                   <p className="text-sm text-slate-500 font-medium">{c.label}</p>
                   <p className="text-3xl font-bold text-slate-900 mt-1 font-['Outfit']">{c.value}</p>
-                  {c.sub && <p className="text-xs text-slate-400 mt-0.5">{c.sub}</p>}
+                  {c.sub && <p className={`text-xs mt-0.5 ${c.alert > 0 ? "text-red-500 font-semibold" : "text-slate-400"}`}>{c.sub}</p>}
                 </div>
                 <div className={`w-10 h-10 rounded-lg ${c.bg} flex items-center justify-center flex-shrink-0`}>
                   <Icon className="w-5 h-5" style={{ color: c.color }} />

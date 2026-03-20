@@ -68,6 +68,7 @@ class Feedback(BaseModel):
     comment: str
     timestamp: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     status: str = "Open"
+    needs_response: bool = False
 
 class FeedbackStatusUpdate(BaseModel):
     status: str
@@ -386,6 +387,7 @@ async def get_dashboard():
         db.uat.count_documents({"status": "Passed"}),
         db.stakeholders.count_documents({}),
         db.feedback.count_documents({}),
+        db.feedback.count_documents({"needs_response": True}),
         db.mappings.count_documents({"enhancement_status": {"$ne": "New Enhancement"}}),
         db.mappings.count_documents({"enhancement_status": "New Enhancement"}),
         db.milestones.count_documents({}),
@@ -395,7 +397,7 @@ async def get_dashboard():
         db.gonogo.find({}, {"_id": 0}).to_list(100),
     )
     
-    painpoints, pp_completed, reqs, reqs_completed, uat_total, uat_passed, stakeholders, feedback_total, asis_mappings, tobe_mappings, ms_total, ms_completed, ms_not_started, ms_delayed, votes = results
+    painpoints, pp_completed, reqs, reqs_completed, uat_total, uat_passed, stakeholders, feedback_total, feedback_needs_response, asis_mappings, tobe_mappings, ms_total, ms_completed, ms_not_started, ms_delayed, votes = results
     ms_in_progress = ms_total - ms_completed - ms_not_started
     go_count = sum(1 for v in votes if v.get("vote") == "Go")
     nogo_count = sum(1 for v in votes if v.get("vote") == "No Go")
@@ -404,7 +406,7 @@ async def get_dashboard():
         "requirements": {"total": reqs, "completed": reqs_completed},
         "uat": {"total": uat_total, "completed": uat_passed},
         "stakeholders": stakeholders,
-        "feedback": feedback_total,
+        "feedback": {"total": feedback_total, "needs_response": feedback_needs_response},
         "asis_mappings": asis_mappings,
         "tobe_mappings": tobe_mappings,
         "milestones": {"total": ms_total, "completed": ms_completed, "in_progress": ms_in_progress, "delayed": ms_delayed, "not_started": ms_not_started},
@@ -437,6 +439,7 @@ class FeedbackUpdate(BaseModel):
     category: Optional[str] = None
     comment: Optional[str] = None
     status: Optional[str] = None
+    needs_response: Optional[bool] = None
 
 class ReplyCreate(BaseModel):
     author_name: str

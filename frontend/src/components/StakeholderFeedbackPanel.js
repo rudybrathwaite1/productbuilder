@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { Send, MessageSquare, RefreshCw, Pencil, Trash2, X, Check, Reply, CornerDownRight, AlertCircle } from "lucide-react";
+import { Send, MessageSquare, RefreshCw, Pencil, Trash2, X, Check, Reply, CornerDownRight, AlertCircle, Bell } from "lucide-react";
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -78,6 +78,10 @@ const FeedbackCard = ({ item, stakeholders, onRefresh }) => {
     try { await axios.patch(`${API}/feedback/${item.id}/status`, { status: statusCycle[item.status] }); onRefresh(); } catch (e) { console.error(e); }
   };
 
+  const toggleNeedsResponse = async () => {
+    try { await axios.patch(`${API}/feedback/${item.id}`, { needs_response: !item.needs_response }); onRefresh(); } catch (e) { console.error(e); }
+  };
+
   const submitReply = async () => {
     if (!replyAuthor || !replyComment.trim()) return;
     setReplySubmitting(true);
@@ -96,7 +100,7 @@ const FeedbackCard = ({ item, stakeholders, onRefresh }) => {
   };
 
   return (
-    <Card className="border border-slate-200 shadow-sm bg-white hover:shadow-md transition-all duration-300" data-testid={`feedback-card-${item.id}`}>
+    <Card className={`border shadow-sm bg-white hover:shadow-md transition-all duration-300 ${item.needs_response ? "border-red-300 border-l-4 border-l-red-500" : "border-slate-200"}`} data-testid={`feedback-card-${item.id}`}>
       <CardContent className="p-5">
         {editingId === item.id ? (
           <div className="space-y-3" data-testid={`feedback-edit-form-${item.id}`}>
@@ -140,6 +144,12 @@ const FeedbackCard = ({ item, stakeholders, onRefresh }) => {
                 <Badge className={`${catColor.bg} ${catColor.text} ${catColor.border} border text-xs`}>{item.category}</Badge>
               </div>
               <div className="flex items-center gap-2">
+                <button onClick={toggleNeedsResponse}
+                  className={`p-1.5 rounded-md transition-all ${item.needs_response ? "text-red-500 bg-red-50 hover:bg-red-100" : "text-slate-400 hover:text-amber-600 hover:bg-amber-50"}`}
+                  title={item.needs_response ? "Marked as needs response — click to clear" : "Mark as needs response"}
+                  data-testid={`feedback-needs-response-${item.id}`}>
+                  <Bell className="w-3.5 h-3.5" />
+                </button>
                 <button onClick={startEdit} className="p-1.5 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all" data-testid={`feedback-edit-btn-${item.id}`}>
                   <Pencil className="w-3.5 h-3.5" />
                 </button>
