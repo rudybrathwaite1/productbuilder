@@ -6,7 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2, RefreshCw, Pencil, X, Check, FlaskConical, Loader2, UserCheck, ImagePlus, Images, ChevronDown, ChevronRight, ChevronUp } from "lucide-react";
+import { Plus, Trash2, RefreshCw, Pencil, X, Check, FlaskConical, Loader2, UserCheck, ImagePlus, Images, ChevronDown, ChevronRight, ChevronUp, CalendarDays } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { format, parseISO } from "date-fns";
 import axios from "axios";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -31,7 +34,7 @@ export const UATPanel = () => {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [editData, setEditData] = useState({});
-  const [formData, setFormData] = useState({ title: "", what_testing: "", how_to_test: "", expected_result: "", priority: "P1", assigned_to: "" });
+  const [formData, setFormData] = useState({ title: "", what_testing: "", how_to_test: "", expected_result: "", priority: "P1", assigned_to: [], due_date: "" });
   const [submitting, setSubmitting] = useState(false);
   const [filterStatus, setFilterStatus] = useState(null);
   const [testerEditId, setTesterEditId] = useState(null);
@@ -61,7 +64,7 @@ export const UATPanel = () => {
     try {
       const r = await axios.post(`${API}/uat`, { ...formData, product_id: productId });
       setItems((p) => [...p, r.data]);
-      setFormData({ title: "", what_testing: "", how_to_test: "", expected_result: "", priority: "P1", assigned_to: "" });
+      setFormData({ title: "", what_testing: "", how_to_test: "", expected_result: "", priority: "P1", assigned_to: [], due_date: "" });
       setShowForm(false);
     } catch (e) { console.error(e); }
     setSubmitting(false);
@@ -189,15 +192,50 @@ export const UATPanel = () => {
                       </div>
                       <div className="flex items-center gap-3">
                         <Select value={editData.priority ?? item.priority} onValueChange={(val) => setEditData((p) => ({ ...p, priority: val }))}><SelectTrigger className="w-32 h-8 text-xs"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="P0">P0</SelectItem><SelectItem value="P1">P1</SelectItem><SelectItem value="P2">P2</SelectItem><SelectItem value="P3">P3</SelectItem></SelectContent></Select>
-                        <select value={editData.assigned_to ?? item.assigned_to ?? ""} onChange={(e) => setEditData((p) => ({ ...p, assigned_to: e.target.value }))} className="h-8 px-2 rounded-md text-xs font-medium border border-slate-200 bg-white text-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/30 cursor-pointer w-48" data-testid={`uat-edit-assigned-${item.id}`}>
-                          <option value="">Assigned to...</option>
-                          {stakeholders.map((s) => (<option key={s.id} value={s.name}>{s.name}</option>))}
+                        <select value="" onChange={(e) => {
+                            const val = e.target.value;
+                            if (!val) return;
+                            const current = editData.assigned_to ?? (Array.isArray(item.assigned_to) ? item.assigned_to : item.assigned_to ? [item.assigned_to] : []);
+                            if (!current.includes(val)) {
+                              setEditData((p) => ({ ...p, assigned_to: [...current, val] }));
+                            }
+                          }} className="h-8 px-2 rounded-md text-xs font-medium border border-slate-200 bg-white text-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/30 cursor-pointer w-48" data-testid={`uat-edit-assigned-${item.id}`}>
+                          <option value="">Add assignee...</option>
+                          {stakeholders.filter(s => {
+                            const current = editData.assigned_to ?? (Array.isArray(item.assigned_to) ? item.assigned_to : item.assigned_to ? [item.assigned_to] : []);
+                            return !current.includes(s.name);
+                          }).map((s) => (<option key={s.id} value={s.name}>{s.name}</option>))}
                         </select>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <button className="h-8 px-3 rounded-md text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 flex items-center gap-2" data-testid={`uat-edit-duedate-${item.id}`}>
+                              <CalendarDays className="w-3.5 h-3.5 text-slate-400" />
+                              {(editData.due_date ?? item.due_date) ? (() => { try { return format(parseISO(editData.due_date ?? item.due_date), "MMM d, yyyy"); } catch { return editData.due_date ?? item.due_date; } })() : "Set due date"}
+                            </button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar mode="single" selected={(() => { try { return (editData.due_date ?? item.due_date) ? parseISO(editData.due_date ?? item.due_date) : undefined; } catch { return undefined; } })()} onSelect={(date) => setEditData((p) => ({ ...p, due_date: date ? format(date, "yyyy-MM-dd") : "" }))} />
+                          </PopoverContent>
+                        </Popover>
                         <div className="flex gap-1 ml-auto">
                           <Button size="sm" onClick={() => saveEdit(item)} className="h-7 bg-green-600 hover:bg-green-700 text-white text-xs"><Check className="w-3.5 h-3.5 mr-1" />Save</Button>
                           <Button size="sm" variant="outline" onClick={() => setEditingId(null)} className="h-7 text-xs"><X className="w-3.5 h-3.5 mr-1" />Cancel</Button>
                         </div>
                       </div>
+                      {/* Assigned chips in edit */}
+                      {(editData.assigned_to ?? (Array.isArray(item.assigned_to) ? item.assigned_to : item.assigned_to ? [item.assigned_to] : [])).length > 0 && (
+                        <div className="flex items-center gap-1 flex-wrap">
+                          {(editData.assigned_to ?? (Array.isArray(item.assigned_to) ? item.assigned_to : item.assigned_to ? [item.assigned_to] : [])).map((name, i) => (
+                            <span key={i} className="inline-flex items-center gap-1 bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full text-[11px] font-medium border border-purple-200">
+                              {name}
+                              <button onClick={() => {
+                                const current = editData.assigned_to ?? (Array.isArray(item.assigned_to) ? item.assigned_to : item.assigned_to ? [item.assigned_to] : []);
+                                setEditData((p) => ({ ...p, assigned_to: current.filter(n => n !== name) }));
+                              }} className="hover:text-red-500 transition-colors"><X className="w-3 h-3" /></button>
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <>
@@ -221,7 +259,17 @@ export const UATPanel = () => {
                             {item.title}
                           </h3>
                           <Badge className={`${pCfg.badge} border text-[11px] font-semibold hover:opacity-90`}>{item.priority}</Badge>
-                          {item.assigned_to && <span className="text-[11px] text-slate-400 font-medium">&rarr; {item.assigned_to}</span>}
+                          {item.assigned_to && (Array.isArray(item.assigned_to) ? item.assigned_to.length > 0 : !!item.assigned_to) && (
+                            <span className="text-[11px] text-slate-400 font-medium">
+                              &rarr; {Array.isArray(item.assigned_to) ? item.assigned_to.join(", ") : item.assigned_to}
+                            </span>
+                          )}
+                          {item.due_date && (
+                            <span className="text-[11px] text-slate-400 font-medium flex items-center gap-1">
+                              <CalendarDays className="w-3 h-3" />
+                              {(() => { try { return format(parseISO(item.due_date), "MMM d"); } catch { return item.due_date; } })()}
+                            </span>
+                          )}
                         </div>
                         <div className="flex items-center gap-1.5 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
                           <button onClick={() => cycleStatus(item)} className={`status-badge px-3 py-1 rounded-full text-xs font-semibold ${sCfg.badge} border flex items-center gap-1.5 hover:opacity-80`} data-testid={`uat-status-${item.id}`}><RefreshCw className="w-3 h-3" />{item.status}</button>
@@ -352,11 +400,38 @@ export const UATPanel = () => {
               </div>
               <div className="flex items-center gap-3">
                 <Select value={formData.priority} onValueChange={(val) => setFormData((p) => ({ ...p, priority: val }))}><SelectTrigger className="w-40 h-9" data-testid="uat-priority-select"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="P0">P0 - Critical</SelectItem><SelectItem value="P1">P1 - High</SelectItem><SelectItem value="P2">P2 - Medium</SelectItem><SelectItem value="P3">P3 - Low</SelectItem></SelectContent></Select>
-                <select value={formData.assigned_to} onChange={(e) => setFormData((p) => ({ ...p, assigned_to: e.target.value }))} className="h-9 px-3 rounded-md text-sm border border-slate-200 bg-white text-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/30 cursor-pointer w-48" data-testid="uat-assigned-input">
-                  <option value="">Assigned to...</option>
-                  {stakeholders.map((s) => (<option key={s.id} value={s.name}>{s.name}</option>))}
+                <select value="" onChange={(e) => {
+                    const val = e.target.value;
+                    if (!val) return;
+                    if (!formData.assigned_to.includes(val)) {
+                      setFormData((p) => ({ ...p, assigned_to: [...p.assigned_to, val] }));
+                    }
+                  }} className="h-9 px-3 rounded-md text-sm border border-slate-200 bg-white text-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/30 cursor-pointer w-48" data-testid="uat-assigned-input">
+                  <option value="">Add assignee...</option>
+                  {stakeholders.filter(s => !formData.assigned_to.includes(s.name)).map((s) => (<option key={s.id} value={s.name}>{s.name}</option>))}
                 </select>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <button className="h-9 px-3 rounded-md text-sm border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 flex items-center gap-2" data-testid="uat-duedate-input">
+                      <CalendarDays className="w-4 h-4 text-slate-400" />
+                      {formData.due_date ? (() => { try { return format(parseISO(formData.due_date), "MMM d, yyyy"); } catch { return formData.due_date; } })() : "Set due date"}
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar mode="single" selected={(() => { try { return formData.due_date ? parseISO(formData.due_date) : undefined; } catch { return undefined; } })()} onSelect={(date) => setFormData((p) => ({ ...p, due_date: date ? format(date, "yyyy-MM-dd") : "" }))} />
+                  </PopoverContent>
+                </Popover>
               </div>
+              {formData.assigned_to.length > 0 && (
+                <div className="flex items-center gap-1 flex-wrap">
+                  {formData.assigned_to.map((name, i) => (
+                    <span key={i} className="inline-flex items-center gap-1 bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full text-xs font-medium border border-purple-200">
+                      {name}
+                      <button onClick={() => setFormData((p) => ({ ...p, assigned_to: p.assigned_to.filter(n => n !== name) }))} className="hover:text-red-500 transition-colors"><X className="w-3 h-3" /></button>
+                    </span>
+                  ))}
+                </div>
+              )}
               <div className="flex gap-2">
                 <Button onClick={addItem} disabled={submitting || !formData.title.trim()} className="bg-[#0F172A] hover:bg-slate-800 text-white" data-testid="uat-submit-btn"><Plus className="w-4 h-4 mr-2" />{submitting ? "Adding..." : "Add UAT Item"}</Button>
                 <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>

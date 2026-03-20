@@ -18,6 +18,7 @@ import { StakeholderFeedbackPanel } from "@/components/StakeholderFeedbackPanel"
 import { QuadChartPanel } from "@/components/QuadChartPanel";
 import { AdminPanel } from "@/components/AdminPanel";
 import { MyProductsPanel } from "@/components/MyProductsPanel";
+import { CalendarPanel } from "@/components/CalendarPanel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FileDown, FileText, X, Lock, Loader2 } from "lucide-react";
@@ -39,6 +40,7 @@ const panels = {
   quadchart: QuadChartPanel,
   admin: AdminPanel,
   myproducts: MyProductsPanel,
+  calendar: CalendarPanel,
 };
 
 const LoginPage = () => {
@@ -117,7 +119,7 @@ function MainApp() {
 
   const handleNavigate = (panel) => {
     // If navigating to a product-specific panel without a selected product, redirect to myproducts
-    if (panel !== 'myproducts' && panel !== 'admin' && !selectedProduct) {
+    if (panel !== 'myproducts' && panel !== 'admin' && panel !== 'calendar' && !selectedProduct) {
       setActivePanel('myproducts');
       return;
     }
