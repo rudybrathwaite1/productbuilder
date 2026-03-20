@@ -3,7 +3,7 @@ import sys
 from datetime import datetime
 
 class ProductBuilderAPITester:
-    def __init__(self, base_url="https://fb27f3b4-bd57-498e-8de0-d102c5773493.preview.emergentagent.com"):
+    def __init__(self, base_url="https://task-calendar-system.preview.emergentagent.com"):
         self.base_url = base_url
         self.token = None
         self.tests_run = 0

@@ -229,6 +229,8 @@ class PainPointCreate(BaseModel):
     title: str
     description: str
     product_id: str = ""
+    due_date: str = ""
+    assigned_to: List[str] = Field(default_factory=list)
 
 class PainPoint(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -238,19 +240,24 @@ class PainPoint(BaseModel):
     description: str
     status: str = "Solution Out of Scope"
     order: int = 0
+    due_date: str = ""
+    assigned_to: List[str] = Field(default_factory=list)
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 class PainPointUpdate(BaseModel):
     title: Optional[str] = None
     description: Optional[str] = None
     status: Optional[str] = None
+    due_date: Optional[str] = None
+    assigned_to: Optional[List[str]] = None
 
 class RequirementCreate(BaseModel):
     title: str
     description: str = ""
     priority: str = "P1"
-    assigned_to: str = ""
+    assigned_to: List[str] = Field(default_factory=list)
     product_id: str = ""
+    due_date: str = ""
 
 class Requirement(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -263,7 +270,8 @@ class Requirement(BaseModel):
     priority: str = "P1"
     status: str = "Not Started"
     blocked_reason: str = ""
-    assigned_to: str = ""
+    assigned_to: List[str] = Field(default_factory=list)
+    due_date: str = ""
     approved: bool = False
     approved_by: str = ""
     approved_at: str = ""
@@ -276,7 +284,8 @@ class RequirementUpdate(BaseModel):
     priority: Optional[str] = None
     status: Optional[str] = None
     blocked_reason: Optional[str] = None
-    assigned_to: Optional[str] = None
+    assigned_to: Optional[List[str]] = None
+    due_date: Optional[str] = None
     order: Optional[int] = None
     req_number: Optional[int] = None
     approved: Optional[bool] = None
@@ -325,8 +334,9 @@ class UATItemCreate(BaseModel):
     how_to_test: str = ""
     expected_result: str = ""
     priority: str = "P1"
-    assigned_to: str = ""
+    assigned_to: List[str] = Field(default_factory=list)
     product_id: str = ""
+    due_date: str = ""
 
 class UATItem(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -341,7 +351,8 @@ class UATItem(BaseModel):
     priority: str = "P1"
     status: str = "Not Started"
     order: int = 0
-    assigned_to: str = ""
+    assigned_to: List[str] = Field(default_factory=list)
+    due_date: str = ""
     tester_name: str = ""
     tested_at: str = ""
     images: List[dict] = Field(default_factory=list)
@@ -357,7 +368,8 @@ class UATItemUpdate(BaseModel):
     status: Optional[str] = None
     order: Optional[int] = None
     uat_number: Optional[int] = None
-    assigned_to: Optional[str] = None
+    assigned_to: Optional[List[str]] = None
+    due_date: Optional[str] = None
     tester_name: Optional[str] = None
     tested_at: Optional[str] = None
     images: Optional[List[dict]] = None
