@@ -1,56 +1,75 @@
-# Prospect Consent Project - PRD
+# Product Builder - PRD
 
 ## Original Problem Statement
-Clone and import the Prospect Consent Project from GitHub repository https://github.com/rudybrathwaite1/productbuilder. User requested to import as-is with a fresh empty database.
+Multi-product management application with user authentication, admin panel, and role-based access control. Users can work on multiple products and toggle between them.
 
 ## Architecture
 - **Frontend**: React + TailwindCSS + Shadcn/UI (port 3000)
 - **Backend**: FastAPI + Motor (async MongoDB) (port 8001)
-- **Database**: MongoDB (fresh empty database)
-- **File Storage**: Cloudinary integration available
+- **Database**: MongoDB
+- **Authentication**: JWT tokens (24-hour expiration)
 
-## Core Features (Imported)
-- User Authentication (hardcoded credentials: 2026Consent / Consent2026USA)
-- Dashboard with project statistics
-- Stakeholder Management (Business & IT types)
-- Requirements Tracking (with comments, file attachments, status tracking)
-- UAT Test Case Management (3-column layout)
-- Pain Points Tracking
-- Milestones Management
-- Go/No-Go Voting
-- Stakeholder Communications/Feedback
-- Interactive Quad Chart with PowerPoint export
-- Field Mapping (As-Is and To-Be)
-- Experience Model (Process Flow) diagrams
-- PRD Export (PDF/Word)
+## User Roles
+1. **Admin** - Full access to all products, can manage users and products
+2. **Product Manager** - Can manage assigned products
+3. **Team Member (Business)** - Access to assigned products
+4. **Team Member (IT)** - Access to assigned products
+
+## Core Features
+- **JWT Authentication** - Secure login with token-based auth
+- **Admin Panel** - Create/edit/delete users and products
+- **User Assignment** - Assign users to specific products
+- **My Products** - View and select assigned products
+- **Product Context** - All data scoped to selected product
+- **Full Product Lifecycle** - Dashboard, Milestones, Stakeholders, Requirements, UAT, etc.
+
+## Admin Credentials
+- **Username**: admin
+- **Password**: Password123!
 
 ## What's Been Implemented (March 20, 2026)
-- [x] Cloned repository from GitHub
-- [x] Updated frontend environment configuration
-- [x] Installed all dependencies (Python/Node)
-- [x] Started backend and frontend services
-- [x] Verified fresh empty MongoDB database
-- [x] Tested login, navigation, and API endpoints
-- [x] All CRUD operations verified working
+- [x] JWT-based authentication system
+- [x] Admin user auto-creation on startup
+- [x] Admin Panel with Users and Products tabs
+- [x] User CRUD operations (create, edit, delete)
+- [x] Product CRUD operations (create, edit, delete)
+- [x] User-product assignment management
+- [x] My Products page with product cards
+- [x] Product selection and context management
+- [x] Dynamic sidebar (shows product menu when product selected)
+- [x] Role-based access control (admin sees all products)
+- [x] Sign out functionality
+- [x] Removed old hardcoded login
 
-## User Personas
-1. **Project Manager** - Uses dashboard, milestones, and quad chart
-2. **Business Stakeholder** - Provides feedback, votes Go/No-Go
-3. **IT Stakeholder** - Reviews requirements, UAT, field mappings
-4. **Compliance Officer** - Tracks pain points and requirements
+## API Endpoints (New)
+- POST /api/auth/login - User login
+- GET /api/auth/me - Get current user
+- GET /api/admin/users - List all users (admin only)
+- POST /api/admin/users - Create user
+- PATCH /api/admin/users/{id} - Update user
+- DELETE /api/admin/users/{id} - Delete user
+- GET /api/admin/products - List all products (admin only)
+- POST /api/admin/products - Create product
+- PATCH /api/admin/products/{id} - Update product
+- DELETE /api/admin/products/{id} - Delete product
+- GET /api/admin/products/{id}/users - Get assigned users
+- POST /api/admin/products/{id}/users - Assign user
+- DELETE /api/admin/products/{id}/users/{user_id} - Remove user
+- GET /api/my-products - Get user's assigned products
 
 ## Key Files
-- `/app/backend/server.py` - All backend API logic
-- `/app/frontend/src/App.js` - Main React component with routing
-- `/app/frontend/src/components/` - All panel components
+- `/app/backend/server.py` - All backend API logic with auth
+- `/app/frontend/src/contexts/AuthContext.js` - Auth state management
+- `/app/frontend/src/components/AdminPanel.js` - Admin panel UI
+- `/app/frontend/src/components/MyProductsPanel.js` - Product selection UI
+- `/app/frontend/src/components/Sidebar.js` - Dynamic navigation
 
 ## Backlog
-- **P0**: None (app functioning as imported)
-- **P1**: Cloudinary configuration (user needs to provide credentials)
-- **P2**: Database seeding if needed
-- **P3**: Refactor server.py into separate route modules
+- **P1**: Connect product_id to all data (requirements, stakeholders, etc.)
+- **P2**: Add role-based permissions per product
+- **P3**: Activity logging and audit trail
 
 ## Next Tasks
-- Configure Cloudinary credentials if file upload needed
-- Add stakeholders, requirements, milestones as needed
-- Customize project goal and overview content
+- Scope existing data endpoints by product_id
+- Add user invitation via email
+- Dashboard per-product statistics
