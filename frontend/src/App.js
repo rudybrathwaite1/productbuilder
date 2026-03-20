@@ -19,6 +19,7 @@ import { QuadChartPanel } from "@/components/QuadChartPanel";
 import { AdminPanel } from "@/components/AdminPanel";
 import { MyProductsPanel } from "@/components/MyProductsPanel";
 import { CalendarPanel } from "@/components/CalendarPanel";
+import { AppHeader } from "@/components/AppHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FileDown, FileText, X, Lock, Loader2 } from "lucide-react";
@@ -149,6 +150,7 @@ function MainApp() {
         user={user}
       />
       <main className={`flex-1 bg-[#F8FAFC] min-h-screen transition-all duration-300 ${collapsed ? "ml-16" : "ml-64"}`}>
+        <AppHeader onNavigate={handleNavigate} />
         <div key={activePanel} className="panel-enter p-8 md:p-12 max-w-7xl">
           <ActiveComponent {...componentProps} />
         </div>

@@ -144,6 +144,21 @@ class UserProductAssignment(BaseModel):
     user_id: str
     product_id: str
 
+# ─── Notification Model ───
+
+class Notification(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str  # recipient user ID
+    type: str = "assignment"  # assignment, deadline, info
+    title: str
+    message: str
+    product_id: str = ""
+    product_name: str = ""
+    link_panel: str = ""  # e.g. "tobe-enhancements", "uat", "calendar"
+    is_read: bool = False
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
 # ─── Models ───
 
 class FeedbackCreate(BaseModel):
@@ -1154,6 +1169,14 @@ async def create_requirement(data: RequirementCreate):
     next_order = (last_order.get("order", 0) if last_order else 0) + 1
     req = Requirement(req_number=next_number, order=next_order, **data.model_dump())
     await db.requirements.insert_one(req.model_dump())
+    # Notify assigned users
+    if data.assigned_to:
+        await create_notification_for_users(
+            data.assigned_to, "assignment",
+            "New Requirement Assigned",
+            f'You were assigned to requirement "{data.title}"' + (f' (due {data.due_date})' if data.due_date else ''),
+            product_id=data.product_id, link_panel="tobe-enhancements"
+        )
     return req
 
 @api_router.post("/requirements/reorder")
@@ -1203,9 +1226,25 @@ async def update_requirement(rid: str, update: RequirementUpdate):
     d = {k: v for k, v in update.model_dump().items() if v is not None}
     if not d:
         raise HTTPException(status_code=400, detail="No fields")
+    # Get old data to check for new assignees
+    old = await db.requirements.find_one({"id": rid}, {"_id": 0})
     result = await db.requirements.find_one_and_update({"id": rid}, {"$set": d}, return_document=True, projection={"_id": 0})
     if not result:
         raise HTTPException(status_code=404, detail="Not found")
+    # Notify newly assigned users
+    if "assigned_to" in d and old:
+        old_assigned = set(old.get("assigned_to", []) if isinstance(old.get("assigned_to"), list) else [old.get("assigned_to", "")] if old.get("assigned_to") else [])
+        new_assigned = set(d["assigned_to"]) if isinstance(d["assigned_to"], list) else {d["assigned_to"]} if d["assigned_to"] else set()
+        newly_added = new_assigned - old_assigned
+        if newly_added:
+            title_text = result.get("title", "a requirement")
+            due_text = f' (due {result.get("due_date")})' if result.get("due_date") else ""
+            await create_notification_for_users(
+                list(newly_added), "assignment",
+                "Requirement Assigned",
+                f'You were assigned to requirement "{title_text}"{due_text}',
+                product_id=result.get("product_id", ""), link_panel="tobe-enhancements"
+            )
     return result
 
 @api_router.delete("/requirements/{rid}")
@@ -1298,6 +1337,14 @@ async def create_uat(data: UATItemCreate):
     next_number = (last_num.get("uat_number", 0) if last_num else 0) + 1
     item = UATItem(order=next_order, uat_number=next_number, **data.model_dump())
     await db.uat.insert_one(item.model_dump())
+    # Notify assigned users
+    if data.assigned_to:
+        await create_notification_for_users(
+            data.assigned_to, "assignment",
+            "New UAT Item Assigned",
+            f'You were assigned to UAT item "{data.title}"' + (f' (due {data.due_date})' if data.due_date else ''),
+            product_id=data.product_id, link_panel="uat"
+        )
     return item
 
 @api_router.post("/uat/reorder")
@@ -1338,9 +1385,24 @@ async def update_uat(uid: str, update: UATItemUpdate):
         raise HTTPException(status_code=400, detail="No fields")
     if "tester_name" in d and d["tester_name"]:
         d["tested_at"] = datetime.now(timezone.utc).isoformat()
+    old = await db.uat.find_one({"id": uid}, {"_id": 0})
     result = await db.uat.find_one_and_update({"id": uid}, {"$set": d}, return_document=True, projection={"_id": 0})
     if not result:
         raise HTTPException(status_code=404, detail="Not found")
+    # Notify newly assigned users
+    if "assigned_to" in d and old:
+        old_assigned = set(old.get("assigned_to", []) if isinstance(old.get("assigned_to"), list) else [old.get("assigned_to", "")] if old.get("assigned_to") else [])
+        new_assigned = set(d["assigned_to"]) if isinstance(d["assigned_to"], list) else {d["assigned_to"]} if d["assigned_to"] else set()
+        newly_added = new_assigned - old_assigned
+        if newly_added:
+            title_text = result.get("title", "a UAT item")
+            due_text = f' (due {result.get("due_date")})' if result.get("due_date") else ""
+            await create_notification_for_users(
+                list(newly_added), "assignment",
+                "UAT Item Assigned",
+                f'You were assigned to UAT item "{title_text}"{due_text}',
+                product_id=result.get("product_id", ""), link_panel="uat"
+            )
     return result
 
 @api_router.delete("/uat/{uid}")
@@ -1853,6 +1915,80 @@ async def export_word():
     doc.save(buf)
     buf.seek(0)
     return StreamingResponse(buf, media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document", headers={"Content-Disposition": "attachment; filename=Product_Builder_PRD.docx"})
+
+# ─── Notification Helper ───
+
+async def create_notification_for_users(user_names: list, notification_type: str, title: str, message: str, product_id: str = "", link_panel: str = ""):
+    """Create notifications for users by their display name."""
+    if not user_names:
+        return
+    product_name = ""
+    if product_id:
+        prod = await db.products.find_one({"id": product_id}, {"_id": 0})
+        if prod:
+            product_name = prod.get("name", "")
+    
+    # Find user IDs by name
+    for name in user_names:
+        user_doc = await db.users.find_one({"name": name}, {"_id": 0})
+        if user_doc:
+            notif = Notification(
+                user_id=user_doc["id"],
+                type=notification_type,
+                title=title,
+                message=message,
+                product_id=product_id,
+                product_name=product_name,
+                link_panel=link_panel,
+            )
+            await db.notifications.insert_one(notif.model_dump())
+
+
+# ─── Notification Endpoints ───
+
+@api_router.get("/notifications")
+async def get_notifications(user: dict = Depends(get_current_user)):
+    """Get notifications for the current user."""
+    notifs = await db.notifications.find(
+        {"user_id": user["id"]},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(50)
+    return notifs
+
+@api_router.get("/notifications/unread-count")
+async def get_unread_count(user: dict = Depends(get_current_user)):
+    """Get count of unread notifications."""
+    count = await db.notifications.count_documents({"user_id": user["id"], "is_read": False})
+    return {"count": count}
+
+@api_router.patch("/notifications/{nid}/read")
+async def mark_notification_read(nid: str, user: dict = Depends(get_current_user)):
+    """Mark a single notification as read."""
+    result = await db.notifications.update_one(
+        {"id": nid, "user_id": user["id"]},
+        {"$set": {"is_read": True}}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Notification not found")
+    return {"status": "read"}
+
+@api_router.post("/notifications/mark-all-read")
+async def mark_all_read(user: dict = Depends(get_current_user)):
+    """Mark all notifications as read for the current user."""
+    await db.notifications.update_many(
+        {"user_id": user["id"], "is_read": False},
+        {"$set": {"is_read": True}}
+    )
+    return {"status": "all_read"}
+
+@api_router.delete("/notifications/{nid}")
+async def delete_notification(nid: str, user: dict = Depends(get_current_user)):
+    """Delete a notification."""
+    result = await db.notifications.delete_one({"id": nid, "user_id": user["id"]})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Notification not found")
+    return {"status": "deleted"}
+
 
 # ─── Calendar Endpoints ───
 

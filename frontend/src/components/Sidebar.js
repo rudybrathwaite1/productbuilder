@@ -6,6 +6,8 @@ import { useAuth } from "@/contexts/AuthContext";
 const productNavItems = [
   { id: "overview", label: "Overview", icon: Eye },
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { id: "calendar", label: "My Calendar", icon: CalendarDays },
+  { id: "feedback", label: "Communications", icon: MessageSquare },
   { id: "milestones", label: "Milestones", icon: Milestone },
   { id: "stakeholders", label: "Stakeholders", icon: Users },
   { id: "painpoints", label: "Pain Points", icon: AlertTriangle },
@@ -15,7 +17,6 @@ const productNavItems = [
   { id: "tobe-enhancements", label: "Requirements", icon: Sparkles },
   { id: "uat", label: "UAT", icon: FlaskConical },
   { id: "gonogo", label: "Go / No-Go", icon: ShieldCheck },
-  { id: "feedback", label: "Communications", icon: MessageSquare },
 ];
 
 export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle, selectedProduct, isAdmin, user }) => {
@@ -143,6 +144,16 @@ export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle
       {/* Nav items */}
       <ScrollArea className="flex-1 py-2">
         <nav className={`flex flex-col gap-0.5 ${collapsed ? "px-2" : "px-3"}`} data-testid="sidebar-nav">
+          {/* Calendar - always visible */}
+          {!selectedProduct && (
+            <button onClick={() => onNavigate('calendar')} data-testid="nav-calendar" title={collapsed ? "My Calendar" : undefined}
+              className={`flex items-center ${collapsed ? "justify-center" : "gap-3"} ${collapsed ? "px-0 py-2.5" : "px-3 py-2.5"} text-sm font-medium rounded-lg transition-all duration-200 w-full text-left
+                ${activePanel === 'calendar' ? "bg-slate-800 text-white shadow-sm ring-1 ring-slate-700" : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"}`}>
+              <CalendarDays className="w-[18px] h-[18px] flex-shrink-0" />
+              {!collapsed && <span className="truncate">My Calendar</span>}
+            </button>
+          )}
+
           {/* Product-specific nav items - Only when a product is selected */}
           {selectedProduct && productNavItems.map((item) => {
             const Icon = item.icon;
@@ -188,17 +199,6 @@ export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle
                 <span>My Products</span>
               </button>
 
-              {/* My Calendar */}
-              <button 
-                onClick={() => handleMenuItemClick('calendar')} 
-                data-testid="nav-calendar"
-                className={`flex items-center gap-3 w-full px-4 py-3 text-sm font-medium transition-colors
-                  ${activePanel === 'calendar' ? "bg-[#00D4C8]/20 text-[#00D4C8]" : "text-slate-300 hover:bg-slate-700/50 hover:text-white"}`}
-              >
-                <CalendarDays className="w-4 h-4" />
-                <span>My Calendar</span>
-              </button>
-
               {/* Admin Panel - Only for admins */}
               {isAdmin && (
                 <button 
@@ -217,17 +217,6 @@ export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle
                 <>
                   {/* Divider */}
                   <div className="h-px bg-slate-600 mx-3 my-1" />
-                  
-                  {/* Master Calendar - Admin only */}
-                  <button 
-                    onClick={() => handleMenuItemClick('calendar')} 
-                    data-testid="nav-master-calendar"
-                    className={`flex items-center gap-3 w-full px-4 py-3 text-sm font-medium transition-colors
-                      ${activePanel === 'calendar' ? "bg-[#00D4C8]/20 text-[#00D4C8]" : "text-slate-300 hover:bg-slate-700/50 hover:text-white"}`}
-                  >
-                    <CalendarDays className="w-4 h-4" />
-                    <span>Master Calendar</span>
-                  </button>
 
                   {/* Quad Chart - Admin only */}
                   <button 
