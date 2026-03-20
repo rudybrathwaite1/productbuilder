@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Users, Package, Plus, Trash2, Edit2, UserPlus, X, Shield, Briefcase, User, Eye } from "lucide-react";
+import { Users, Package, Plus, Trash2, Edit2, UserPlus, X, Shield, Briefcase, User, Eye, FolderPlus } from "lucide-react";
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -33,10 +33,13 @@ export function AdminPanel() {
   const [showUserModal, setShowUserModal] = useState(false);
   const [showProductModal, setShowProductModal] = useState(false);
   const [showAssignModal, setShowAssignModal] = useState(false);
+  const [showUserProductsModal, setShowUserProductsModal] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [editingProduct, setEditingProduct] = useState(null);
   const [selectedProductForAssign, setSelectedProductForAssign] = useState(null);
+  const [selectedUserForProducts, setSelectedUserForProducts] = useState(null);
   const [assignedUsers, setAssignedUsers] = useState([]);
+  const [userAssignedProducts, setUserAssignedProducts] = useState([]);
   const [emulating, setEmulating] = useState(false);
 
   // Form states
@@ -171,6 +174,34 @@ export function AdminPanel() {
     }
   };
 
+  // Open modal to manage which products a user is assigned to
+  const openUserProductsModal = async (u) => {
+    setSelectedUserForProducts(u);
+    try {
+      const res = await axios.get(`${API_URL}/api/admin/users/${u.id}/products`);
+      setUserAssignedProducts(res.data.map(p => p.id));
+    } catch (error) {
+      console.error("Error fetching user products:", error);
+      setUserAssignedProducts([]);
+    }
+    setShowUserProductsModal(true);
+  };
+
+  const toggleUserProduct = async (productId) => {
+    const isAssigned = userAssignedProducts.includes(productId);
+    try {
+      if (isAssigned) {
+        await axios.delete(`${API_URL}/api/admin/products/${productId}/users/${selectedUserForProducts.id}`);
+        setUserAssignedProducts(prev => prev.filter(id => id !== productId));
+      } else {
+        await axios.post(`${API_URL}/api/admin/products/${productId}/users`, { user_id: selectedUserForProducts.id });
+        setUserAssignedProducts(prev => [...prev, productId]);
+      }
+    } catch (error) {
+      alert(error.response?.data?.detail || "Error updating assignment");
+    }
+  };
+
   if (loading) {
     return <div className="flex items-center justify-center h-64">Loading...</div>;
   }
@@ -222,6 +253,9 @@ export function AdminPanel() {
                           <Eye className="w-4 h-4" />
                         </Button>
                       )}
+                      <Button variant="ghost" size="sm" onClick={() => openUserProductsModal(u)} title="Assign to products" data-testid={`assign-products-${u.id}`}>
+                        <FolderPlus className="w-4 h-4" />
+                      </Button>
                       <Button variant="ghost" size="sm" onClick={() => openEditUser(u)} data-testid={`edit-user-${u.id}`}>
                         <Edit2 className="w-4 h-4" />
                       </Button>
@@ -391,6 +425,56 @@ export function AdminPanel() {
                   <p className="text-sm text-slate-500 text-center py-4">No users assigned yet</p>
                 )}
               </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* User Products Assignment Modal */}
+      <Dialog open={showUserProductsModal} onOpenChange={setShowUserProductsModal}>
+        <DialogContent className="max-w-lg" data-testid="user-products-modal">
+          <DialogHeader>
+            <DialogTitle>Assign {selectedUserForProducts?.name} to Products</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm text-slate-500">Select the products this user should have access to:</p>
+            <div className="space-y-2 max-h-80 overflow-y-auto">
+              {products.map(p => {
+                const isAssigned = userAssignedProducts.includes(p.id);
+                return (
+                  <div 
+                    key={p.id} 
+                    className={`flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-all ${isAssigned ? 'bg-[#00D4C8]/10 border-[#00D4C8]' : 'bg-white border-slate-200 hover:border-slate-300'}`}
+                    onClick={() => toggleUserProduct(p.id)}
+                    data-testid={`toggle-product-${p.id}`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${isAssigned ? 'bg-[#00D4C8]/20' : 'bg-slate-100'}`}>
+                        <Package className={`w-5 h-5 ${isAssigned ? 'text-[#00D4C8]' : 'text-slate-400'}`} />
+                      </div>
+                      <div>
+                        <p className={`font-medium ${isAssigned ? 'text-[#00D4C8]' : 'text-slate-800'}`}>{p.name}</p>
+                        <p className="text-xs text-slate-500 truncate max-w-[200px]">{p.description || 'No description'}</p>
+                      </div>
+                    </div>
+                    <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${isAssigned ? 'bg-[#00D4C8] border-[#00D4C8]' : 'border-slate-300'}`}>
+                      {isAssigned && (
+                        <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                        </svg>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+              {products.length === 0 && (
+                <p className="text-sm text-slate-500 text-center py-4">No products created yet</p>
+              )}
+            </div>
+            <div className="pt-2 border-t">
+              <p className="text-xs text-slate-500">
+                {userAssignedProducts.length} of {products.length} products assigned
+              </p>
             </div>
           </div>
         </DialogContent>
