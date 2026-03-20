@@ -1217,17 +1217,19 @@ async def reorder_requirements(data: dict):
         raise HTTPException(status_code=404, detail="Requirement not found")
     
     current_order = current.get("order", 0)
+    product_id = current.get("product_id", "")
+    pf = {"product_id": product_id} if product_id else {}
     
-    # Find the adjacent requirement
+    # Find the adjacent requirement WITHIN THE SAME PRODUCT
     if direction == "up":
         adjacent = await db.requirements.find_one(
-            {"order": {"$lt": current_order}},
+            {**pf, "order": {"$lt": current_order}},
             sort=[("order", -1)],
             projection={"_id": 0}
         )
     else:  # down
         adjacent = await db.requirements.find_one(
-            {"order": {"$gt": current_order}},
+            {**pf, "order": {"$gt": current_order}},
             sort=[("order", 1)],
             projection={"_id": 0}
         )
@@ -1235,12 +1237,16 @@ async def reorder_requirements(data: dict):
     if not adjacent:
         return {"status": "no_change", "message": "Already at boundary"}
     
-    # Swap both order and req_number so display numbers follow position
+    # Swap order values only
     adjacent_order = adjacent.get("order", 0)
-    current_req_number = current.get("req_number", 0)
-    adjacent_req_number = adjacent.get("req_number", 0)
-    await db.requirements.update_one({"id": req_id}, {"$set": {"order": adjacent_order, "req_number": adjacent_req_number}})
-    await db.requirements.update_one({"id": adjacent["id"]}, {"$set": {"order": current_order, "req_number": current_req_number}})
+    await db.requirements.update_one({"id": req_id}, {"$set": {"order": adjacent_order}})
+    await db.requirements.update_one({"id": adjacent["id"]}, {"$set": {"order": current_order}})
+    
+    # Re-number all items sequentially within this product
+    all_reqs = await db.requirements.find(pf, {"_id": 0}).sort("order", 1).to_list(500)
+    for idx, r in enumerate(all_reqs, 1):
+        if r.get("req_number") != idx:
+            await db.requirements.update_one({"id": r["id"]}, {"$set": {"req_number": idx}})
     
     return {"status": "reordered"}
 
@@ -1380,25 +1386,33 @@ async def reorder_uat(data: dict):
     if not current:
         raise HTTPException(status_code=404, detail="UAT item not found")
     current_order = current.get("order", 0)
+    product_id = current.get("product_id", "")
+    pf = {"product_id": product_id} if product_id else {}
+    
     if direction == "up":
         adjacent = await db.uat.find_one(
-            {"order": {"$lt": current_order}},
+            {**pf, "order": {"$lt": current_order}},
             sort=[("order", -1)],
             projection={"_id": 0}
         )
     else:
         adjacent = await db.uat.find_one(
-            {"order": {"$gt": current_order}},
+            {**pf, "order": {"$gt": current_order}},
             sort=[("order", 1)],
             projection={"_id": 0}
         )
     if not adjacent:
         return {"status": "no_change", "message": "Already at boundary"}
     adjacent_order = adjacent.get("order", 0)
-    current_uat_number = current.get("uat_number", 0)
-    adjacent_uat_number = adjacent.get("uat_number", 0)
-    await db.uat.update_one({"id": item_id}, {"$set": {"order": adjacent_order, "uat_number": adjacent_uat_number}})
-    await db.uat.update_one({"id": adjacent["id"]}, {"$set": {"order": current_order, "uat_number": current_uat_number}})
+    await db.uat.update_one({"id": item_id}, {"$set": {"order": adjacent_order}})
+    await db.uat.update_one({"id": adjacent["id"]}, {"$set": {"order": current_order}})
+    
+    # Re-number all items sequentially within this product
+    all_items = await db.uat.find(pf, {"_id": 0}).sort("order", 1).to_list(500)
+    for idx, item in enumerate(all_items, 1):
+        if item.get("uat_number") != idx:
+            await db.uat.update_one({"id": item["id"]}, {"$set": {"uat_number": idx}})
+    
     return {"status": "reordered"}
 
 @api_router.patch("/uat/{uid}")
