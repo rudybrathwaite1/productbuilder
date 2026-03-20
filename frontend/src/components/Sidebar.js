@@ -16,7 +16,6 @@ const productNavItems = [
   { id: "uat", label: "UAT", icon: FlaskConical },
   { id: "gonogo", label: "Go / No-Go", icon: ShieldCheck },
   { id: "feedback", label: "Stakeholder Communications", icon: MessageSquare },
-  { id: "quadchart", label: "Quad Chart", icon: BarChart3 },
 ];
 
 export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle, selectedProduct, isAdmin, user }) => {
@@ -46,6 +45,11 @@ export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle
   const handleMenuItemClick = (panel) => {
     onNavigate(panel);
     setShowUserMenu(false);
+  };
+
+  const handleExport = () => {
+    setShowUserMenu(false);
+    onExport();
   };
 
   const handleLogout = () => {
@@ -131,17 +135,6 @@ export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle
         </nav>
       </ScrollArea>
 
-      {/* Export PRD - Only when product selected */}
-      {selectedProduct && (
-        <div className={`pb-3 ${collapsed ? "px-2" : "px-3"}`}>
-          <button onClick={onExport} data-testid="nav-export-prd" title={collapsed ? "Export PRD" : undefined}
-            className={`flex items-center ${collapsed ? "justify-center" : "gap-3"} ${collapsed ? "px-0 py-2.5" : "px-3 py-2.5"} text-sm font-medium rounded-lg transition-all duration-200 w-full text-left text-slate-400 hover:text-slate-200 hover:bg-slate-800/40`}>
-            <FileDown className="w-[18px] h-[18px] flex-shrink-0" />
-            {!collapsed && <span>Export PRD</span>}
-          </button>
-        </div>
-      )}
-
       {/* User Profile with Drop-up Menu */}
       <div ref={menuRef} className={`relative border-t border-[#1E293B] ${collapsed ? "px-2 py-3" : "px-3 py-3"}`}>
         {/* Drop-up Menu */}
@@ -174,6 +167,35 @@ export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle
                   <Settings className="w-4 h-4" />
                   <span>Admin Panel</span>
                 </button>
+              )}
+
+              {/* Admin-only items when a product is selected */}
+              {isAdmin && selectedProduct && (
+                <>
+                  {/* Divider */}
+                  <div className="h-px bg-slate-600 mx-3 my-1" />
+                  
+                  {/* Quad Chart - Admin only */}
+                  <button 
+                    onClick={() => handleMenuItemClick('quadchart')} 
+                    data-testid="nav-quadchart"
+                    className={`flex items-center gap-3 w-full px-4 py-3 text-sm font-medium transition-colors
+                      ${activePanel === 'quadchart' ? "bg-[#00D4C8]/20 text-[#00D4C8]" : "text-slate-300 hover:bg-slate-700/50 hover:text-white"}`}
+                  >
+                    <BarChart3 className="w-4 h-4" />
+                    <span>Quad Chart</span>
+                  </button>
+
+                  {/* Export PRD - Admin only */}
+                  <button 
+                    onClick={handleExport} 
+                    data-testid="nav-export-prd"
+                    className="flex items-center gap-3 w-full px-4 py-3 text-sm font-medium text-slate-300 hover:bg-slate-700/50 hover:text-white transition-colors"
+                  >
+                    <FileDown className="w-4 h-4" />
+                    <span>Export PRD</span>
+                  </button>
+                </>
               )}
 
               {/* Divider */}
