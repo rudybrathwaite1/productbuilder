@@ -1,4 +1,5 @@
-import { LayoutDashboard, Eye, Users, AlertTriangle, GitMerge, Table2, Workflow, Sparkles, FlaskConical, ShieldCheck, MessageSquare, Milestone, FileDown, PanelLeftClose, PanelLeftOpen, BarChart3, Package, Settings, LogOut, ChevronLeft } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { LayoutDashboard, Eye, Users, AlertTriangle, GitMerge, Table2, Workflow, Sparkles, FlaskConical, ShieldCheck, MessageSquare, Milestone, FileDown, PanelLeftClose, PanelLeftOpen, BarChart3, Package, Settings, LogOut, ChevronLeft, ChevronUp } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -20,10 +21,36 @@ const productNavItems = [
 
 export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle, selectedProduct, isAdmin, user }) => {
   const { logout, selectProduct } = useAuth();
+  const [showUserMenu, setShowUserMenu] = useState(false);
+  const menuRef = useRef(null);
+
+  // Close menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setShowUserMenu(false);
+      }
+    };
+    if (showUserMenu) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showUserMenu]);
 
   const handleBackToProducts = () => {
     selectProduct(null);
     onNavigate('myproducts');
+    setShowUserMenu(false);
+  };
+
+  const handleMenuItemClick = (panel) => {
+    onNavigate(panel);
+    setShowUserMenu(false);
+  };
+
+  const handleLogout = () => {
+    setShowUserMenu(false);
+    logout();
   };
 
   return (
@@ -71,30 +98,9 @@ export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle
       {/* Nav items */}
       <ScrollArea className="flex-1 py-2">
         <nav className={`flex flex-col gap-0.5 ${collapsed ? "px-2" : "px-3"}`} data-testid="sidebar-nav">
-          {/* My Products - Always visible */}
-          <button onClick={() => onNavigate('myproducts')} data-testid="nav-myproducts" title={collapsed ? "My Products" : undefined}
-            className={`flex items-center ${collapsed ? "justify-center" : "gap-3"} ${collapsed ? "px-0 py-2.5" : "px-3 py-2.5"} text-sm font-medium rounded-lg transition-all duration-200 w-full text-left
-              ${activePanel === 'myproducts' ? "bg-slate-800 text-white shadow-sm ring-1 ring-slate-700" : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"}`}>
-            <Package className="w-[18px] h-[18px] flex-shrink-0" />
-            {!collapsed && <span className="truncate">My Products</span>}
-          </button>
-
-          {/* Admin Panel - Only for admins */}
-          {isAdmin && (
-            <button onClick={() => onNavigate('admin')} data-testid="nav-admin" title={collapsed ? "Admin Panel" : undefined}
-              className={`flex items-center ${collapsed ? "justify-center" : "gap-3"} ${collapsed ? "px-0 py-2.5" : "px-3 py-2.5"} text-sm font-medium rounded-lg transition-all duration-200 w-full text-left
-                ${activePanel === 'admin' ? "bg-slate-800 text-white shadow-sm ring-1 ring-slate-700" : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"}`}>
-              <Settings className="w-[18px] h-[18px] flex-shrink-0" />
-              {!collapsed && <span className="truncate">Admin Panel</span>}
-            </button>
-          )}
-
-          {/* Separator */}
-          {selectedProduct && (
-            <div className={`my-2 ${collapsed ? "mx-1" : "mx-0"}`}>
-              <div className="h-px bg-slate-800" />
-              {!collapsed && <p className="text-[10px] text-slate-600 font-semibold uppercase tracking-wider mt-3 mb-1 px-3">Product Management</p>}
-            </div>
+          {/* Product Management section header */}
+          {selectedProduct && !collapsed && (
+            <p className="text-[10px] text-slate-600 font-semibold uppercase tracking-wider mt-1 mb-2 px-3">Product Management</p>
           )}
 
           {/* Product-specific nav items - Only when a product is selected */}
@@ -110,6 +116,14 @@ export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle
               </button>
             );
           })}
+
+          {/* Show message when no product selected */}
+          {!selectedProduct && !collapsed && (
+            <div className="px-3 py-8 text-center">
+              <Package className="w-10 h-10 text-slate-700 mx-auto mb-3" />
+              <p className="text-sm text-slate-500">Select a product from your profile menu to get started</p>
+            </div>
+          )}
         </nav>
       </ScrollArea>
 
@@ -124,23 +138,76 @@ export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle
         </div>
       )}
 
-      {/* User Info & Logout */}
-      <div className={`border-t border-[#1E293B] ${collapsed ? "px-2 py-3" : "px-3 py-3"}`}>
-        {!collapsed && user && (
-          <div className="flex items-center gap-3 px-3 py-2 mb-2">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#00D4C8] to-[#39D98A] flex items-center justify-center text-[#0F172A] text-xs font-bold">
-              {user.name?.charAt(0) || 'U'}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-slate-200 truncate">{user.name}</p>
-              <p className="text-xs text-slate-500 truncate">{user.role === 'admin' ? 'Administrator' : user.role === 'product_manager' ? 'Product Manager' : 'Team Member'}</p>
+      {/* User Profile with Drop-up Menu */}
+      <div ref={menuRef} className={`relative border-t border-[#1E293B] ${collapsed ? "px-2 py-3" : "px-3 py-3"}`}>
+        {/* Drop-up Menu */}
+        {showUserMenu && !collapsed && (
+          <div 
+            className="absolute bottom-full left-0 right-0 mx-3 mb-2 bg-[#1E293B] rounded-lg shadow-2xl border border-slate-600 overflow-hidden z-[100]" 
+            data-testid="user-dropdown-menu"
+            style={{ boxShadow: '0 -10px 40px rgba(0,0,0,0.5)' }}
+          >
+            <div className="py-1">
+              {/* My Products */}
+              <button 
+                onClick={() => handleMenuItemClick('myproducts')} 
+                data-testid="nav-myproducts"
+                className={`flex items-center gap-3 w-full px-4 py-3 text-sm font-medium transition-colors
+                  ${activePanel === 'myproducts' ? "bg-[#00D4C8]/20 text-[#00D4C8]" : "text-slate-300 hover:bg-slate-700/50 hover:text-white"}`}
+              >
+                <Package className="w-4 h-4" />
+                <span>My Products</span>
+              </button>
+
+              {/* Admin Panel - Only for admins */}
+              {isAdmin && (
+                <button 
+                  onClick={() => handleMenuItemClick('admin')} 
+                  data-testid="nav-admin"
+                  className={`flex items-center gap-3 w-full px-4 py-3 text-sm font-medium transition-colors
+                    ${activePanel === 'admin' ? "bg-[#00D4C8]/20 text-[#00D4C8]" : "text-slate-300 hover:bg-slate-700/50 hover:text-white"}`}
+                >
+                  <Settings className="w-4 h-4" />
+                  <span>Admin Panel</span>
+                </button>
+              )}
+
+              {/* Divider */}
+              <div className="h-px bg-slate-600 mx-3 my-1" />
+
+              {/* Sign Out */}
+              <button 
+                onClick={handleLogout} 
+                data-testid="logout-btn"
+                className="flex items-center gap-3 w-full px-4 py-3 text-sm font-medium text-red-400 hover:bg-red-900/30 hover:text-red-300 transition-colors"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>Sign Out</span>
+              </button>
             </div>
           </div>
         )}
-        <button onClick={logout} data-testid="logout-btn" title={collapsed ? "Logout" : undefined}
-          className={`flex items-center ${collapsed ? "justify-center" : "gap-3"} ${collapsed ? "px-0 py-2.5" : "px-3 py-2.5"} text-sm font-medium rounded-lg transition-all duration-200 w-full text-left text-red-400 hover:text-red-300 hover:bg-red-900/20`}>
-          <LogOut className="w-[18px] h-[18px] flex-shrink-0" />
-          {!collapsed && <span>Sign Out</span>}
+
+        {/* User Profile Button */}
+        <button 
+          onClick={() => setShowUserMenu(!showUserMenu)}
+          data-testid="user-profile-btn"
+          className={`flex items-center w-full rounded-lg transition-all duration-200 ${collapsed ? "justify-center p-2" : "gap-3 px-3 py-2.5"} ${showUserMenu ? "bg-slate-800 ring-1 ring-slate-700" : "hover:bg-slate-800/60"}`}
+        >
+          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#00D4C8] to-[#39D98A] flex items-center justify-center text-[#0F172A] text-sm font-bold flex-shrink-0">
+            {user?.name?.charAt(0) || 'U'}
+          </div>
+          {!collapsed && (
+            <>
+              <div className="flex-1 min-w-0 text-left">
+                <p className="text-sm font-medium text-slate-200 truncate">{user?.name}</p>
+                <p className="text-xs text-slate-500 truncate">
+                  {user?.role === 'admin' ? 'Administrator' : user?.role === 'product_manager' ? 'Product Manager' : 'Team Member'}
+                </p>
+              </div>
+              <ChevronUp className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${showUserMenu ? "" : "rotate-180"}`} />
+            </>
+          )}
         </button>
       </div>
     </aside>
