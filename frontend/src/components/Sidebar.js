@@ -122,7 +122,7 @@ export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle
         /* Logo only header when no product selected */
         <div className={`pt-5 pb-4 border-b border-[#1E293B] ${collapsed ? "px-3" : "px-5"}`}>
           <div className={`flex items-center ${collapsed ? "justify-center" : "gap-3"}`}>
-            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#00D4C8] to-[#39D98A] flex items-center justify-center text-[#0F172A] font-bold text-sm font-['Outfit'] flex-shrink-0">PB</div>
+            <img src="/usahs-logo.png" alt="USAHS" className="h-9 object-contain flex-shrink-0" />
             {!collapsed && (
               <div>
                 <h1 className="text-base font-semibold tracking-tight font-['Outfit'] text-slate-100" data-testid="sidebar-title">Product Builder</h1>

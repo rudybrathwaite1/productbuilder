@@ -68,9 +68,7 @@ const LoginPage = () => {
     <div className="min-h-screen bg-[#0F172A] flex items-center justify-center" data-testid="login-page">
       <div className="w-full max-w-sm mx-4">
         <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#00D4C8] to-[#39D98A] flex items-center justify-center mx-auto mb-4">
-            <span className="text-[#0F172A] font-bold text-xl font-['Outfit']">PB</span>
-          </div>
+          <img src="/usahs-logo.png" alt="University of St. Augustine for Health Sciences" className="h-20 mx-auto mb-4 object-contain" data-testid="login-logo" />
           <h1 className="text-2xl font-bold text-white font-['Outfit']">Product Builder</h1>
           <p className="text-sm text-slate-400 mt-1">Product Lifecycle Management</p>
         </div>
