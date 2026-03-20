@@ -1,7 +1,7 @@
 # Product Builder - PRD
 
 ## Original Problem Statement
-Multi-product management application with user authentication, admin panel, and role-based access control. Users can work on multiple products and toggle between them. Includes a comprehensive task and deadline management system with calendar views.
+Multi-product management application with user authentication, admin panel, and role-based access control. Users can work on multiple products and toggle between them. Includes a comprehensive task and deadline management system with calendar views and in-app notifications.
 
 ## Architecture
 - **Frontend**: React + TailwindCSS + Shadcn/UI (port 3000)
@@ -24,6 +24,7 @@ Multi-product management application with user authentication, admin panel, and 
 - **Full Product Lifecycle** - Dashboard, Milestones, Stakeholders, Requirements, UAT, etc.
 - **Task & Deadline System** - Due dates and multi-assignee support on Requirements, UAT, and Pain Points
 - **Calendar Views** - Personal calendar (My Calendar) for all users, Master Calendar for admins
+- **In-App Notifications** - Bell icon in header, auto-notifies on task assignment
 - **User Emulation** - Admins can view the app as another user
 
 ## Admin Credentials
@@ -59,8 +60,18 @@ Multi-product management application with user authentication, admin panel, and 
 - [x] Frontend: CalendarPanel.js - personal + master calendar views
 - [x] Frontend: Calendar widget with task indicators on dates
 - [x] Frontend: Overdue tasks section, upcoming deadlines list
-- [x] Frontend: Calendar accessible via sidebar drop-up menu for all users
-- [x] Frontend: Master Calendar accessible via admin section in drop-up menu
+
+### Phase 3 - Header & Notifications + Sidebar Reorder (Completed - March 20, 2026)
+- [x] App header bar with notification bell icon (sticky top)
+- [x] Backend: Notification model with CRUD endpoints (GET, PATCH read, POST mark-all-read, DELETE)
+- [x] Backend: Auto-notification on requirement/UAT assignment (create & update)
+- [x] Frontend: Notification dropdown with unread badge, mark as read, delete, mark all read
+- [x] Frontend: Clicking notification navigates to relevant panel
+- [x] Frontend: Polling for unread count every 30s
+- [x] Sidebar: My Calendar moved to main nav (position 3, after Dashboard)
+- [x] Sidebar: Communications moved to position 4 (after Calendar)
+- [x] Sidebar: Calendar visible even without product selected
+- [x] Sidebar: Removed Calendar/Master Calendar from drop-up menu
 
 ## API Endpoints
 ### Auth
@@ -68,19 +79,20 @@ Multi-product management application with user authentication, admin panel, and 
 - GET /api/auth/me - Get current user
 
 ### Admin
-- GET /api/admin/users - List all users (admin only)
-- POST /api/admin/users - Create user
-- PATCH /api/admin/users/{id} - Update user
-- DELETE /api/admin/users/{id} - Delete user
-- GET /api/admin/products - List all products (admin only)
-- POST /api/admin/products - Create product
-- PATCH /api/admin/products/{id} - Update product
-- DELETE /api/admin/products/{id} - Delete product
-- GET /api/admin/products/{id}/users - Get assigned users
-- POST /api/admin/products/{id}/users - Assign user
-- DELETE /api/admin/products/{id}/users/{user_id} - Remove user
+- GET/POST /api/admin/users - List/Create users (admin only)
+- PATCH/DELETE /api/admin/users/{id} - Update/Delete user
+- GET/POST /api/admin/products - List/Create products (admin only)
+- PATCH/DELETE /api/admin/products/{id} - Update/Delete product
+- GET/POST/DELETE /api/admin/products/{id}/users - Manage assigned users
 - POST /api/admin/emulate/{user_id} - Emulate user
 - GET /api/my-products - Get user's assigned products
+
+### Notifications
+- GET /api/notifications - Get current user's notifications
+- GET /api/notifications/unread-count - Get unread count
+- PATCH /api/notifications/{id}/read - Mark single as read
+- POST /api/notifications/mark-all-read - Mark all as read
+- DELETE /api/notifications/{id} - Delete notification
 
 ### Calendar
 - GET /api/my-calendar - Personal calendar tasks (requires auth)
@@ -94,17 +106,18 @@ Multi-product management application with user authentication, admin panel, and 
 ## Key Files
 - `/app/backend/server.py` - All backend API logic
 - `/app/frontend/src/contexts/AuthContext.js` - Auth state management
+- `/app/frontend/src/components/AppHeader.js` - Header with notification bell + dropdown
 - `/app/frontend/src/components/CalendarPanel.js` - Calendar views (personal + master)
 - `/app/frontend/src/components/RequirementsPanel.js` - Requirements with assignees & dates
 - `/app/frontend/src/components/UATPanel.js` - UAT with assignees & dates
 - `/app/frontend/src/components/AdminPanel.js` - Admin panel UI
 - `/app/frontend/src/components/MyProductsPanel.js` - Product selection UI
-- `/app/frontend/src/components/Sidebar.js` - Dynamic navigation with calendar link
+- `/app/frontend/src/components/Sidebar.js` - Dynamic navigation
 
 ## Backlog
 - **P1**: Add "My Tasks" widget to DashboardPanel showing upcoming deadlines
 - **P2**: Refactor monolithic server.py into separate route/model modules
-- **P2**: User notifications for task assignments and approaching deadlines
+- **P2**: Deadline approaching notifications (e.g., 24h before due date)
 - **P2**: Fix modal overlay z-index in Admin Panel user creation
 - **P2**: Fix mapping table group_title for old rows
 - **P3**: Cloudinary image upload configuration (needs user credentials)
