@@ -13,6 +13,13 @@ export function AuthProvider({ children }) {
     const saved = localStorage.getItem('pb_selected_product');
     return saved ? JSON.parse(saved) : null;
   });
+  
+  // Emulation state
+  const [emulatedBy, setEmulatedBy] = useState(() => {
+    const saved = localStorage.getItem('pb_emulated_by');
+    return saved ? JSON.parse(saved) : null;
+  });
+  const [originalToken, setOriginalToken] = useState(() => localStorage.getItem('pb_original_token'));
 
   // Set up axios default header
   useEffect(() => {
@@ -55,9 +62,13 @@ export function AuthProvider({ children }) {
   const logout = () => {
     localStorage.removeItem('pb_token');
     localStorage.removeItem('pb_selected_product');
+    localStorage.removeItem('pb_emulated_by');
+    localStorage.removeItem('pb_original_token');
     setToken(null);
     setUser(null);
     setSelectedProduct(null);
+    setEmulatedBy(null);
+    setOriginalToken(null);
   };
 
   const selectProduct = (product) => {
@@ -69,9 +80,61 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const isAdmin = user?.role === 'admin';
+  // Emulate a user (admin only)
+  const emulateUser = async (userId) => {
+    try {
+      const response = await axios.post(`${API_URL}/api/admin/emulate/${userId}`);
+      const { token: newToken, user: emulatedUser, emulated_by } = response.data;
+      
+      // Save original admin token
+      localStorage.setItem('pb_original_token', token);
+      setOriginalToken(token);
+      
+      // Set emulation info
+      localStorage.setItem('pb_emulated_by', JSON.stringify(emulated_by));
+      setEmulatedBy(emulated_by);
+      
+      // Switch to emulated user token
+      localStorage.setItem('pb_token', newToken);
+      setToken(newToken);
+      setUser(emulatedUser);
+      
+      // Clear selected product when emulating
+      localStorage.removeItem('pb_selected_product');
+      setSelectedProduct(null);
+      
+      return emulatedUser;
+    } catch (error) {
+      console.error('Emulation failed:', error);
+      throw error;
+    }
+  };
+
+  // Stop emulating and return to admin
+  const stopEmulating = () => {
+    if (originalToken) {
+      localStorage.setItem('pb_token', originalToken);
+      setToken(originalToken);
+      
+      // Clear emulation state
+      localStorage.removeItem('pb_emulated_by');
+      localStorage.removeItem('pb_original_token');
+      setEmulatedBy(null);
+      setOriginalToken(null);
+      
+      // Clear selected product
+      localStorage.removeItem('pb_selected_product');
+      setSelectedProduct(null);
+      
+      // Reload user data
+      setLoading(true);
+    }
+  };
+
+  const isAdmin = user?.role === 'admin' && !emulatedBy;
   const isProductManager = user?.role === 'product_manager';
   const canManageProduct = isAdmin || isProductManager;
+  const isEmulating = !!emulatedBy;
 
   return (
     <AuthContext.Provider value={{
@@ -84,7 +147,11 @@ export function AuthProvider({ children }) {
       isProductManager,
       canManageProduct,
       selectedProduct,
-      selectProduct
+      selectProduct,
+      emulateUser,
+      stopEmulating,
+      isEmulating,
+      emulatedBy
     }}>
       {children}
     </AuthContext.Provider>

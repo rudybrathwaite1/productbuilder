@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Users, Package, Plus, Trash2, Edit2, UserPlus, X, Shield, Briefcase, User } from "lucide-react";
+import { Users, Package, Plus, Trash2, Edit2, UserPlus, X, Shield, Briefcase, User, Eye } from "lucide-react";
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -26,7 +26,7 @@ const ROLE_ICONS = {
 };
 
 export function AdminPanel() {
-  const { user } = useAuth();
+  const { user, emulateUser } = useAuth();
   const [users, setUsers] = useState([]);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -37,6 +37,7 @@ export function AdminPanel() {
   const [editingProduct, setEditingProduct] = useState(null);
   const [selectedProductForAssign, setSelectedProductForAssign] = useState(null);
   const [assignedUsers, setAssignedUsers] = useState([]);
+  const [emulating, setEmulating] = useState(false);
 
   // Form states
   const [userForm, setUserForm] = useState({ username: "", password: "", name: "", email: "", role: "team_member_business" });
@@ -158,6 +159,18 @@ export function AdminPanel() {
     setShowProductModal(true);
   };
 
+  const handleEmulateUser = async (userId) => {
+    if (!window.confirm("You will be viewing the app as this user. Continue?")) return;
+    setEmulating(true);
+    try {
+      await emulateUser(userId);
+      // The page will reload/redirect automatically via AuthContext
+    } catch (error) {
+      alert(error.response?.data?.detail || "Error emulating user");
+      setEmulating(false);
+    }
+  };
+
   if (loading) {
     return <div className="flex items-center justify-center h-64">Loading...</div>;
   }
@@ -204,6 +217,11 @@ export function AdminPanel() {
                       </div>
                     </div>
                     <div className="flex gap-2">
+                      {u.id !== user.id && (
+                        <Button variant="ghost" size="sm" onClick={() => handleEmulateUser(u.id)} disabled={emulating} title="View as this user" data-testid={`emulate-user-${u.id}`}>
+                          <Eye className="w-4 h-4" />
+                        </Button>
+                      )}
                       <Button variant="ghost" size="sm" onClick={() => openEditUser(u)} data-testid={`edit-user-${u.id}`}>
                         <Edit2 className="w-4 h-4" />
                       </Button>

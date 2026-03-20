@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { LayoutDashboard, Eye, Users, AlertTriangle, GitMerge, Table2, Workflow, Sparkles, FlaskConical, ShieldCheck, MessageSquare, Milestone, FileDown, PanelLeftClose, PanelLeftOpen, BarChart3, Package, Settings, LogOut, ChevronLeft, ChevronUp } from "lucide-react";
+import { LayoutDashboard, Eye, Users, AlertTriangle, GitMerge, Table2, Workflow, Sparkles, FlaskConical, ShieldCheck, MessageSquare, Milestone, FileDown, PanelLeftClose, PanelLeftOpen, BarChart3, Package, Settings, LogOut, ChevronLeft, ChevronUp, XCircle } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -19,7 +19,7 @@ const productNavItems = [
 ];
 
 export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle, selectedProduct, isAdmin, user }) => {
-  const { logout, selectProduct } = useAuth();
+  const { logout, selectProduct, isEmulating, emulatedBy, stopEmulating } = useAuth();
   const [showUserMenu, setShowUserMenu] = useState(false);
   const menuRef = useRef(null);
 
@@ -59,6 +59,38 @@ export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle
 
   return (
     <aside className={`fixed left-0 top-0 h-full bg-[#0F172A] text-white flex flex-col border-r border-[#1E293B] z-50 transition-all duration-300 ${collapsed ? "w-16" : "w-64"}`} data-testid="sidebar">
+      {/* Emulation Banner */}
+      {isEmulating && !collapsed && (
+        <div className="bg-amber-500 px-3 py-2" data-testid="emulation-banner">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Eye className="w-4 h-4 text-amber-900" />
+              <span className="text-xs font-semibold text-amber-900">Viewing as {user?.name}</span>
+            </div>
+            <button 
+              onClick={stopEmulating}
+              className="text-amber-900 hover:text-amber-950 transition-colors"
+              title="Stop emulating"
+              data-testid="stop-emulating-btn"
+            >
+              <XCircle className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+      {isEmulating && collapsed && (
+        <div className="bg-amber-500 px-2 py-2 flex justify-center" data-testid="emulation-banner">
+          <button 
+            onClick={stopEmulating}
+            className="text-amber-900 hover:text-amber-950 transition-colors"
+            title="Stop emulating"
+            data-testid="stop-emulating-btn"
+          >
+            <XCircle className="w-5 h-5" />
+          </button>
+        </div>
+      )}
+
       {/* Current Product at Top - Only when product is selected */}
       {selectedProduct ? (
         <div className={`pt-4 pb-3 border-b border-[#1E293B] ${collapsed ? "px-2" : "px-3"}`}>

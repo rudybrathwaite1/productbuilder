@@ -572,6 +572,40 @@ async def get_user_products(user_id: str, admin: dict = Depends(get_admin_user))
     products = await db.products.find({"id": {"$in": product_ids}}, {"_id": 0}).to_list(500)
     return products
 
+# ─── Admin: Emulate User ───
+
+@api_router.post("/admin/emulate/{user_id}")
+async def emulate_user(user_id: str, admin: dict = Depends(get_admin_user)):
+    """Generate a token to emulate another user (admin only)"""
+    target_user = await db.users.find_one({"id": user_id}, {"_id": 0})
+    if not target_user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Create token for the target user with emulation flag
+    payload = {
+        "user_id": target_user["id"],
+        "username": target_user["username"],
+        "role": target_user["role"],
+        "emulated_by": admin["id"],
+        "exp": datetime.now(timezone.utc) + timedelta(hours=JWT_EXPIRATION_HOURS)
+    }
+    token = jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+    
+    return {
+        "token": token,
+        "user": {
+            "id": target_user["id"],
+            "username": target_user["username"],
+            "name": target_user["name"],
+            "email": target_user.get("email", ""),
+            "role": target_user["role"]
+        },
+        "emulated_by": {
+            "id": admin["id"],
+            "name": admin["name"]
+        }
+    }
+
 # ─── User: My Products ───
 
 @api_router.get("/my-products")
