@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Trash2, RefreshCw, Pencil, X, Check, FlaskConical, Loader2, UserCheck, ImagePlus, Images, ChevronDown, ChevronRight, ChevronUp } from "lucide-react";
 import axios from "axios";
+import { useAuth } from "@/contexts/AuthContext";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -22,6 +23,8 @@ const formatTimestamp = (ts) => {
 };
 
 export const UATPanel = () => {
+  const { selectedProduct } = useAuth();
+  const productId = selectedProduct?.id;
   const [items, setItems] = useState([]);
   const [stakeholders, setStakeholders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -42,12 +45,13 @@ export const UATPanel = () => {
 
   const fetchItems = useCallback(async () => {
     try {
-      const [uatRes, sRes] = await Promise.all([axios.get(`${API}/uat`), axios.get(`${API}/stakeholders`)]);
+      const params = productId ? { product_id: productId } : {};
+      const [uatRes, sRes] = await Promise.all([axios.get(`${API}/uat`, { params }), axios.get(`${API}/stakeholders`, { params })]);
       setItems(uatRes.data);
       setStakeholders(sRes.data);
     } catch (e) { console.error(e); }
     setLoading(false);
-  }, []);
+  }, [productId]);
 
   useEffect(() => { fetchItems(); }, [fetchItems]);
 
@@ -55,7 +59,7 @@ export const UATPanel = () => {
     if (!formData.title.trim()) return;
     setSubmitting(true);
     try {
-      const r = await axios.post(`${API}/uat`, formData);
+      const r = await axios.post(`${API}/uat`, { ...formData, product_id: productId });
       setItems((p) => [...p, r.data]);
       setFormData({ title: "", what_testing: "", how_to_test: "", expected_result: "", priority: "P1", assigned_to: "" });
       setShowForm(false);

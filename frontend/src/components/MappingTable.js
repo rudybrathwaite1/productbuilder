@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/select";
 import { Save, Plus, Trash2, Loader2, Check, Sparkles, FolderPlus, Pencil, X, Columns, GripVertical } from "lucide-react";
 import axios from "axios";
+import { useAuth } from "@/contexts/AuthContext";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -36,6 +37,8 @@ export const MappingTable = ({
   accentColor = "teal",
   testIdPrefix = "",
 }) => {
+  const { selectedProduct } = useAuth();
+  const productId = selectedProduct?.id;
   const [activeProgram, setActiveProgram] = useState("Program C");
   const tabs = showProgramFilter ? (PROGRAM_TABS[activeProgram] || PROGRAM_TABS["Program C"]) : PROGRAM_TABS["Program C"];
   const [activeTab, setActiveTab] = useState(tabs[0]);
@@ -74,16 +77,19 @@ export const MappingTable = ({
   const fetchRows = useCallback(async (tab) => {
     setLoading(true);
     try {
-      const params = showProgramFilter ? `?program=${activeProgram}` : "";
+      let params = showProgramFilter ? `?program=${activeProgram}` : "";
+      if (productId) {
+        params += params ? `&product_id=${productId}` : `?product_id=${productId}`;
+      }
       const res = await axios.get(`${API}/mappings/${tab}${params}`);
       setRows(res.data);
     } catch (err) {
       console.error("Failed to fetch mappings:", err);
     }
     setLoading(false);
-  }, [activeProgram, showProgramFilter]);
+  }, [activeProgram, showProgramFilter, productId]);
 
-  useEffect(() => { fetchRows(activeTab); }, [activeTab, fetchRows]);
+  useEffect(() => { fetchRows(activeTab); }, [activeTab, fetchRows, productId]);
 
   // Reset tab when program changes
   useEffect(() => {
@@ -123,7 +129,10 @@ export const MappingTable = ({
     try {
       const payload = { section: sectionName, cas_label: "", cas_api_field: "", sf_object: "Lead", sf_field: "" };
       if (showEnhancementStatus) payload.enhancement_status = "New Enhancement";
-      const params = showProgramFilter ? `?program=${activeProgram}` : "";
+      let params = showProgramFilter ? `?program=${activeProgram}` : "";
+      if (productId) {
+        params += params ? `&product_id=${productId}` : `?product_id=${productId}`;
+      }
       const res = await axios.post(`${API}/mappings/${activeTab}${params}`, payload);
       setRows((prev) => [...prev, res.data]);
     } catch (err) {

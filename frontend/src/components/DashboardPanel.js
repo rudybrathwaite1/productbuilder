@@ -10,11 +10,13 @@ const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 export const DashboardPanel = () => {
   const { selectedProduct } = useAuth();
+  const productId = selectedProduct?.id;
   const [data, setData] = useState(null);
 
   useEffect(() => {
-    axios.get(`${API}/dashboard`).then((r) => setData(r.data)).catch(console.error);
-  }, []);
+    const params = productId ? { product_id: productId } : {};
+    axios.get(`${API}/dashboard`, { params }).then((r) => setData(r.data)).catch(console.error);
+  }, [productId]);
 
   if (!data) return <div className="flex items-center justify-center py-20 text-slate-400">Loading dashboard...</div>;
 

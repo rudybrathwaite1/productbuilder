@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/select";
 import { Send, MessageSquare, RefreshCw, Pencil, Trash2, X, Check, Reply, CornerDownRight, AlertCircle, Bell } from "lucide-react";
 import axios from "axios";
+import { useAuth } from "@/contexts/AuthContext";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -230,6 +231,8 @@ const FeedbackCard = ({ item, stakeholders, onRefresh }) => {
 };
 
 export const StakeholderFeedbackPanel = () => {
+  const { selectedProduct } = useAuth();
+  const productId = selectedProduct?.id;
   const [feedbackItems, setFeedbackItems] = useState([]);
   const [summary, setSummary] = useState({ total: 0, breakdown: {} });
   const [formData, setFormData] = useState({ stakeholder_name: "", role: "Stakeholder", category: "", comment: "" });
@@ -239,16 +242,17 @@ export const StakeholderFeedbackPanel = () => {
 
   const fetchFeedback = useCallback(async () => {
     try {
+      const params = productId ? { product_id: productId } : {};
       const [itemsRes, summaryRes, stakeholdersRes] = await Promise.all([
-        axios.get(`${API}/feedback`),
-        axios.get(`${API}/feedback/summary`),
-        axios.get(`${API}/stakeholders`),
+        axios.get(`${API}/feedback`, { params }),
+        axios.get(`${API}/feedback/summary`, { params }),
+        axios.get(`${API}/stakeholders`, { params }),
       ]);
       setFeedbackItems(itemsRes.data);
       setSummary(summaryRes.data);
       setStakeholders(stakeholdersRes.data);
     } catch (err) { console.error(err); }
-  }, []);
+  }, [productId]);
 
   useEffect(() => { fetchFeedback(); }, [fetchFeedback]);
 
@@ -258,7 +262,7 @@ export const StakeholderFeedbackPanel = () => {
     setSubmitting(true);
     const category = formData.category;
     try {
-      await axios.post(`${API}/feedback`, { ...formData, role: "Stakeholder" });
+      await axios.post(`${API}/feedback`, { ...formData, role: "Stakeholder", product_id: productId });
       setFormData({ stakeholder_name: "", role: "Stakeholder", category: "", comment: "" });
       await fetchFeedback();
       if (category === "Bug" || category === "Enhancement") {

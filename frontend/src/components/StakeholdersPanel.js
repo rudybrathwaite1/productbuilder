@@ -13,6 +13,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import axios from "axios";
+import { useAuth } from "@/contexts/AuthContext";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -59,7 +60,7 @@ const SortableCard = ({ s, editingId, editData, setEditData, setEditingId, save,
   );
 };
 
-const StakeholderSection = ({ title, type, stakeholders, onRefresh }) => {
+const StakeholderSection = ({ title, type, stakeholders, onRefresh, productId }) => {
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({ name: "", position: "" });
   const [editingId, setEditingId] = useState(null);
@@ -76,7 +77,7 @@ const StakeholderSection = ({ title, type, stakeholders, onRefresh }) => {
   const add = async () => {
     if (!formData.name.trim()) return;
     try {
-      await axios.post(`${API}/stakeholders`, { ...formData, type });
+      await axios.post(`${API}/stakeholders`, { ...formData, type, product_id: productId });
       setFormData({ name: "", position: "" });
       setShowForm(false);
       onRefresh();
@@ -145,11 +146,17 @@ const StakeholderSection = ({ title, type, stakeholders, onRefresh }) => {
 };
 
 export const StakeholdersPanel = () => {
+  const { selectedProduct } = useAuth();
   const [allStakeholders, setAllStakeholders] = useState([]);
+  const productId = selectedProduct?.id;
 
   const fetchAll = useCallback(async () => {
-    try { const r = await axios.get(`${API}/stakeholders`); setAllStakeholders(r.data); } catch (e) { console.error(e); }
-  }, []);
+    try { 
+      const params = productId ? { product_id: productId } : {};
+      const r = await axios.get(`${API}/stakeholders`, { params }); 
+      setAllStakeholders(r.data); 
+    } catch (e) { console.error(e); }
+  }, [productId]);
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
@@ -163,9 +170,9 @@ export const StakeholdersPanel = () => {
       <p className="text-base text-slate-500 mt-2">Project stakeholders and their roles</p>
       <Separator className="my-8 bg-slate-200" />
 
-      <StakeholderSection title="Business Stakeholders" type="business" stakeholders={business} onRefresh={fetchAll} />
+      <StakeholderSection title="Business Stakeholders" type="business" stakeholders={business} onRefresh={fetchAll} productId={productId} />
       <Separator className="my-6 bg-slate-200" />
-      <StakeholderSection title="IT Stakeholders" type="it" stakeholders={it} onRefresh={fetchAll} />
+      <StakeholderSection title="IT Stakeholders" type="it" stakeholders={it} onRefresh={fetchAll} productId={productId} />
     </div>
   );
 };

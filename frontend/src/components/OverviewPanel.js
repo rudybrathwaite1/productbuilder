@@ -17,14 +17,19 @@ const ToolbarBtn = ({ active, onClick, children, title }) => (
 
 export const OverviewPanel = () => {
   const { selectedProduct } = useAuth();
+  const productId = selectedProduct?.id;
   const [goalHtml, setGoalHtml] = useState("");
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const editorRef = useRef(null);
 
   const fetchGoal = useCallback(async () => {
-    try { const r = await axios.get(`${API}/project-goal`); setGoalHtml(r.data.text); } catch (e) { console.error(e); }
-  }, []);
+    try { 
+      const params = productId ? { product_id: productId } : {};
+      const r = await axios.get(`${API}/project-goal`, { params }); 
+      setGoalHtml(r.data.text); 
+    } catch (e) { console.error(e); }
+  }, [productId]);
 
   useEffect(() => { fetchGoal(); }, [fetchGoal]);
 
@@ -38,7 +43,7 @@ export const OverviewPanel = () => {
   const saveGoal = async () => {
     setSaving(true);
     const html = editorRef.current?.innerHTML || "";
-    try { await axios.put(`${API}/project-goal`, { text: html }); setGoalHtml(html); setEditing(false); } catch (e) { console.error(e); }
+    try { await axios.put(`${API}/project-goal`, { text: html, product_id: productId }); setGoalHtml(html); setEditing(false); } catch (e) { console.error(e); }
     setSaving(false);
   };
 

@@ -680,36 +680,42 @@ async def get_cloudinary_url(key: str):
 
 # Dashboard
 @api_router.get("/project-goal")
-async def get_project_goal():
-    doc = await db.settings.find_one({"key": "project_goal"}, {"_id": 0})
+async def get_project_goal(product_id: str = Query(None)):
+    key = f"project_goal_{product_id}" if product_id else "project_goal"
+    doc = await db.settings.find_one({"key": key}, {"_id": 0})
     return {"text": doc["value"] if doc else ""}
 
 @api_router.put("/project-goal")
 async def update_project_goal(data: dict):
     text = data.get("text", "")
-    await db.settings.update_one({"key": "project_goal"}, {"$set": {"key": "project_goal", "value": text}}, upsert=True)
+    product_id = data.get("product_id")
+    key = f"project_goal_{product_id}" if product_id else "project_goal"
+    await db.settings.update_one({"key": key}, {"$set": {"key": key, "value": text}}, upsert=True)
     return {"text": text}
 
 @api_router.get("/dashboard")
-async def get_dashboard():
+async def get_dashboard(product_id: str = Query(None)):
+    # Build filter based on product_id
+    pf = {"product_id": product_id} if product_id else {}
+    
     # Run all count queries in parallel for better performance
     results = await asyncio.gather(
-        db.painpoints.count_documents({}),
-        db.painpoints.count_documents({"status": "Solution Completed"}),
-        db.requirements.count_documents({}),
-        db.requirements.count_documents({"status": "Completed"}),
-        db.uat.count_documents({}),
-        db.uat.count_documents({"status": "Passed"}),
-        db.stakeholders.count_documents({}),
-        db.feedback.count_documents({}),
-        db.feedback.count_documents({"needs_response": True}),
-        db.mappings.count_documents({"enhancement_status": {"$ne": "New Enhancement"}}),
-        db.mappings.count_documents({"enhancement_status": "New Enhancement"}),
-        db.milestones.count_documents({}),
-        db.milestones.count_documents({"status": "Completed"}),
-        db.milestones.count_documents({"status": "Not Started"}),
-        db.milestones.count_documents({"status": {"$in": ["Delayed", "At Risk", "Off Track"]}}),
-        db.gonogo.find({}, {"_id": 0}).to_list(100),
+        db.painpoints.count_documents(pf),
+        db.painpoints.count_documents({**pf, "status": "Solution Completed"}),
+        db.requirements.count_documents(pf),
+        db.requirements.count_documents({**pf, "status": "Completed"}),
+        db.uat.count_documents(pf),
+        db.uat.count_documents({**pf, "status": "Passed"}),
+        db.stakeholders.count_documents(pf),
+        db.feedback.count_documents(pf),
+        db.feedback.count_documents({**pf, "needs_response": True}),
+        db.mappings.count_documents({**pf, "enhancement_status": {"$ne": "New Enhancement"}}),
+        db.mappings.count_documents({**pf, "enhancement_status": "New Enhancement"}),
+        db.milestones.count_documents(pf),
+        db.milestones.count_documents({**pf, "status": "Completed"}),
+        db.milestones.count_documents({**pf, "status": "Not Started"}),
+        db.milestones.count_documents({**pf, "status": {"$in": ["Delayed", "At Risk", "Off Track"]}}),
+        db.gonogo.find(pf, {"_id": 0}).to_list(100),
     )
     
     painpoints, pp_completed, reqs, reqs_completed, uat_total, uat_passed, stakeholders, feedback_total, feedback_needs_response, asis_mappings, tobe_mappings, ms_total, ms_completed, ms_not_started, ms_delayed, votes = results
@@ -736,8 +742,9 @@ async def create_feedback(data: FeedbackCreate):
     return fb
 
 @api_router.get("/feedback", response_model=List[Feedback])
-async def get_feedback():
-    return await db.feedback.find({}, {"_id": 0}).sort("timestamp", -1).to_list(1000)
+async def get_feedback(product_id: str = Query(None)):
+    pf = {"product_id": product_id} if product_id else {}
+    return await db.feedback.find(pf, {"_id": 0}).sort("timestamp", -1).to_list(1000)
 
 @api_router.patch("/feedback/{fid}/status", response_model=Feedback)
 async def update_feedback_status(fid: str, update: FeedbackStatusUpdate):
@@ -1086,14 +1093,16 @@ async def export_quadchart_pptx():
 # Pain Points
 
 @api_router.get("/painpoints")
-async def get_painpoints():
-    items = await db.painpoints.find({}, {"_id": 0}).sort("order", 1).to_list(100)
+async def get_painpoints(product_id: str = Query(None)):
+    pf = {"product_id": product_id} if product_id else {}
+    items = await db.painpoints.find(pf, {"_id": 0}).sort("order", 1).to_list(100)
     return items
 
 @api_router.post("/painpoints")
 async def create_painpoint(data: PainPointCreate):
-    count = await db.painpoints.count_documents({})
-    point = PainPoint(title=data.title, description=data.description, order=count)
+    pf = {"product_id": data.product_id} if data.product_id else {}
+    count = await db.painpoints.count_documents(pf)
+    point = PainPoint(title=data.title, description=data.description, product_id=data.product_id, order=count)
     await db.painpoints.insert_one(point.model_dump())
     return point
 
@@ -1116,16 +1125,17 @@ async def delete_painpoint(pid: str):
 
 # Requirements (To-Be Enhancements)
 @api_router.get("/requirements")
-async def get_requirements():
-    # Sort by order first, then by created_at
-    return await db.requirements.find({}, {"_id": 0}).sort([("order", 1), ("created_at", 1)]).to_list(200)
+async def get_requirements(product_id: str = Query(None)):
+    pf = {"product_id": product_id} if product_id else {}
+    return await db.requirements.find(pf, {"_id": 0}).sort([("order", 1), ("created_at", 1)]).to_list(200)
 
 @api_router.post("/requirements")
 async def create_requirement(data: RequirementCreate):
-    # Get the highest req_number and order, then increment
-    last_req = await db.requirements.find_one({}, sort=[("req_number", -1)])
+    pf = {"product_id": data.product_id} if data.product_id else {}
+    # Get the highest req_number and order for this product, then increment
+    last_req = await db.requirements.find_one(pf, sort=[("req_number", -1)])
     next_number = (last_req.get("req_number", 0) if last_req else 0) + 1
-    last_order = await db.requirements.find_one({}, sort=[("order", -1)])
+    last_order = await db.requirements.find_one(pf, sort=[("order", -1)])
     next_order = (last_order.get("order", 0) if last_order else 0) + 1
     req = Requirement(req_number=next_number, order=next_order, **data.model_dump())
     await db.requirements.insert_one(req.model_dump())
@@ -1216,12 +1226,14 @@ async def delete_requirement_comment(cid: str):
 
 # Stakeholders
 @api_router.get("/stakeholders")
-async def get_stakeholders():
-    return await db.stakeholders.find({}, {"_id": 0}).sort("order", 1).to_list(100)
+async def get_stakeholders(product_id: str = Query(None)):
+    pf = {"product_id": product_id} if product_id else {}
+    return await db.stakeholders.find(pf, {"_id": 0}).sort("order", 1).to_list(100)
 
 @api_router.post("/stakeholders")
 async def create_stakeholder(data: StakeholderCreate):
-    count = await db.stakeholders.count_documents({"type": data.type})
+    pf = {"product_id": data.product_id, "type": data.type} if data.product_id else {"type": data.type}
+    count = await db.stakeholders.count_documents(pf)
     s = Stakeholder(**data.model_dump(), order=count)
     await db.stakeholders.insert_one(s.model_dump())
     return s
@@ -1258,14 +1270,16 @@ async def reorder_stakeholders(data: ReorderRequest):
 
 # UAT
 @api_router.get("/uat")
-async def get_uat():
-    return await db.uat.find({}, {"_id": 0}).sort([("order", 1), ("created_at", 1)]).to_list(200)
+async def get_uat(product_id: str = Query(None)):
+    pf = {"product_id": product_id} if product_id else {}
+    return await db.uat.find(pf, {"_id": 0}).sort([("order", 1), ("created_at", 1)]).to_list(200)
 
 @api_router.post("/uat")
 async def create_uat(data: UATItemCreate):
-    last_order = await db.uat.find_one({}, sort=[("order", -1)])
+    pf = {"product_id": data.product_id} if data.product_id else {}
+    last_order = await db.uat.find_one(pf, sort=[("order", -1)])
     next_order = (last_order.get("order", 0) if last_order else 0) + 1
-    last_num = await db.uat.find_one({}, sort=[("uat_number", -1)])
+    last_num = await db.uat.find_one(pf, sort=[("uat_number", -1)])
     next_number = (last_num.get("uat_number", 0) if last_num else 0) + 1
     item = UATItem(order=next_order, uat_number=next_number, **data.model_dump())
     await db.uat.insert_one(item.model_dump())
@@ -1323,15 +1337,19 @@ async def delete_uat(uid: str):
 
 # Go/No-Go
 @api_router.get("/gonogo")
-async def get_gonogo():
-    return await db.gonogo.find({}, {"_id": 0}).sort("created_at", -1).to_list(100)
+async def get_gonogo(product_id: str = Query(None)):
+    pf = {"product_id": product_id} if product_id else {}
+    return await db.gonogo.find(pf, {"_id": 0}).sort("created_at", -1).to_list(100)
 
 @api_router.post("/gonogo")
 async def create_gonogo(data: GoNoGoVoteCreate):
-    existing = await db.gonogo.find_one({"stakeholder_id": data.stakeholder_id}, {"_id": 0})
+    pf = {"stakeholder_id": data.stakeholder_id}
+    if data.product_id:
+        pf["product_id"] = data.product_id
+    existing = await db.gonogo.find_one(pf, {"_id": 0})
     if existing:
         result = await db.gonogo.find_one_and_update(
-            {"stakeholder_id": data.stakeholder_id},
+            pf,
             {"$set": {"vote": data.vote, "comment": data.comment, "created_at": datetime.now(timezone.utc).isoformat()}},
             return_document=True, projection={"_id": 0}
         )
@@ -1368,8 +1386,11 @@ async def get_mapping_tabs(program: str = "Program C"):
     return {"tabs": tabs}
 
 @api_router.get("/mappings/{tab}")
-async def get_mappings(tab: str, program: str = "Program C"):
-    items = await db.mappings.find({"tab": tab, "program": program}, {"_id": 0}).to_list(500)
+async def get_mappings(tab: str, program: str = "Program C", product_id: str = Query(None)):
+    pf = {"tab": tab, "program": program}
+    if product_id:
+        pf["product_id"] = product_id
+    items = await db.mappings.find(pf, {"_id": 0}).to_list(500)
     return items
 
 @api_router.patch("/mappings/{row_id}")
@@ -1383,8 +1404,8 @@ async def update_mapping(row_id: str, update: MappingRowUpdate):
     return result
 
 @api_router.post("/mappings/{tab}")
-async def create_mapping(tab: str, row: MappingRowCreate, program: str = "Program C"):
-    mapping = MappingRow(program=program, tab=tab, **row.model_dump())
+async def create_mapping(tab: str, row: MappingRowCreate, program: str = "Program C", product_id: str = Query(None)):
+    mapping = MappingRow(program=program, tab=tab, product_id=product_id or "", **row.model_dump())
     await db.mappings.insert_one(mapping.model_dump())
     return {k: v for k, v in mapping.model_dump().items() if k != "_id"}
 
@@ -1453,12 +1474,14 @@ async def delete_mapping_column(col_id: str):
 
 # Milestones
 @api_router.get("/milestones")
-async def get_milestones():
-    return await db.milestones.find({}, {"_id": 0}).sort("order", 1).to_list(100)
+async def get_milestones(product_id: str = Query(None)):
+    pf = {"product_id": product_id} if product_id else {}
+    return await db.milestones.find(pf, {"_id": 0}).sort("order", 1).to_list(100)
 
 @api_router.post("/milestones")
 async def create_milestone(data: MilestoneCreate):
-    count = await db.milestones.count_documents({})
+    pf = {"product_id": data.product_id} if data.product_id else {}
+    count = await db.milestones.count_documents(pf)
     m = Milestone(**data.model_dump(), order=count)
     await db.milestones.insert_one(m.model_dump())
     return m

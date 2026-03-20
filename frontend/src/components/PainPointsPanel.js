@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Plus, Trash2, RefreshCw, Loader2 } from "lucide-react";
 import axios from "axios";
+import { useAuth } from "@/contexts/AuthContext";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -19,6 +20,8 @@ const statusConfig = {
 const statusCycle = { "Solution Out of Scope": "Solution In Scope", "Solution In Scope": "Solution Completed", "Solution Completed": "Solution Out of Scope" };
 
 export const PainPointsPanel = () => {
+  const { selectedProduct } = useAuth();
+  const productId = selectedProduct?.id;
   const [points, setPoints] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -27,13 +30,14 @@ export const PainPointsPanel = () => {
 
   const fetchPoints = useCallback(async () => {
     try {
-      const res = await axios.get(`${API}/painpoints`);
+      const params = productId ? { product_id: productId } : {};
+      const res = await axios.get(`${API}/painpoints`, { params });
       setPoints(res.data);
     } catch (err) {
       console.error("Failed to fetch pain points:", err);
     }
     setLoading(false);
-  }, []);
+  }, [productId]);
 
   useEffect(() => {
     fetchPoints();
@@ -53,7 +57,7 @@ export const PainPointsPanel = () => {
     if (!formData.title.trim() || !formData.description.trim()) return;
     setSubmitting(true);
     try {
-      const res = await axios.post(`${API}/painpoints`, formData);
+      const res = await axios.post(`${API}/painpoints`, { ...formData, product_id: productId });
       setPoints((prev) => [...prev, res.data]);
       setFormData({ title: "", description: "" });
       setShowForm(false);

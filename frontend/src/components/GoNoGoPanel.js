@@ -7,10 +7,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ThumbsUp, ThumbsDown, Loader2, Send, Pencil, X, Check, Trash2 } from "lucide-react";
 import axios from "axios";
+import { useAuth } from "@/contexts/AuthContext";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 export const GoNoGoPanel = () => {
+  const { selectedProduct } = useAuth();
+  const productId = selectedProduct?.id;
   const [votes, setVotes] = useState([]);
   const [stakeholders, setStakeholders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -40,7 +43,8 @@ export const GoNoGoPanel = () => {
     try {
       await axios.patch(`${API}/gonogo/${vid}`, { vote: editVote, comment: editComment });
       cancelEdit();
-      const r = await axios.get(`${API}/gonogo`);
+      const params = productId ? { product_id: productId } : {};
+      const r = await axios.get(`${API}/gonogo`, { params });
       setVotes(r.data);
     } catch (e) { console.error(e); }
     setSaving(false);
@@ -49,19 +53,21 @@ export const GoNoGoPanel = () => {
   const deleteVote = async (vid) => {
     try {
       await axios.delete(`${API}/gonogo/${vid}`);
-      const r = await axios.get(`${API}/gonogo`);
+      const params = productId ? { product_id: productId } : {};
+      const r = await axios.get(`${API}/gonogo`, { params });
       setVotes(r.data);
     } catch (e) { console.error(e); }
   };
 
   const fetchData = useCallback(async () => {
     try {
-      const [vRes, sRes] = await Promise.all([axios.get(`${API}/gonogo`), axios.get(`${API}/stakeholders`)]);
+      const params = productId ? { product_id: productId } : {};
+      const [vRes, sRes] = await Promise.all([axios.get(`${API}/gonogo`, { params }), axios.get(`${API}/stakeholders`, { params })]);
       setVotes(vRes.data);
       setStakeholders(sRes.data);
     } catch (e) { console.error(e); }
     setLoading(false);
-  }, []);
+  }, [productId]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
@@ -70,9 +76,10 @@ export const GoNoGoPanel = () => {
     setSubmitting(true);
     const sh = stakeholders.find((s) => s.id === selectedStakeholder);
     try {
-      await axios.post(`${API}/gonogo`, { stakeholder_id: selectedStakeholder, stakeholder_name: sh?.name || "Unknown", vote, comment });
+      await axios.post(`${API}/gonogo`, { stakeholder_id: selectedStakeholder, stakeholder_name: sh?.name || "Unknown", vote, comment, product_id: productId });
       setSelectedStakeholder(""); setVote(""); setComment("");
-      const r = await axios.get(`${API}/gonogo`);
+      const params = productId ? { product_id: productId } : {};
+      const r = await axios.get(`${API}/gonogo`, { params });
       setVotes(r.data);
     } catch (e) { console.error(e); }
     setSubmitting(false);

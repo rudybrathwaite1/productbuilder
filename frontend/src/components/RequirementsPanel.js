@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/select";
 import { Plus, Trash2, RefreshCw, Loader2, CheckCircle2, Clock, Circle, Ban, Pencil, X, Check, ShieldCheck, ChevronDown, ChevronRight, ChevronUp, Bold, Italic, List, ListOrdered, MessageSquare, AlertTriangle, Send, ImagePlus, Images } from "lucide-react";
 import axios from "axios";
+import { useAuth } from "@/contexts/AuthContext";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -35,6 +36,8 @@ const statusCycle = {
 };
 
 export const RequirementsPanel = () => {
+  const { selectedProduct } = useAuth();
+  const productId = selectedProduct?.id;
   const [requirements, setRequirements] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -68,25 +71,27 @@ export const RequirementsPanel = () => {
 
   const fetchRequirements = useCallback(async () => {
     try {
-      const res = await axios.get(`${API}/requirements`);
+      const params = productId ? { product_id: productId } : {};
+      const res = await axios.get(`${API}/requirements`, { params });
       setRequirements(res.data);
     } catch (err) {
       console.error("Failed to fetch requirements:", err);
     }
     setLoading(false);
-  }, []);
+  }, [productId]);
 
   useEffect(() => {
     fetchRequirements();
-    axios.get(`${API}/stakeholders`).then((res) => setStakeholders(res.data)).catch(() => {});
-  }, [fetchRequirements]);
+    const params = productId ? { product_id: productId } : {};
+    axios.get(`${API}/stakeholders`, { params }).then((res) => setStakeholders(res.data)).catch(() => {});
+  }, [fetchRequirements, productId]);
 
   const addRequirement = async () => {
     if (!formData.title.trim()) return;
     setSubmitting(true);
     try {
       const descHtml = newDescRef.current?.innerHTML || "";
-      const res = await axios.post(`${API}/requirements`, { ...formData, description: descHtml });
+      const res = await axios.post(`${API}/requirements`, { ...formData, description: descHtml, product_id: productId });
       setRequirements((prev) => [...prev, res.data]);
       setFormData({ title: "", description: "", priority: "P1", assigned_to: "" });
       if (newDescRef.current) newDescRef.current.innerHTML = "";

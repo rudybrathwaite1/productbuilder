@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Trash2, Pencil, X, Check, Milestone, CalendarDays, ChevronUp, ChevronDown } from "lucide-react";
 import axios from "axios";
+import { useAuth } from "@/contexts/AuthContext";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -193,6 +194,8 @@ const GanttChart = ({ milestones, onMoveUp, onMoveDown }) => {
 };
 
 export const MilestonesPanel = () => {
+  const { selectedProduct } = useAuth();
+  const productId = selectedProduct?.id;
   const [milestones, setMilestones] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -201,15 +204,19 @@ export const MilestonesPanel = () => {
   const [formData, setFormData] = useState({ title: "", target_start: "", target_end: "", actual_end: "", status: "Not Started" });
 
   const fetchMilestones = useCallback(async () => {
-    try { const r = await axios.get(`${API}/milestones`); setMilestones(r.data); } catch (e) { console.error(e); }
+    try { 
+      const params = productId ? { product_id: productId } : {};
+      const r = await axios.get(`${API}/milestones`, { params }); 
+      setMilestones(r.data); 
+    } catch (e) { console.error(e); }
     setLoading(false);
-  }, []);
+  }, [productId]);
 
   useEffect(() => { fetchMilestones(); }, [fetchMilestones]);
 
   const addMilestone = async () => {
     if (!formData.title || !formData.target_start || !formData.target_end) return;
-    try { await axios.post(`${API}/milestones`, formData); setFormData({ title: "", target_start: "", target_end: "", actual_end: "", status: "Not Started" }); setShowForm(false); await fetchMilestones(); } catch (e) { console.error(e); }
+    try { await axios.post(`${API}/milestones`, { ...formData, product_id: productId }); setFormData({ title: "", target_start: "", target_end: "", actual_end: "", status: "Not Started" }); setShowForm(false); await fetchMilestones(); } catch (e) { console.error(e); }
   };
 
   const saveEdit = async (mid) => {
