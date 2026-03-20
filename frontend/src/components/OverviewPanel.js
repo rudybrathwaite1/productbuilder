@@ -4,6 +4,7 @@ import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import { Pencil, Check, X, Bold, Italic, List, ListOrdered, AArrowUp, AArrowDown } from "lucide-react";
 import axios from "axios";
+import { useAuth } from "@/contexts/AuthContext";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -15,6 +16,7 @@ const ToolbarBtn = ({ active, onClick, children, title }) => (
 );
 
 export const OverviewPanel = () => {
+  const { selectedProduct } = useAuth();
   const [goalHtml, setGoalHtml] = useState("");
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -45,8 +47,8 @@ export const OverviewPanel = () => {
   return (
     <div data-testid="overview-panel">
       <p className="text-xs font-semibold tracking-widest uppercase text-[#00D4C8] mb-3">Project Overview</p>
-      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit'] leading-tight" data-testid="overview-title">Product Builder</h1>
-      <p className="text-base sm:text-lg text-slate-500 mt-2 font-medium">Product Lifecycle Management</p>
+      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit'] leading-tight" data-testid="overview-title">{selectedProduct?.name || "Product Builder"}</h1>
+      <p className="text-base sm:text-lg text-slate-500 mt-2 font-medium">{selectedProduct?.description || "Product Lifecycle Management"}</p>
       <Separator className="my-8 bg-slate-200" />
 
       <Card className="border border-slate-200 shadow-sm bg-white" data-testid="overview-summary">
