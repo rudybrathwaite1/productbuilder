@@ -2100,6 +2100,99 @@ async def delete_notification(nid: str, user: dict = Depends(get_current_user)):
     return {"status": "deleted"}
 
 
+# ─── Deadline Notification Check ───
+
+@api_router.post("/notifications/check-deadlines")
+async def check_deadline_notifications(user: dict = Depends(get_current_user)):
+    """Check for approaching deadlines and create notifications if not already sent."""
+    from datetime import timedelta
+    user_name = user.get("name", "")
+    user_id = user.get("id", "")
+    now = datetime.now(timezone.utc)
+    three_days = now + timedelta(days=3)
+    
+    # Get user's products
+    if user.get("role") == "admin":
+        products = await db.products.find({}, {"_id": 0}).to_list(500)
+    else:
+        assignments = await db.user_products.find({"user_id": user_id}, {"_id": 0}).to_list(100)
+        product_ids = [a["product_id"] for a in assignments]
+        products = await db.products.find({"id": {"$in": product_ids}}, {"_id": 0}).to_list(100)
+    
+    product_map = {p["id"]: p["name"] for p in products}
+    pids = list(product_map.keys())
+    created = 0
+    
+    # Check requirements
+    reqs = await db.requirements.find({"product_id": {"$in": pids}, "due_date": {"$ne": ""}}, {"_id": 0}).to_list(500)
+    for r in reqs:
+        assigned = r.get("assigned_to", [])
+        if isinstance(assigned, str):
+            assigned = [assigned] if assigned else []
+        if user_name not in assigned:
+            continue
+        try:
+            due = datetime.fromisoformat(r["due_date"]).replace(tzinfo=timezone.utc)
+        except Exception:
+            continue
+        if now.date() <= due.date() <= three_days.date():
+            # Check if notification already exists for this item + user
+            exists = await db.notifications.find_one({
+                "user_id": user_id, 
+                "type": "deadline",
+                "title": {"$regex": "^Deadline"},
+                "message": {"$regex": r["id"][:8]}
+            })
+            if not exists:
+                days_left = (due.date() - now.date()).days
+                urgency = "tomorrow" if days_left <= 1 else f"in {days_left} days"
+                notif = Notification(
+                    user_id=user_id, type="deadline",
+                    title="Deadline Approaching",
+                    message=f'Requirement "{r["title"]}" is due {urgency} ({r["due_date"]})',
+                    product_id=r.get("product_id", ""),
+                    product_name=product_map.get(r.get("product_id", ""), ""),
+                    link_panel="tobe-enhancements",
+                )
+                await db.notifications.insert_one(notif.model_dump())
+                created += 1
+    
+    # Check UAT items
+    uats = await db.uat.find({"product_id": {"$in": pids}, "due_date": {"$ne": ""}}, {"_id": 0}).to_list(500)
+    for u in uats:
+        assigned = u.get("assigned_to", [])
+        if isinstance(assigned, str):
+            assigned = [assigned] if assigned else []
+        if user_name not in assigned:
+            continue
+        try:
+            due = datetime.fromisoformat(u["due_date"]).replace(tzinfo=timezone.utc)
+        except Exception:
+            continue
+        if now.date() <= due.date() <= three_days.date():
+            exists = await db.notifications.find_one({
+                "user_id": user_id,
+                "type": "deadline",
+                "title": {"$regex": "^Deadline"},
+                "message": {"$regex": u["id"][:8]}
+            })
+            if not exists:
+                days_left = (due.date() - now.date()).days
+                urgency = "tomorrow" if days_left <= 1 else f"in {days_left} days"
+                notif = Notification(
+                    user_id=user_id, type="deadline",
+                    title="Deadline Approaching",
+                    message=f'UAT item "{u["title"]}" is due {urgency} ({u["due_date"]})',
+                    product_id=u.get("product_id", ""),
+                    product_name=product_map.get(u.get("product_id", ""), ""),
+                    link_panel="uat",
+                )
+                await db.notifications.insert_one(notif.model_dump())
+                created += 1
+    
+    return {"checked": True, "notifications_created": created}
+
+
 # ─── Calendar Endpoints ───
 
 @api_router.get("/my-calendar")

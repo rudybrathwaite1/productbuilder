@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Plus, Trash2, Pencil, X, Check, Milestone, CalendarDays, ChevronUp, ChevronDown, Briefcase, Monitor } from "lucide-react";
 import axios from "axios";
 import { useAuth } from "@/contexts/AuthContext";
+import { Pagination } from "@/components/Pagination";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -202,6 +203,8 @@ export const MilestonesPanel = () => {
   const { selectedProduct } = useAuth();
   const productId = selectedProduct?.id;
   const [milestones, setMilestones] = useState([]);
+  const [msPage, setMsPage] = useState(1);
+  const MS_PAGE_SIZE = 10;
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -278,7 +281,7 @@ export const MilestonesPanel = () => {
       {/* Milestone Cards */}
       {!loading && (
         <div className="flex flex-col gap-3" data-testid="milestones-list">
-          {milestones.map((m) => {
+          {milestones.slice((msPage - 1) * MS_PAGE_SIZE, msPage * MS_PAGE_SIZE).map((m) => {
             const cfg = statusConfig[m.status] || statusConfig["Not Started"];
             const isEditing = editingId === m.id;
             return (
@@ -350,6 +353,9 @@ export const MilestonesPanel = () => {
 
       {milestones.length === 0 && !loading && (
         <div className="text-center py-12 text-slate-400"><Milestone className="w-10 h-10 mx-auto mb-3 opacity-40" /><p className="text-sm">No milestones yet. Add your first launch date milestone.</p></div>
+      )}
+      {!loading && milestones.length > 0 && (
+        <Pagination currentPage={msPage} totalItems={milestones.length} pageSize={MS_PAGE_SIZE} onPageChange={setMsPage} />
       )}
 
       {showForm ? (

@@ -12,6 +12,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { format, parseISO } from "date-fns";
 import axios from "axios";
 import { useAuth } from "@/contexts/AuthContext";
+import { Pagination } from "@/components/Pagination";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -29,6 +30,8 @@ export const UATPanel = () => {
   const { selectedProduct } = useAuth();
   const productId = selectedProduct?.id;
   const [items, setItems] = useState([]);
+  const [uatPage, setUatPage] = useState(1);
+  const UAT_PAGE_SIZE = 10;
   const [stakeholders, setStakeholders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -165,8 +168,9 @@ export const UATPanel = () => {
       </div>
 
       {loading ? <div className="flex items-center justify-center py-20"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div> : (
+        <>
         <div className="flex flex-col gap-3" data-testid="uat-list">
-          {filtered.map((item) => {
+          {filtered.slice((uatPage - 1) * UAT_PAGE_SIZE, uatPage * UAT_PAGE_SIZE).map((item) => {
             const sCfg = statusConfig[item.status] || statusConfig["Not Started"];
             const pCfg = priorityConfig[item.priority] || priorityConfig.P1;
             const isEditing = editingId === item.id;
@@ -375,6 +379,8 @@ export const UATPanel = () => {
           })}
           {filtered.length === 0 && <div className="text-center py-12 text-slate-400"><FlaskConical className="w-10 h-10 mx-auto mb-3 opacity-40" /><p className="text-sm">No UAT items yet.</p></div>}
         </div>
+        <Pagination currentPage={uatPage} totalItems={filtered.length} pageSize={UAT_PAGE_SIZE} onPageChange={setUatPage} />
+        </>
       )}
 
       {/* Add UAT Form */}

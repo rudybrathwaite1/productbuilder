@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Plus, Trash2, RefreshCw, Loader2 } from "lucide-react";
 import axios from "axios";
 import { useAuth } from "@/contexts/AuthContext";
+import { Pagination } from "@/components/Pagination";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -23,6 +24,8 @@ export const PainPointsPanel = () => {
   const { selectedProduct } = useAuth();
   const productId = selectedProduct?.id;
   const [points, setPoints] = useState([]);
+  const [ppPage, setPpPage] = useState(1);
+  const PP_PAGE_SIZE = 10;
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({ title: "", description: "" });
@@ -119,7 +122,7 @@ export const PainPointsPanel = () => {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5" data-testid="pain-points-grid">
-          {points.map((point, i) => {
+          {points.slice((ppPage - 1) * PP_PAGE_SIZE, ppPage * PP_PAGE_SIZE).map((point, i) => {
             const cfg = statusConfig[point.status] || statusConfig["Solution Out of Scope"];
             return (
               <Card
@@ -165,6 +168,9 @@ export const PainPointsPanel = () => {
             );
           })}
         </div>
+      )}
+      {!loading && points.length > 0 && (
+        <Pagination currentPage={ppPage} totalItems={points.length} pageSize={PP_PAGE_SIZE} onPageChange={setPpPage} />
       )}
 
       {/* Add pain point */}

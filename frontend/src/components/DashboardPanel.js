@@ -2,20 +2,30 @@ import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
-import { BarChart3, AlertCircle, CheckCircle2, Users, MessageSquare, ThumbsUp, ThumbsDown, FlaskConical, Milestone, Bell } from "lucide-react";
+import { BarChart3, AlertCircle, CheckCircle2, Users, MessageSquare, ThumbsUp, ThumbsDown, FlaskConical, Milestone, CalendarDays, Sparkles, AlertTriangle, ArrowRight } from "lucide-react";
+import { format, parseISO, isBefore, isToday } from "date-fns";
 import axios from "axios";
 import { useAuth } from "@/contexts/AuthContext";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
-export const DashboardPanel = () => {
+const typeConfig = {
+  requirement: { label: "Requirement", color: "text-purple-600", bg: "bg-purple-50", border: "border-purple-200", icon: Sparkles },
+  uat: { label: "UAT", color: "text-amber-600", bg: "bg-amber-50", border: "border-amber-200", icon: FlaskConical },
+  painpoint: { label: "Pain Point", color: "text-red-600", bg: "bg-red-50", border: "border-red-200", icon: AlertTriangle },
+  milestone: { label: "Milestone", color: "text-teal-600", bg: "bg-teal-50", border: "border-teal-200", icon: Milestone },
+};
+
+export const DashboardPanel = ({ onNavigate }) => {
   const { selectedProduct } = useAuth();
   const productId = selectedProduct?.id;
   const [data, setData] = useState(null);
+  const [myTasks, setMyTasks] = useState([]);
 
   useEffect(() => {
     const params = productId ? { product_id: productId } : {};
     axios.get(`${API}/dashboard`, { params }).then((r) => setData(r.data)).catch(console.error);
+    axios.get(`${API}/my-calendar`).then((r) => setMyTasks(r.data)).catch(console.error);
   }, [productId]);
 
   if (!data) return <div className="flex items-center justify-center py-20 text-slate-400">Loading dashboard...</div>;
@@ -33,6 +43,26 @@ export const DashboardPanel = () => {
 
   const goPercent = data.gonogo.total > 0 ? Math.round((data.gonogo.go / data.gonogo.total) * 100) : 0;
 
+  // Filter tasks: upcoming (not completed) sorted by due date, limit 5
+  const upcomingTasks = myTasks
+    .filter(t => {
+      if (!t.due_date) return false;
+      const done = ["Completed", "Passed", "Solution Completed"].includes(t.status);
+      return !done;
+    })
+    .sort((a, b) => {
+      try { return parseISO(a.due_date) - parseISO(b.due_date); } catch { return 0; }
+    })
+    .slice(0, 5);
+
+  const overdueTasks = myTasks.filter(t => {
+    if (!t.due_date) return false;
+    try {
+      const d = parseISO(t.due_date);
+      return isBefore(d, new Date()) && !isToday(d) && !["Completed", "Passed", "Solution Completed"].includes(t.status);
+    } catch { return false; }
+  });
+
   return (
     <div data-testid="dashboard-panel">
       <p className="text-xs font-semibold tracking-widest uppercase text-[#00D4C8] mb-3">Project Overview</p>
@@ -41,7 +71,7 @@ export const DashboardPanel = () => {
 
       <Separator className="my-8 bg-slate-200" />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8" data-testid="dashboard-cards">
+      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mb-8" data-testid="dashboard-cards">
         {cards.map((c) => {
           const Icon = c.icon;
           return (
@@ -51,14 +81,14 @@ export const DashboardPanel = () => {
                   {c.alert}
                 </div>
               )}
-              <CardContent className="p-5 flex items-start justify-between">
+              <CardContent className="p-4 sm:p-5 flex items-start justify-between">
                 <div>
-                  <p className="text-sm text-slate-500 font-medium">{c.label}</p>
-                  <p className="text-3xl font-bold text-slate-900 mt-1 font-['Outfit']">{c.value}</p>
-                  {c.sub && <p className={`text-xs mt-0.5 ${c.alert > 0 ? "text-red-500 font-semibold" : "text-slate-400"}`}>{c.sub}</p>}
+                  <p className="text-xs sm:text-sm text-slate-500 font-medium">{c.label}</p>
+                  <p className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1 font-['Outfit']">{c.value}</p>
+                  {c.sub && <p className={`text-[10px] sm:text-xs mt-0.5 ${c.alert > 0 ? "text-red-500 font-semibold" : "text-slate-400"}`}>{c.sub}</p>}
                 </div>
-                <div className={`w-10 h-10 rounded-lg ${c.bg} flex items-center justify-center flex-shrink-0`}>
-                  <Icon className="w-5 h-5" style={{ color: c.color }} />
+                <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg ${c.bg} flex items-center justify-center flex-shrink-0`}>
+                  <Icon className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: c.color }} />
                 </div>
               </CardContent>
             </Card>
@@ -66,36 +96,86 @@ export const DashboardPanel = () => {
         })}
       </div>
 
-      {/* Go/No-Go Summary */}
-      <Card className="border border-slate-200 shadow-sm bg-white" data-testid="dashboard-gonogo">
-        <CardContent className="p-6">
-          <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4">Go / No-Go Status</h3>
-          {data.gonogo.total > 0 ? (
-            <div className="flex items-center gap-6">
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2">
-                  <ThumbsUp className="w-5 h-5 text-green-500" />
-                  <span className="text-2xl font-bold text-slate-900 font-['Outfit']">{data.gonogo.go}</span>
-                  <span className="text-sm text-slate-400">Go</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <ThumbsDown className="w-5 h-5 text-red-500" />
-                  <span className="text-2xl font-bold text-slate-900 font-['Outfit']">{data.gonogo.nogo}</span>
-                  <span className="text-sm text-slate-400">No Go</span>
-                </div>
-              </div>
-              <div className="flex-1">
-                <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
-                  <div className="h-full bg-green-500 rounded-full transition-all duration-500" style={{ width: `${goPercent}%` }} />
-                </div>
-                <p className="text-xs text-slate-400 mt-1">{goPercent}% approval</p>
-              </div>
+      {/* My Tasks Widget */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-8">
+        <Card className="border border-slate-200 shadow-sm bg-white" data-testid="my-tasks-widget">
+          <CardContent className="p-5 sm:p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-2">
+                <CalendarDays className="w-4 h-4 text-[#00D4C8]" /> My Upcoming Tasks
+              </h3>
+              {overdueTasks.length > 0 && (
+                <Badge className="bg-red-50 text-red-700 border border-red-200 text-[10px]">{overdueTasks.length} Overdue</Badge>
+              )}
             </div>
-          ) : (
-            <p className="text-sm text-slate-400">No votes yet. Add stakeholders and start voting in the Go/No-Go section.</p>
-          )}
-        </CardContent>
-      </Card>
+            {upcomingTasks.length === 0 ? (
+              <p className="text-sm text-slate-400 py-4">No upcoming deadlines assigned to you</p>
+            ) : (
+              <div className="space-y-2">
+                {upcomingTasks.map(task => {
+                  const cfg = typeConfig[task.type] || typeConfig.requirement;
+                  const Icon = cfg.icon;
+                  let dateStr = "";
+                  let isOverdue = false;
+                  try {
+                    const d = parseISO(task.due_date);
+                    dateStr = format(d, "MMM d");
+                    isOverdue = isBefore(d, new Date()) && !isToday(d);
+                  } catch { dateStr = task.due_date; }
+                  return (
+                    <div key={task.id} className={`flex items-center gap-3 p-2.5 rounded-lg border transition-colors ${isOverdue ? "bg-red-50/50 border-red-200" : "bg-slate-50 border-slate-100"}`}>
+                      <div className={`w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 ${cfg.bg}`}>
+                        <Icon className={`w-3.5 h-3.5 ${cfg.color}`} />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-semibold text-slate-700 truncate">{task.title}</p>
+                        <p className="text-[10px] text-slate-400">{cfg.label} · {task.product_name}</p>
+                      </div>
+                      <span className={`text-[10px] font-semibold flex-shrink-0 ${isOverdue ? "text-red-600" : "text-slate-500"}`}>{dateStr}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {myTasks.length > 5 && (
+              <button onClick={() => onNavigate && onNavigate("calendar")} className="text-xs font-semibold text-[#00D4C8] hover:text-teal-700 mt-3 flex items-center gap-1 transition-colors" data-testid="view-all-tasks-btn">
+                View all in Calendar <ArrowRight className="w-3 h-3" />
+              </button>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Go/No-Go Summary */}
+        <Card className="border border-slate-200 shadow-sm bg-white" data-testid="dashboard-gonogo">
+          <CardContent className="p-5 sm:p-6">
+            <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4">Go / No-Go Status</h3>
+            {data.gonogo.total > 0 ? (
+              <div className="flex items-center gap-6">
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2">
+                    <ThumbsUp className="w-5 h-5 text-green-500" />
+                    <span className="text-2xl font-bold text-slate-900 font-['Outfit']">{data.gonogo.go}</span>
+                    <span className="text-sm text-slate-400">Go</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <ThumbsDown className="w-5 h-5 text-red-500" />
+                    <span className="text-2xl font-bold text-slate-900 font-['Outfit']">{data.gonogo.nogo}</span>
+                    <span className="text-sm text-slate-400">No Go</span>
+                  </div>
+                </div>
+                <div className="flex-1">
+                  <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
+                    <div className="h-full bg-green-500 rounded-full transition-all duration-500" style={{ width: `${goPercent}%` }} />
+                  </div>
+                  <p className="text-xs text-slate-400 mt-1">{goPercent}% approval</p>
+                </div>
+              </div>
+            ) : (
+              <p className="text-sm text-slate-400">No votes yet. Add stakeholders and start voting in the Go/No-Go section.</p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 };

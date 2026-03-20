@@ -14,6 +14,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { format, parseISO } from "date-fns";
 import axios from "axios";
 import { useAuth } from "@/contexts/AuthContext";
+import { Pagination } from "@/components/Pagination";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -42,6 +43,8 @@ export const RequirementsPanel = () => {
   const { selectedProduct } = useAuth();
   const productId = selectedProduct?.id;
   const [requirements, setRequirements] = useState([]);
+  const [reqPage, setReqPage] = useState(1);
+  const REQ_PAGE_SIZE = 10;
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -367,8 +370,9 @@ export const RequirementsPanel = () => {
           <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
         </div>
       ) : (
+        <>
         <div className="flex flex-col gap-3" data-testid="requirements-list">
-          {filtered.map((req) => {
+          {filtered.slice((reqPage - 1) * REQ_PAGE_SIZE, reqPage * REQ_PAGE_SIZE).map((req) => {
             const sCfg = statusConfig[req.status] || statusConfig["Not Started"];
             const pCfg = priorityConfig[req.priority] || priorityConfig.P1;
             const StatusIcon = sCfg.icon;
@@ -812,6 +816,8 @@ export const RequirementsPanel = () => {
             </div>
           )}
         </div>
+        <Pagination currentPage={reqPage} totalItems={filtered.length} pageSize={REQ_PAGE_SIZE} onPageChange={setReqPage} />
+        </>
       )}
 
       {/* Add requirement */}

@@ -134,7 +134,11 @@ function MainApp() {
   const ActiveComponent = panels[activePanel];
 
   // Pass props to MyProductsPanel
-  const componentProps = activePanel === 'myproducts' ? { onSelectProduct: handleSelectProduct } : {};
+  const componentProps = activePanel === 'myproducts' 
+    ? { onSelectProduct: handleSelectProduct } 
+    : activePanel === 'dashboard' 
+    ? { onNavigate: handleNavigate }
+    : {};
 
   return (
     <div className="flex min-h-screen" data-testid="app-container">
@@ -158,7 +162,7 @@ function MainApp() {
         mobileOpen={mobileMenuOpen}
         onMobileClose={() => setMobileMenuOpen(false)}
       />
-      <main className={`flex-1 bg-[#F8FAFC] min-h-screen transition-all duration-300 md:${collapsed ? "ml-16" : "ml-64"} ${collapsed ? "md:ml-16" : "md:ml-64"}`}>
+      <main className={`flex-1 bg-[#F8FAFC] min-h-screen transition-all duration-300 ${collapsed ? "md:ml-16" : "md:ml-64"}`}>
         <AppHeader onNavigate={handleNavigate} onMobileMenuToggle={() => setMobileMenuOpen((o) => !o)} mobileMenuOpen={mobileMenuOpen} />
         <div key={activePanel} className="panel-enter p-4 sm:p-6 md:p-8 lg:p-12 max-w-7xl">
           <ActiveComponent {...componentProps} />

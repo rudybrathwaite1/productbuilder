@@ -43,9 +43,11 @@ export const AppHeader = ({ onNavigate, onMobileMenuToggle, mobileMenuOpen }) =>
     setLoading(false);
   }, []);
 
-  // Poll unread count every 30s
+  // Poll unread count every 30s + check deadlines on mount
   useEffect(() => {
     fetchUnreadCount();
+    // Check for approaching deadlines on mount
+    axios.post(`${API}/notifications/check-deadlines`).catch(() => {});
     const interval = setInterval(fetchUnreadCount, 30000);
     return () => clearInterval(interval);
   }, [fetchUnreadCount]);
