@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Bell, Check, CheckCheck, Trash2, Sparkles, FlaskConical, CalendarDays, Info, ExternalLink } from "lucide-react";
+import { Bell, Check, CheckCheck, Trash2, Sparkles, FlaskConical, CalendarDays, Info, ExternalLink, Menu, X as XIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { formatDistanceToNow, parseISO } from "date-fns";
 import axios from "axios";
@@ -19,7 +19,7 @@ const typeColors = {
   info: "text-blue-500",
 };
 
-export const AppHeader = ({ onNavigate }) => {
+export const AppHeader = ({ onNavigate, onMobileMenuToggle, mobileMenuOpen }) => {
   const { user } = useAuth();
   const [showDropdown, setShowDropdown] = useState(false);
   const [notifications, setNotifications] = useState([]);
@@ -104,8 +104,17 @@ export const AppHeader = ({ onNavigate }) => {
       className="sticky top-0 z-40 h-16 bg-white/80 backdrop-blur-md border-b border-slate-200/60 flex items-center justify-between px-6"
       data-testid="app-header"
     >
-      {/* Left side: logo */}
-      <img src="/usahs-header-logo.png" alt="University of St. Augustine for Health Sciences" className="h-10 sm:h-12 object-contain" data-testid="header-logo" />
+      {/* Left side: hamburger + logo */}
+      <div className="flex items-center gap-3">
+        <button
+          onClick={onMobileMenuToggle}
+          className="md:hidden w-9 h-9 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-all"
+          data-testid="mobile-menu-btn"
+        >
+          {mobileMenuOpen ? <XIcon className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
+        <img src="/usahs-header-logo.png" alt="University of St. Augustine for Health Sciences" className="h-10 sm:h-12 object-contain" data-testid="header-logo" />
+      </div>
 
       {/* Right side: notification bell */}
       <div ref={dropdownRef} className="relative">
@@ -128,7 +137,7 @@ export const AppHeader = ({ onNavigate }) => {
         {/* Dropdown */}
         {showDropdown && (
           <div
-            className="absolute right-0 top-full mt-2 w-96 bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden"
+            className="absolute right-0 top-full mt-2 w-[calc(100vw-2rem)] sm:w-96 bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden"
             style={{ boxShadow: "0 12px 48px rgba(0,0,0,0.12)" }}
             data-testid="notification-dropdown"
           >

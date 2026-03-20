@@ -19,7 +19,7 @@ const productNavItems = [
   { id: "gonogo", label: "Go / No-Go", icon: ShieldCheck },
 ];
 
-export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle, selectedProduct, isAdmin, user }) => {
+export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle, selectedProduct, isAdmin, user, mobileOpen, onMobileClose }) => {
   const { logout, selectProduct, isEmulating, emulatedBy, stopEmulating } = useAuth();
   const [showUserMenu, setShowUserMenu] = useState(false);
   const menuRef = useRef(null);
@@ -59,7 +59,10 @@ export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle
   };
 
   return (
-    <aside className={`fixed left-0 top-0 h-full bg-[#0F172A] text-white flex flex-col border-r border-[#1E293B] z-50 transition-all duration-300 ${collapsed ? "w-16" : "w-64"}`} data-testid="sidebar">
+    <aside className={`fixed left-0 top-0 h-full bg-[#0F172A] text-white flex flex-col border-r border-[#1E293B] transition-all duration-300
+      ${collapsed ? "w-16" : "w-64"}
+      ${mobileOpen ? "z-50 translate-x-0" : "-translate-x-full md:translate-x-0 z-50"}
+    `} data-testid="sidebar">
       {/* Emulation Banner */}
       {isEmulating && !collapsed && (
         <div className="bg-amber-500 px-3 py-2" data-testid="emulation-banner">

@@ -103,6 +103,7 @@ function MainApp() {
   const [activePanel, setActivePanel] = useState("myproducts");
   const [showExportModal, setShowExportModal] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   if (loading) {
     return (
@@ -117,12 +118,12 @@ function MainApp() {
   }
 
   const handleNavigate = (panel) => {
-    // If navigating to a product-specific panel without a selected product, redirect to myproducts
     if (panel !== 'myproducts' && panel !== 'admin' && panel !== 'calendar' && !selectedProduct) {
       setActivePanel('myproducts');
-      return;
+    } else {
+      setActivePanel(panel);
     }
-    setActivePanel(panel);
+    setMobileMenuOpen(false);
   };
 
   const handleSelectProduct = (product) => {
@@ -137,6 +138,14 @@ function MainApp() {
 
   return (
     <div className="flex min-h-screen" data-testid="app-container">
+      {/* Mobile overlay */}
+      {mobileMenuOpen && (
+        <div 
+          className="fixed inset-0 bg-black/50 z-40 md:hidden" 
+          onClick={() => setMobileMenuOpen(false)}
+          data-testid="mobile-overlay"
+        />
+      )}
       <Sidebar 
         activePanel={activePanel} 
         onNavigate={handleNavigate} 
@@ -146,10 +155,12 @@ function MainApp() {
         selectedProduct={selectedProduct}
         isAdmin={isAdmin}
         user={user}
+        mobileOpen={mobileMenuOpen}
+        onMobileClose={() => setMobileMenuOpen(false)}
       />
-      <main className={`flex-1 bg-[#F8FAFC] min-h-screen transition-all duration-300 ${collapsed ? "ml-16" : "ml-64"}`}>
-        <AppHeader onNavigate={handleNavigate} />
-        <div key={activePanel} className="panel-enter p-8 md:p-12 max-w-7xl">
+      <main className={`flex-1 bg-[#F8FAFC] min-h-screen transition-all duration-300 md:${collapsed ? "ml-16" : "ml-64"} ${collapsed ? "md:ml-16" : "md:ml-64"}`}>
+        <AppHeader onNavigate={handleNavigate} onMobileMenuToggle={() => setMobileMenuOpen((o) => !o)} mobileMenuOpen={mobileMenuOpen} />
+        <div key={activePanel} className="panel-enter p-4 sm:p-6 md:p-8 lg:p-12 max-w-7xl">
           <ActiveComponent {...componentProps} />
         </div>
       </main>
