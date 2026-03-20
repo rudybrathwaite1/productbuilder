@@ -144,6 +144,29 @@ class UserProductAssignment(BaseModel):
     user_id: str
     product_id: str
 
+# ─── Global Stakeholder Model (Admin Directory) ───
+
+class GlobalStakeholderCreate(BaseModel):
+    name: str
+    position: str = ""
+    type: str = "business"  # business or it
+    email: str = ""
+
+class GlobalStakeholder(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    position: str = ""
+    type: str = "business"
+    email: str = ""
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class GlobalStakeholderUpdate(BaseModel):
+    name: Optional[str] = None
+    position: Optional[str] = None
+    type: Optional[str] = None
+    email: Optional[str] = None
+
 # ─── Notification Model ───
 
 class Notification(BaseModel):
@@ -1915,6 +1938,76 @@ async def export_word():
     doc.save(buf)
     buf.seek(0)
     return StreamingResponse(buf, media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document", headers={"Content-Disposition": "attachment; filename=Product_Builder_PRD.docx"})
+
+# ─── Admin Global Stakeholder Directory ───
+
+@api_router.get("/admin/stakeholders")
+async def get_global_stakeholders(user: dict = Depends(get_admin_user)):
+    """Get all global stakeholders (admin only)."""
+    return await db.global_stakeholders.find({}, {"_id": 0}).sort("name", 1).to_list(500)
+
+@api_router.post("/admin/stakeholders")
+async def create_global_stakeholder(data: GlobalStakeholderCreate, user: dict = Depends(get_admin_user)):
+    """Create a global stakeholder (admin only)."""
+    gs = GlobalStakeholder(**data.model_dump())
+    await db.global_stakeholders.insert_one(gs.model_dump())
+    return gs
+
+@api_router.patch("/admin/stakeholders/{sid}")
+async def update_global_stakeholder(sid: str, update: GlobalStakeholderUpdate, user: dict = Depends(get_admin_user)):
+    """Update a global stakeholder (admin only)."""
+    d = {k: v for k, v in update.model_dump().items() if v is not None}
+    if not d:
+        raise HTTPException(status_code=400, detail="No fields")
+    result = await db.global_stakeholders.find_one_and_update(
+        {"id": sid}, {"$set": d}, return_document=True, projection={"_id": 0}
+    )
+    if not result:
+        raise HTTPException(status_code=404, detail="Global stakeholder not found")
+    return result
+
+@api_router.delete("/admin/stakeholders/{sid}")
+async def delete_global_stakeholder(sid: str, user: dict = Depends(get_admin_user)):
+    """Delete a global stakeholder (admin only)."""
+    r = await db.global_stakeholders.delete_one({"id": sid})
+    if r.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Global stakeholder not found")
+    return {"status": "deleted"}
+
+
+# ─── Import Global Stakeholders into a Product ───
+
+@api_router.post("/stakeholders/import-global")
+async def import_global_stakeholders(data: dict, user: dict = Depends(get_current_user)):
+    """Import selected global stakeholders into a product. Body: {product_id, stakeholder_ids: [...]}"""
+    product_id = data.get("product_id", "")
+    stakeholder_ids = data.get("stakeholder_ids", [])
+    if not product_id or not stakeholder_ids:
+        raise HTTPException(status_code=400, detail="product_id and stakeholder_ids required")
+    
+    imported = []
+    for sid in stakeholder_ids:
+        gs = await db.global_stakeholders.find_one({"id": sid}, {"_id": 0})
+        if not gs:
+            continue
+        # Check if already exists in product by name
+        existing = await db.stakeholders.find_one({"product_id": product_id, "name": gs["name"]}, {"_id": 0})
+        if existing:
+            continue
+        last_order = await db.stakeholders.find_one({"product_id": product_id}, sort=[("order", -1)])
+        next_order = (last_order.get("order", 0) if last_order else 0) + 1
+        new_s = Stakeholder(
+            product_id=product_id,
+            name=gs["name"],
+            position=gs.get("position", ""),
+            type=gs.get("type", "business"),
+            order=next_order,
+        )
+        await db.stakeholders.insert_one(new_s.model_dump())
+        imported.append(new_s.model_dump())
+    
+    return {"imported": len(imported), "stakeholders": imported}
+
 
 # ─── Notification Helper ───
 

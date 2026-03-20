@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Users, Package, Plus, Trash2, Edit2, UserPlus, X, Shield, Briefcase, User, Eye, FolderPlus } from "lucide-react";
+import { Users, Package, Plus, Trash2, Edit2, UserPlus, X, Shield, Briefcase, User, Eye, FolderPlus, UserCheck } from "lucide-react";
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -41,6 +41,10 @@ export function AdminPanel() {
   const [assignedUsers, setAssignedUsers] = useState([]);
   const [userAssignedProducts, setUserAssignedProducts] = useState([]);
   const [emulating, setEmulating] = useState(false);
+  const [globalStakeholders, setGlobalStakeholders] = useState([]);
+  const [showStakeholderModal, setShowStakeholderModal] = useState(false);
+  const [editingStakeholder, setEditingStakeholder] = useState(null);
+  const [stakeholderForm, setStakeholderForm] = useState({ name: "", position: "", type: "business", email: "" });
 
   // Form states
   const [userForm, setUserForm] = useState({ username: "", password: "", name: "", email: "", role: "team_member_business" });
@@ -52,12 +56,14 @@ export function AdminPanel() {
 
   const fetchData = async () => {
     try {
-      const [usersRes, productsRes] = await Promise.all([
+      const [usersRes, productsRes, stakeholdersRes] = await Promise.all([
         axios.get(`${API_URL}/api/admin/users`),
-        axios.get(`${API_URL}/api/admin/products`)
+        axios.get(`${API_URL}/api/admin/products`),
+        axios.get(`${API_URL}/api/admin/stakeholders`),
       ]);
       setUsers(usersRes.data);
       setProducts(productsRes.data);
+      setGlobalStakeholders(stakeholdersRes.data);
     } catch (error) {
       console.error("Error fetching admin data:", error);
     } finally {
@@ -150,6 +156,40 @@ export function AdminPanel() {
     }
   };
 
+  // Global Stakeholder CRUD
+  const handleCreateStakeholder = async (e) => {
+    e.preventDefault();
+    try {
+      if (editingStakeholder) {
+        await axios.patch(`${API_URL}/api/admin/stakeholders/${editingStakeholder.id}`, stakeholderForm);
+      } else {
+        await axios.post(`${API_URL}/api/admin/stakeholders`, stakeholderForm);
+      }
+      setShowStakeholderModal(false);
+      setEditingStakeholder(null);
+      setStakeholderForm({ name: "", position: "", type: "business", email: "" });
+      fetchData();
+    } catch (error) {
+      alert(error.response?.data?.detail || "Error saving stakeholder");
+    }
+  };
+
+  const handleDeleteStakeholder = async (id) => {
+    if (!window.confirm("Delete this stakeholder from the directory?")) return;
+    try {
+      await axios.delete(`${API_URL}/api/admin/stakeholders/${id}`);
+      fetchData();
+    } catch (error) {
+      alert(error.response?.data?.detail || "Error deleting stakeholder");
+    }
+  };
+
+  const openEditStakeholder = (s) => {
+    setEditingStakeholder(s);
+    setStakeholderForm({ name: s.name, position: s.position || "", type: s.type || "business", email: s.email || "" });
+    setShowStakeholderModal(true);
+  };
+
   const openEditUser = (u) => {
     setEditingUser(u);
     setUserForm({ username: u.username, password: "", name: u.name, email: u.email || "", role: u.role });
@@ -221,6 +261,9 @@ export function AdminPanel() {
           </TabsTrigger>
           <TabsTrigger value="products" className="flex items-center gap-2" data-testid="products-tab">
             <Package className="w-4 h-4" /> Products ({products.length})
+          </TabsTrigger>
+          <TabsTrigger value="stakeholders" className="flex items-center gap-2" data-testid="stakeholders-tab">
+            <UserCheck className="w-4 h-4" /> Stakeholders ({globalStakeholders.length})
           </TabsTrigger>
         </TabsList>
 
@@ -310,6 +353,93 @@ export function AdminPanel() {
                 No products yet. Click "Add Product" to create one.
               </div>
             )}
+          </div>
+        </TabsContent>
+
+        {/* Stakeholders Tab */}
+        <TabsContent value="stakeholders">
+          <div className="flex justify-between items-center mb-4">
+            <div>
+              <h2 className="text-lg font-semibold text-slate-800">Stakeholder Directory</h2>
+              <p className="text-sm text-slate-500 mt-0.5">Global list of stakeholders. Import them into any product.</p>
+            </div>
+            <Button onClick={() => { setEditingStakeholder(null); setStakeholderForm({ name: "", position: "", type: "business", email: "" }); setShowStakeholderModal(true); }} data-testid="add-stakeholder-btn">
+              <Plus className="w-4 h-4 mr-2" /> Add Stakeholder
+            </Button>
+          </div>
+
+          {/* Business Stakeholders */}
+          <div className="mb-6">
+            <h3 className="text-sm font-semibold text-slate-600 mb-3 flex items-center gap-2">
+              <Briefcase className="w-4 h-4 text-blue-500" /> Business Stakeholders ({globalStakeholders.filter(s => s.type !== "it").length})
+            </h3>
+            <div className="grid gap-3">
+              {globalStakeholders.filter(s => s.type !== "it").map(s => (
+                <Card key={s.id} className="hover:shadow-md transition-shadow" data-testid={`global-stakeholder-${s.id}`}>
+                  <CardContent className="p-4 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 font-bold text-sm">
+                        {s.name.charAt(0).toUpperCase()}
+                      </div>
+                      <div>
+                        <p className="font-medium text-slate-800">{s.name}</p>
+                        <p className="text-xs text-slate-500">
+                          {s.position || "No position"}{s.email ? ` · ${s.email}` : ""}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex gap-1">
+                      <Button variant="ghost" size="sm" onClick={() => openEditStakeholder(s)} data-testid={`edit-stakeholder-${s.id}`}>
+                        <Edit2 className="w-4 h-4" />
+                      </Button>
+                      <Button variant="ghost" size="sm" className="text-red-500 hover:text-red-700" onClick={() => handleDeleteStakeholder(s.id)} data-testid={`delete-stakeholder-${s.id}`}>
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+              {globalStakeholders.filter(s => s.type !== "it").length === 0 && (
+                <p className="text-sm text-slate-400 py-4 text-center">No business stakeholders yet</p>
+              )}
+            </div>
+          </div>
+
+          {/* IT Stakeholders */}
+          <div>
+            <h3 className="text-sm font-semibold text-slate-600 mb-3 flex items-center gap-2">
+              <User className="w-4 h-4 text-purple-500" /> IT Stakeholders ({globalStakeholders.filter(s => s.type === "it").length})
+            </h3>
+            <div className="grid gap-3">
+              {globalStakeholders.filter(s => s.type === "it").map(s => (
+                <Card key={s.id} className="hover:shadow-md transition-shadow" data-testid={`global-stakeholder-${s.id}`}>
+                  <CardContent className="p-4 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full bg-purple-50 flex items-center justify-center text-purple-600 font-bold text-sm">
+                        {s.name.charAt(0).toUpperCase()}
+                      </div>
+                      <div>
+                        <p className="font-medium text-slate-800">{s.name}</p>
+                        <p className="text-xs text-slate-500">
+                          {s.position || "No position"}{s.email ? ` · ${s.email}` : ""}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex gap-1">
+                      <Button variant="ghost" size="sm" onClick={() => openEditStakeholder(s)} data-testid={`edit-stakeholder-${s.id}`}>
+                        <Edit2 className="w-4 h-4" />
+                      </Button>
+                      <Button variant="ghost" size="sm" className="text-red-500 hover:text-red-700" onClick={() => handleDeleteStakeholder(s.id)} data-testid={`delete-stakeholder-${s.id}`}>
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+              {globalStakeholders.filter(s => s.type === "it").length === 0 && (
+                <p className="text-sm text-slate-400 py-4 text-center">No IT stakeholders yet</p>
+              )}
+            </div>
           </div>
         </TabsContent>
       </Tabs>
@@ -477,6 +607,44 @@ export function AdminPanel() {
               </p>
             </div>
           </div>
+        </DialogContent>
+      </Dialog>
+      {/* Stakeholder Modal */}
+      <Dialog open={showStakeholderModal} onOpenChange={setShowStakeholderModal}>
+        <DialogContent data-testid="stakeholder-modal">
+          <DialogHeader>
+            <DialogTitle>{editingStakeholder ? "Edit Stakeholder" : "Add Stakeholder"}</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleCreateStakeholder} className="space-y-4">
+            <div>
+              <label className="text-sm font-medium text-slate-700">Full Name</label>
+              <Input value={stakeholderForm.name} onChange={(e) => setStakeholderForm({ ...stakeholderForm, name: e.target.value })} required data-testid="stakeholder-name" />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-slate-700">Position / Title</label>
+              <Input value={stakeholderForm.position} onChange={(e) => setStakeholderForm({ ...stakeholderForm, position: e.target.value })} placeholder="e.g. Director, Manager" data-testid="stakeholder-position" />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-slate-700">Email</label>
+              <Input type="email" value={stakeholderForm.email} onChange={(e) => setStakeholderForm({ ...stakeholderForm, email: e.target.value })} placeholder="Optional" data-testid="stakeholder-email" />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-slate-700">Type</label>
+              <Select value={stakeholderForm.type} onValueChange={(v) => setStakeholderForm({ ...stakeholderForm, type: v })}>
+                <SelectTrigger data-testid="stakeholder-type">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="business">Business</SelectItem>
+                  <SelectItem value="it">IT</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex gap-2 justify-end">
+              <Button type="button" variant="outline" onClick={() => setShowStakeholderModal(false)}>Cancel</Button>
+              <Button type="submit" data-testid="save-stakeholder-btn">{editingStakeholder ? "Update" : "Add"}</Button>
+            </div>
+          </form>
         </DialogContent>
       </Dialog>
     </div>

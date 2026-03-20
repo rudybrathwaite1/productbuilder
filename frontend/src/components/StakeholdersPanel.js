@@ -4,7 +4,8 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Trash2, Pencil, Check, X, Users, GripVertical } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Plus, Trash2, Pencil, Check, X, Users, GripVertical, Download } from "lucide-react";
 import {
   DndContext, closestCenter, PointerSensor, KeyboardSensor, useSensor, useSensors,
 } from "@dnd-kit/core";
@@ -146,8 +147,12 @@ const StakeholderSection = ({ title, type, stakeholders, onRefresh, productId })
 };
 
 export const StakeholdersPanel = () => {
-  const { selectedProduct } = useAuth();
+  const { selectedProduct, isAdmin } = useAuth();
   const [allStakeholders, setAllStakeholders] = useState([]);
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [globalStakeholders, setGlobalStakeholders] = useState([]);
+  const [selectedImports, setSelectedImports] = useState([]);
+  const [importing, setImporting] = useState(false);
   const productId = selectedProduct?.id;
 
   const fetchAll = useCallback(async () => {
@@ -160,19 +165,127 @@ export const StakeholdersPanel = () => {
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
+  const openImportModal = async () => {
+    try {
+      const res = await axios.get(`${API}/admin/stakeholders`);
+      setGlobalStakeholders(res.data);
+      setSelectedImports([]);
+      setShowImportModal(true);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const toggleImportSelection = (id) => {
+    setSelectedImports(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+  };
+
+  const handleImport = async () => {
+    if (!selectedImports.length || !productId) return;
+    setImporting(true);
+    try {
+      await axios.post(`${API}/stakeholders/import-global`, {
+        product_id: productId,
+        stakeholder_ids: selectedImports,
+      });
+      setShowImportModal(false);
+      fetchAll();
+    } catch (e) {
+      alert("Error importing stakeholders");
+    }
+    setImporting(false);
+  };
+
   const business = allStakeholders.filter((s) => s.type !== "it");
   const it = allStakeholders.filter((s) => s.type === "it");
 
+  // Names already in this product to grey them out in the import modal
+  const existingNames = new Set(allStakeholders.map(s => s.name));
+
   return (
     <div data-testid="stakeholders-panel">
-      <p className="text-xs font-semibold tracking-widest uppercase text-[#00D4C8] mb-3">Team</p>
-      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit']">Stakeholders</h1>
-      <p className="text-base text-slate-500 mt-2">Project stakeholders and their roles</p>
+      <div className="flex items-start justify-between">
+        <div>
+          <p className="text-xs font-semibold tracking-widest uppercase text-[#00D4C8] mb-3">Team</p>
+          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit']">Stakeholders</h1>
+          <p className="text-base text-slate-500 mt-2">Project stakeholders and their roles</p>
+        </div>
+        {isAdmin && (
+          <Button onClick={openImportModal} variant="outline" className="mt-2" data-testid="import-stakeholders-btn">
+            <Download className="w-4 h-4 mr-2" /> Import from Directory
+          </Button>
+        )}
+      </div>
       <Separator className="my-8 bg-slate-200" />
 
       <StakeholderSection title="Business Stakeholders" type="business" stakeholders={business} onRefresh={fetchAll} productId={productId} />
       <Separator className="my-6 bg-slate-200" />
       <StakeholderSection title="IT Stakeholders" type="it" stakeholders={it} onRefresh={fetchAll} productId={productId} />
+
+      {/* Import from Directory Modal */}
+      <Dialog open={showImportModal} onOpenChange={setShowImportModal}>
+        <DialogContent className="max-w-lg" data-testid="import-stakeholders-modal">
+          <DialogHeader>
+            <DialogTitle>Import Stakeholders from Directory</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-slate-500 mb-3">Select stakeholders to add to this product. Already-added names are greyed out.</p>
+          <div className="space-y-2 max-h-80 overflow-y-auto">
+            {globalStakeholders.length === 0 ? (
+              <p className="text-sm text-slate-400 text-center py-8">No stakeholders in the directory yet. Add them in Admin Panel &rarr; Stakeholders tab.</p>
+            ) : (
+              globalStakeholders.map(gs => {
+                const alreadyExists = existingNames.has(gs.name);
+                const isSelected = selectedImports.includes(gs.id);
+                return (
+                  <div
+                    key={gs.id}
+                    onClick={() => !alreadyExists && toggleImportSelection(gs.id)}
+                    className={`flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-all ${
+                      alreadyExists ? "bg-slate-50 border-slate-100 opacity-50 cursor-not-allowed" :
+                      isSelected ? "bg-[#00D4C8]/10 border-[#00D4C8]" :
+                      "bg-white border-slate-200 hover:border-slate-300"
+                    }`}
+                    data-testid={`import-stakeholder-${gs.id}`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold ${
+                        gs.type === "it" ? "bg-purple-50 text-purple-600" : "bg-blue-50 text-blue-600"
+                      }`}>
+                        {gs.name.charAt(0).toUpperCase()}
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-slate-800">{gs.name}</p>
+                        <p className="text-xs text-slate-500">
+                          {gs.type === "it" ? "IT" : "Business"}{gs.position ? ` · ${gs.position}` : ""}
+                          {alreadyExists ? " · Already in project" : ""}
+                        </p>
+                      </div>
+                    </div>
+                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                      alreadyExists ? "border-slate-200 bg-slate-100" :
+                      isSelected ? "bg-[#00D4C8] border-[#00D4C8]" : "border-slate-300"
+                    }`}>
+                      {(isSelected || alreadyExists) && (
+                        <svg className={`w-3 h-3 ${alreadyExists ? "text-slate-400" : "text-white"}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                        </svg>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+          {globalStakeholders.length > 0 && (
+            <div className="flex items-center justify-between pt-3 border-t">
+              <p className="text-xs text-slate-500">{selectedImports.length} selected</p>
+              <Button onClick={handleImport} disabled={!selectedImports.length || importing} data-testid="confirm-import-btn">
+                {importing ? "Importing..." : `Import ${selectedImports.length} Stakeholder${selectedImports.length !== 1 ? "s" : ""}`}
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
