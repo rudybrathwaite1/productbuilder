@@ -33,7 +33,7 @@ export const DashboardPanel = () => {
     <div data-testid="dashboard-panel">
       <p className="text-xs font-semibold tracking-widest uppercase text-[#00D4C8] mb-3">Project Overview</p>
       <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit']">Dashboard</h1>
-      <p className="text-base text-slate-500 mt-2">Prospect Consent at a glance</p>
+      <p className="text-base text-slate-500 mt-2">Product Builder at a glance</p>
 
       <Separator className="my-8 bg-slate-200" />
 
