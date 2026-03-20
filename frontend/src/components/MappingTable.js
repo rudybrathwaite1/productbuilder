@@ -125,9 +125,9 @@ export const MappingTable = ({
     setSaving((prev) => ({ ...prev, [row.id]: false }));
   };
 
-  const addRowToSection = async (sectionName) => {
+  const addRowToSection = async (groupTitle) => {
     try {
-      const payload = { section: sectionName, cas_label: "", cas_api_field: "", sf_object: "Lead", sf_field: "" };
+      const payload = { group_title: groupTitle, section: "", cas_label: "", cas_api_field: "", sf_object: "Lead", sf_field: "" };
       if (showEnhancementStatus) payload.enhancement_status = "New Enhancement";
       let params = showProgramFilter ? `?program=${activeProgram}` : "";
       if (productId) {
@@ -144,9 +144,12 @@ export const MappingTable = ({
     const name = newSectionName.trim();
     if (!name) return;
     try {
-      const payload = { section: name, cas_label: "", cas_api_field: "", sf_object: "Lead", sf_field: "" };
+      const payload = { group_title: name, section: "", cas_label: "", cas_api_field: "", sf_object: "Lead", sf_field: "" };
       if (showEnhancementStatus) payload.enhancement_status = "New Enhancement";
-      const params = showProgramFilter ? `?program=${activeProgram}` : "";
+      let params = showProgramFilter ? `?program=${activeProgram}` : "";
+      if (productId) {
+        params += params ? `&product_id=${productId}` : `?product_id=${productId}`;
+      }
       const res = await axios.post(`${API}/mappings/${activeTab}${params}`, payload);
       setRows((prev) => [...prev, res.data]);
       setNewSectionName("");
@@ -167,10 +170,10 @@ export const MappingTable = ({
   const renameSection = async (oldName, newName) => {
     const trimmed = newName.trim();
     if (!trimmed || trimmed === oldName) { setEditingSection(null); return; }
-    const affectedRows = rows.filter((r) => (r.section || "Other") === oldName);
+    const affectedRows = rows.filter((r) => (r.group_title || "Other") === oldName);
     try {
-      await Promise.all(affectedRows.map((r) => axios.patch(`${API}/mappings/${r.id}`, { section: trimmed })));
-      setRows((prev) => prev.map((r) => (r.section || "Other") === oldName ? { ...r, section: trimmed } : r));
+      await Promise.all(affectedRows.map((r) => axios.patch(`${API}/mappings/${r.id}`, { group_title: trimmed })));
+      setRows((prev) => prev.map((r) => (r.group_title || "Other") === oldName ? { ...r, group_title: trimmed } : r));
       if (activeSection === oldName) setActiveSection(trimmed);
     } catch (err) {
       console.error("Failed to rename section:", err);
@@ -248,14 +251,14 @@ export const MappingTable = ({
 
   const currentCount = rows.filter((r) => r.enhancement_status === "Current").length;
   const enhancementCount = rows.filter((r) => r.enhancement_status === "New Enhancement").length;
-  const sectionNames = [...new Set(rows.map((r) => r.section || "Other"))];
+  const sectionNames = [...new Set(rows.map((r) => r.group_title || "Other"))];
 
   const filteredRows = showEnhancementStatus && statusFilter
     ? rows.filter((r) => r.enhancement_status === statusFilter)
     : rows;
 
   const sections = filteredRows.reduce((acc, row) => {
-    const sec = row.section || "Other";
+    const sec = row.group_title || "Other";
     if (activeSection && sec !== activeSection) return acc;
     if (!acc[sec]) acc[sec] = [];
     acc[sec].push(row);

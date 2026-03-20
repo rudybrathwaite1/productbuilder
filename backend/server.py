@@ -187,7 +187,8 @@ class MappingRow(BaseModel):
     product_id: str = ""
     program: str = "Program C"
     tab: str
-    section: str = ""
+    group_title: str = ""  # The section group header (displayed as badge)
+    section: str = ""  # Editable SECTION column in the table
     cas_label: str = ""
     cas_api_field: str = ""
     sf_object: str = ""
@@ -197,6 +198,7 @@ class MappingRow(BaseModel):
     custom_fields: dict = Field(default_factory=dict)
 
 class MappingRowUpdate(BaseModel):
+    group_title: Optional[str] = None
     section: Optional[str] = None
     cas_label: Optional[str] = None
     cas_api_field: Optional[str] = None
@@ -207,6 +209,7 @@ class MappingRowUpdate(BaseModel):
     custom_fields: Optional[dict] = None
 
 class MappingRowCreate(BaseModel):
+    group_title: str = ""
     section: str = ""
     cas_label: str = ""
     cas_api_field: str = ""
