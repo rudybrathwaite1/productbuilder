@@ -15,7 +15,7 @@ const productNavItems = [
   { id: "tobe-enhancements", label: "Requirements", icon: Sparkles },
   { id: "uat", label: "UAT", icon: FlaskConical },
   { id: "gonogo", label: "Go / No-Go", icon: ShieldCheck },
-  { id: "feedback", label: "Stakeholder Communications", icon: MessageSquare },
+  { id: "feedback", label: "Communications", icon: MessageSquare },
 ];
 
 export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle, selectedProduct, isAdmin, user }) => {
