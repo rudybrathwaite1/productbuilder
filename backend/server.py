@@ -215,6 +215,9 @@ class StakeholderUpdate(BaseModel):
 class UATItemCreate(BaseModel):
     title: str
     description: str = ""
+    what_testing: str = ""
+    how_to_test: str = ""
+    expected_result: str = ""
     priority: str = "P1"
     assigned_to: str = ""
 
@@ -224,6 +227,9 @@ class UATItem(BaseModel):
     uat_number: int = 0
     title: str
     description: str = ""
+    what_testing: str = ""
+    how_to_test: str = ""
+    expected_result: str = ""
     priority: str = "P1"
     status: str = "Not Started"
     order: int = 0
@@ -236,6 +242,9 @@ class UATItem(BaseModel):
 class UATItemUpdate(BaseModel):
     title: Optional[str] = None
     description: Optional[str] = None
+    what_testing: Optional[str] = None
+    how_to_test: Optional[str] = None
+    expected_result: Optional[str] = None
     priority: Optional[str] = None
     status: Optional[str] = None
     order: Optional[int] = None
