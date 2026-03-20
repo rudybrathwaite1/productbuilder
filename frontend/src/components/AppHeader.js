@@ -101,11 +101,11 @@ export const AppHeader = ({ onNavigate }) => {
 
   return (
     <header
-      className="sticky top-0 z-40 h-14 bg-white/80 backdrop-blur-md border-b border-slate-200/60 flex items-center justify-between px-6"
+      className="sticky top-0 z-40 h-16 bg-white/80 backdrop-blur-md border-b border-slate-200/60 flex items-center justify-between px-6"
       data-testid="app-header"
     >
       {/* Left side: logo */}
-      <img src="/usahs-header-logo.png" alt="University of St. Augustine for Health Sciences" className="h-10 object-contain" data-testid="header-logo" />
+      <img src="/usahs-header-logo.png" alt="University of St. Augustine for Health Sciences" className="h-10 sm:h-12 object-contain" data-testid="header-logo" />
 
       {/* Right side: notification bell */}
       <div ref={dropdownRef} className="relative">
