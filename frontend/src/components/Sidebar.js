@@ -1,4 +1,4 @@
-import { LayoutDashboard, Eye, Users, AlertTriangle, GitMerge, Table2, Workflow, Sparkles, FlaskConical, ShieldCheck, MessageSquare, Milestone, FileDown, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { LayoutDashboard, Eye, Users, AlertTriangle, GitMerge, Table2, Workflow, Sparkles, FlaskConical, ShieldCheck, MessageSquare, Milestone, FileDown, PanelLeftClose, PanelLeftOpen, BarChart3 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 const navItems = [
@@ -14,6 +14,7 @@ const navItems = [
   { id: "uat", label: "UAT", icon: FlaskConical },
   { id: "gonogo", label: "Go / No-Go", icon: ShieldCheck },
   { id: "feedback", label: "Stakeholder Communications", icon: MessageSquare },
+  { id: "quadchart", label: "Quad Chart", icon: BarChart3 },
 ];
 
 export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle }) => {

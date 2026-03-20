@@ -14,6 +14,7 @@ import { RequirementsPanel } from "@/components/RequirementsPanel";
 import { UATPanel } from "@/components/UATPanel";
 import { GoNoGoPanel } from "@/components/GoNoGoPanel";
 import { StakeholderFeedbackPanel } from "@/components/StakeholderFeedbackPanel";
+import { QuadChartPanel } from "@/components/QuadChartPanel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FileDown, FileText, X, Lock } from "lucide-react";
@@ -32,6 +33,7 @@ const panels = {
   uat: UATPanel,
   gonogo: GoNoGoPanel,
   feedback: StakeholderFeedbackPanel,
+  quadchart: QuadChartPanel,
 };
 
 const LoginPage = ({ onLogin }) => {
