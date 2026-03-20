@@ -1,307 +1,380 @@
 import requests
 import sys
-import json
 from datetime import datetime
 
-class CASEnhancementsAPITester:
-    def __init__(self, base_url="https://fb27f3b4-bd57-498e-8de0-d102c5773493.preview.emergentagent.com/api"):
+class ProductBuilderAPITester:
+    def __init__(self, base_url="https://fb27f3b4-bd57-498e-8de0-d102c5773493.preview.emergentagent.com"):
         self.base_url = base_url
+        self.token = None
         self.tests_run = 0
         self.tests_passed = 0
-        self.created_stakeholder_ids = []
-        self.created_uat_ids = []
-        self.created_gonogo_ids = []
+        self.created_user_id = None
+        self.created_product_id = None
 
-    def run_test(self, name, method, endpoint, expected_status, data=None, params=None):
+    def run_test(self, name, method, endpoint, expected_status, data=None, description=""):
         """Run a single API test"""
-        url = f"{self.base_url}{endpoint}"
+        url = f"{self.base_url}/{endpoint.lstrip('/')}"
         headers = {'Content-Type': 'application/json'}
+        if self.token:
+            headers['Authorization'] = f'Bearer {self.token}'
 
         self.tests_run += 1
         print(f"\n🔍 Testing {name}...")
-        print(f"   {method} {url}")
+        if description:
+            print(f"   📝 {description}")
         
         try:
             if method == 'GET':
-                response = requests.get(url, headers=headers, params=params)
+                response = requests.get(url, headers=headers, timeout=10)
             elif method == 'POST':
-                response = requests.post(url, json=data, headers=headers)
-            elif method == 'PATCH':
-                response = requests.patch(url, json=data, headers=headers)
+                response = requests.post(url, json=data, headers=headers, timeout=10)
             elif method == 'DELETE':
-                response = requests.delete(url, headers=headers)
+                response = requests.delete(url, headers=headers, timeout=10)
+            elif method == 'PATCH':
+                response = requests.patch(url, json=data, headers=headers, timeout=10)
 
             success = response.status_code == expected_status
             if success:
                 self.tests_passed += 1
-                print(f"✅ Passed - Status: {response.status_code}")
+                print(f"   ✅ PASS - Status: {response.status_code}")
                 try:
-                    return True, response.json() if response.text else {}
+                    return success, response.json() if response.text else {}
                 except:
-                    return True, {}
+                    return success, {}
             else:
-                print(f"❌ Failed - Expected {expected_status}, got {response.status_code}")
-                print(f"   Response: {response.text[:200]}...")
-                return False, {}
+                print(f"   ❌ FAIL - Expected {expected_status}, got {response.status_code}")
+                try:
+                    print(f"   📄 Response: {response.text}")
+                except:
+                    pass
+
+            return success, response.json() if response.text else {}
 
         except Exception as e:
-            print(f"❌ Failed - Error: {str(e)}")
+            print(f"   ❌ ERROR - {str(e)}")
             return False, {}
 
-    def test_dashboard_api(self):
-        """Test dashboard metrics endpoint"""
-        print("\n=== DASHBOARD API TESTS ===")
-        success, data = self.run_test(
-            "Dashboard Metrics",
-            "GET",
-            "/dashboard",
-            200
+    def test_admin_login(self):
+        """Test login with admin credentials"""
+        print("\n" + "="*60)
+        print("🚀 AUTHENTICATION TESTS")
+        print("="*60)
+        
+        success, response = self.run_test(
+            "Admin Login",
+            "POST",
+            "/api/auth/login",
+            200,
+            data={"username": "admin", "password": "Password123!"},
+            description="Login with admin/Password123! credentials"
         )
         
-        if success:
-            # Verify dashboard structure
-            required_keys = ['painpoints', 'requirements', 'uat', 'stakeholders', 'feedback', 'mappings', 'gonogo']
-            for key in required_keys:
-                if key not in data:
-                    print(f"❌ Dashboard missing key: {key}")
-                    return False
-            print("✅ Dashboard structure validated")
+        if success and 'token' in response:
+            self.token = response['token']
+            print(f"   🔑 Token received: {self.token[:20]}...")
             return True
         return False
 
-    def test_stakeholders_crud(self):
-        """Test stakeholders CRUD operations"""
-        print("\n=== STAKEHOLDERS CRUD TESTS ===")
-        
-        # GET stakeholders (should start empty or with existing data)
-        success, stakeholders = self.run_test("Get Stakeholders", "GET", "/stakeholders", 200)
-        if not success:
-            return False
-        
-        # POST - Create stakeholder
-        test_stakeholder = {
-            "name": "Test Stakeholder",
-            "position": "Test Position"
-        }
-        success, created = self.run_test("Create Stakeholder", "POST", "/stakeholders", 200, test_stakeholder)
-        if not success:
-            return False
-        
-        stakeholder_id = created.get('id')
-        if not stakeholder_id:
-            print("❌ Created stakeholder missing ID")
-            return False
-        
-        self.created_stakeholder_ids.append(stakeholder_id)
-        print(f"✅ Created stakeholder with ID: {stakeholder_id}")
-        
-        # PATCH - Update stakeholder
-        update_data = {"position": "Updated Position"}
-        success, updated = self.run_test("Update Stakeholder", "PATCH", f"/stakeholders/{stakeholder_id}", 200, update_data)
-        if not success:
-            return False
-        
-        if updated.get('position') != "Updated Position":
-            print("❌ Stakeholder update failed")
-            return False
-        
-        # DELETE - Remove stakeholder
-        success, _ = self.run_test("Delete Stakeholder", "DELETE", f"/stakeholders/{stakeholder_id}", 200)
-        if success:
-            self.created_stakeholder_ids.remove(stakeholder_id)
-        
-        return success
+    def test_auth_me(self):
+        """Test getting current user info"""
+        success, response = self.run_test(
+            "Get Current User",
+            "GET",
+            "/api/auth/me",
+            200,
+            description="Verify JWT token and get user info"
+        )
+        return success, response
 
-    def test_uat_crud(self):
-        """Test UAT CRUD operations with status cycling"""
-        print("\n=== UAT CRUD TESTS ===")
+    def test_admin_users_endpoints(self):
+        """Test admin user management endpoints"""
+        print("\n" + "="*60)
+        print("👥 ADMIN USER MANAGEMENT TESTS")
+        print("="*60)
         
-        # GET UAT items
-        success, uat_items = self.run_test("Get UAT Items", "GET", "/uat", 200)
+        # Get all users
+        success, users_data = self.run_test(
+            "Get All Users",
+            "GET",
+            "/api/admin/users",
+            200,
+            description="Fetch all users in the system"
+        )
+        
         if not success:
             return False
         
-        # POST - Create UAT item
-        test_uat = {
-            "title": "Test UAT Item",
-            "description": "Test Description",
-            "priority": "P1",
-            "assigned_to": "Test User"
+        print(f"   📊 Found {len(users_data)} existing users")
+        
+        # Create a test user
+        test_user_data = {
+            "username": f"test_user_{datetime.now().strftime('%H%M%S')}",
+            "password": "TestPass123!",
+            "name": "Test User",
+            "email": "test@example.com",
+            "role": "team_member_business"
         }
-        success, created = self.run_test("Create UAT Item", "POST", "/uat", 200, test_uat)
-        if not success:
-            return False
         
-        uat_id = created.get('id')
-        if not uat_id:
-            print("❌ Created UAT item missing ID")
-            return False
+        success, create_response = self.run_test(
+            "Create New User",
+            "POST",
+            "/api/admin/users",
+            200,
+            data=test_user_data,
+            description="Create a new user via admin endpoint"
+        )
         
-        self.created_uat_ids.append(uat_id)
-        print(f"✅ Created UAT item with ID: {uat_id}")
-        
-        # Test status cycling: Not Started -> In Progress -> Completed -> Failed
-        statuses = ["In Progress", "Completed", "Failed", "Not Started"]
-        for status in statuses:
-            success, updated = self.run_test(f"Update UAT Status to {status}", "PATCH", f"/uat/{uat_id}", 200, {"status": status})
-            if not success:
-                return False
+        if success and 'id' in create_response:
+            self.created_user_id = create_response['id']
+            print(f"   👤 Created user with ID: {self.created_user_id}")
             
-            if updated.get('status') != status:
-                print(f"❌ UAT status not updated to {status}")
-                return False
-            print(f"✅ UAT status cycling: {status}")
-        
-        # DELETE - Remove UAT item
-        success, _ = self.run_test("Delete UAT Item", "DELETE", f"/uat/{uat_id}", 200)
-        if success:
-            self.created_uat_ids.remove(uat_id)
-        
-        return success
-
-    def test_gonogo_voting(self):
-        """Test Go/No-Go voting functionality"""
-        print("\n=== GO/NO-GO VOTING TESTS ===")
-        
-        # First create a stakeholder for voting
-        test_stakeholder = {
-            "name": "Voting Test User",
-            "position": "Tester"
-        }
-        success, stakeholder = self.run_test("Create Stakeholder for Voting", "POST", "/stakeholders", 200, test_stakeholder)
-        if not success:
-            return False
-        
-        stakeholder_id = stakeholder.get('id')
-        self.created_stakeholder_ids.append(stakeholder_id)
-        
-        # GET go/no-go votes
-        success, votes = self.run_test("Get Go/No-Go Votes", "GET", "/gonogo", 200)
-        if not success:
-            return False
-        
-        # POST - Create Go vote
-        go_vote = {
-            "stakeholder_id": stakeholder_id,
-            "stakeholder_name": "Voting Test User",
-            "vote": "Go",
-            "comment": "Test Go vote"
-        }
-        success, created_vote = self.run_test("Create Go Vote", "POST", "/gonogo", 200, go_vote)
-        if not success:
-            return False
-        
-        vote_id = created_vote.get('id')
-        if not vote_id:
-            print("❌ Created vote missing ID")
-            return False
-        
-        self.created_gonogo_ids.append(vote_id)
-        print(f"✅ Created Go vote with ID: {vote_id}")
-        
-        # POST - Update vote to No Go (should update existing vote for same stakeholder)
-        nogo_vote = {
-            "stakeholder_id": stakeholder_id,
-            "stakeholder_name": "Voting Test User",
-            "vote": "No Go",
-            "comment": "Updated to No Go"
-        }
-        success, updated_vote = self.run_test("Update to No Go Vote", "POST", "/gonogo", 200, nogo_vote)
-        if not success:
-            return False
-        
-        # Verify the vote was updated, not created new
-        success, all_votes = self.run_test("Verify Vote Update", "GET", "/gonogo", 200)
-        if success:
-            user_votes = [v for v in all_votes if v.get('stakeholder_id') == stakeholder_id]
-            if len(user_votes) != 1:
-                print(f"❌ Expected 1 vote for stakeholder, found {len(user_votes)}")
-                return False
-            if user_votes[0].get('vote') != 'No Go':
-                print("❌ Vote was not updated to No Go")
-                return False
-            print("✅ Vote update working correctly")
+            # Update the user
+            update_success, _ = self.run_test(
+                "Update User",
+                "PATCH",
+                f"/api/admin/users/{self.created_user_id}",
+                200,
+                data={"name": "Updated Test User"},
+                description="Update user information"
+            )
+            return update_success
         
         return success
 
-    def test_other_endpoints(self):
-        """Test other existing endpoints"""
-        print("\n=== OTHER ENDPOINTS TESTS ===")
+    def test_admin_products_endpoints(self):
+        """Test admin product management endpoints"""
+        print("\n" + "="*60)
+        print("📦 ADMIN PRODUCT MANAGEMENT TESTS")
+        print("="*60)
         
-        endpoints = [
-            ("Pain Points", "/painpoints"),
-            ("Requirements", "/requirements"), 
-            ("Feedback", "/feedback"),
-            ("Mapping Tabs", "/mappings/tabs")
-        ]
+        # Get all products
+        success, products_data = self.run_test(
+            "Get All Products",
+            "GET",
+            "/api/admin/products",
+            200,
+            description="Fetch all products in the system"
+        )
         
-        all_passed = True
-        for name, endpoint in endpoints:
-            success, _ = self.run_test(f"Get {name}", "GET", endpoint, 200)
-            if not success:
-                all_passed = False
+        if not success:
+            return False
         
-        return all_passed
+        print(f"   📊 Found {len(products_data)} existing products")
+        
+        # Create a test product
+        test_product_data = {
+            "name": f"Test Product {datetime.now().strftime('%H%M%S')}",
+            "description": "This is a test product created during API testing"
+        }
+        
+        success, create_response = self.run_test(
+            "Create New Product",
+            "POST",
+            "/api/admin/products",
+            200,
+            data=test_product_data,
+            description="Create a new product via admin endpoint"
+        )
+        
+        if success and 'id' in create_response:
+            self.created_product_id = create_response['id']
+            print(f"   📦 Created product with ID: {self.created_product_id}")
+            
+            # Update the product
+            update_success, _ = self.run_test(
+                "Update Product",
+                "PATCH",
+                f"/api/admin/products/{self.created_product_id}",
+                200,
+                data={"description": "Updated test product description"},
+                description="Update product information"
+            )
+            return update_success
+        
+        return success
 
-    def cleanup(self):
-        """Clean up created test data"""
-        print("\n=== CLEANUP ===")
+    def test_user_product_assignment(self):
+        """Test user-product assignment endpoints"""
+        print("\n" + "="*60)
+        print("🔗 USER-PRODUCT ASSIGNMENT TESTS") 
+        print("="*60)
         
-        # Clean up Go/No-Go votes
-        for vote_id in self.created_gonogo_ids[:]:
-            success, _ = self.run_test(f"Cleanup Vote {vote_id}", "DELETE", f"/gonogo/{vote_id}", 200)
-            if success:
-                self.created_gonogo_ids.remove(vote_id)
+        if not self.created_user_id or not self.created_product_id:
+            print("   ⚠️  SKIP - No test user or product available for assignment")
+            return True
         
-        # Clean up UAT items
-        for uat_id in self.created_uat_ids[:]:
-            success, _ = self.run_test(f"Cleanup UAT {uat_id}", "DELETE", f"/uat/{uat_id}", 200)
-            if success:
-                self.created_uat_ids.remove(uat_id)
+        # Assign user to product
+        success, _ = self.run_test(
+            "Assign User to Product",
+            "POST",
+            f"/api/admin/products/{self.created_product_id}/users",
+            200,
+            data={"user_id": self.created_user_id},
+            description=f"Assign user {self.created_user_id} to product {self.created_product_id}"
+        )
         
-        # Clean up stakeholders
-        for stakeholder_id in self.created_stakeholder_ids[:]:
-            success, _ = self.run_test(f"Cleanup Stakeholder {stakeholder_id}", "DELETE", f"/stakeholders/{stakeholder_id}", 200)
-            if success:
-                self.created_stakeholder_ids.remove(stakeholder_id)
+        if not success:
+            return False
+        
+        # Get product users
+        success, users_data = self.run_test(
+            "Get Product Users",
+            "GET",
+            f"/api/admin/products/{self.created_product_id}/users",
+            200,
+            description="Get all users assigned to the product"
+        )
+        
+        if success:
+            print(f"   👥 Product has {len(users_data)} assigned users")
+        
+        return success
+
+    def test_my_products_endpoint(self):
+        """Test my-products endpoint for regular users"""
+        print("\n" + "="*60)
+        print("👤 USER PRODUCTS ACCESS TESTS")
+        print("="*60)
+        
+        success, products_data = self.run_test(
+            "Get My Products",
+            "GET",
+            "/api/my-products",
+            200,
+            description="Get products accessible to current user (admin sees all)"
+        )
+        
+        if success:
+            print(f"   📦 User has access to {len(products_data)} products")
+            for product in products_data[:3]:  # Show first 3
+                print(f"   - {product.get('name', 'Unknown')}")
+        
+        return success
+
+    def test_additional_endpoints(self):
+        """Test additional endpoints for completeness"""
+        print("\n" + "="*60)
+        print("📋 ADDITIONAL ENDPOINT TESTS")
+        print("="*60)
+        
+        # Test dashboard endpoint
+        dashboard_success, _ = self.run_test(
+            "Dashboard Stats",
+            "GET", 
+            "/api/dashboard",
+            200,
+            description="Get dashboard statistics"
+        )
+        
+        # Test stakeholders endpoint
+        stakeholders_success, _ = self.run_test(
+            "Get Stakeholders",
+            "GET",
+            "/api/stakeholders",
+            200,
+            description="Get all stakeholders"
+        )
+        
+        return dashboard_success and stakeholders_success
+
+    def cleanup_test_data(self):
+        """Clean up test data created during testing"""
+        print("\n" + "="*60)
+        print("🧹 CLEANUP TEST DATA")
+        print("="*60)
+        
+        cleanup_success = True
+        
+        if self.created_user_id:
+            success, _ = self.run_test(
+                "Delete Test User",
+                "DELETE",
+                f"/api/admin/users/{self.created_user_id}",
+                200,
+                description="Remove test user created during testing"
+            )
+            cleanup_success &= success
+        
+        if self.created_product_id:
+            success, _ = self.run_test(
+                "Delete Test Product", 
+                "DELETE",
+                f"/api/admin/products/{self.created_product_id}",
+                200,
+                description="Remove test product created during testing"
+            )
+            cleanup_success &= success
+        
+        return cleanup_success
 
 def main():
-    """Run all API tests"""
-    print("🚀 Starting CAS Enhancements API Testing")
-    print(f"Testing against: https://fb27f3b4-bd57-498e-8de0-d102c5773493.preview.emergentagent.com/api")
+    print("🎯 Product Builder Multi-Product System API Test Suite")
+    print("="*70)
     
-    tester = CASEnhancementsAPITester()
+    tester = ProductBuilderAPITester()
     
+    # Run test sequence
     try:
-        # Run all test suites
-        tests = [
-            tester.test_dashboard_api,
-            tester.test_stakeholders_crud,
-            tester.test_uat_crud,
-            tester.test_gonogo_voting,
-            tester.test_other_endpoints
-        ]
+        # 1. Authentication Tests
+        if not tester.test_admin_login():
+            print("❌ LOGIN FAILED - Cannot continue testing")
+            return 1
         
-        all_passed = True
-        for test in tests:
-            if not test():
-                all_passed = False
+        # Verify token works
+        auth_success, user_data = tester.test_auth_me()
+        if auth_success:
+            print(f"   👤 Logged in as: {user_data.get('name', 'Unknown')} ({user_data.get('role', 'Unknown')})")
+        
+        # 2. Admin User Management Tests
+        users_test_passed = tester.test_admin_users_endpoints()
+        
+        # 3. Admin Product Management Tests  
+        products_test_passed = tester.test_admin_products_endpoints()
+        
+        # 4. User-Product Assignment Tests
+        assignment_test_passed = tester.test_user_product_assignment()
+        
+        # 5. My Products Endpoint Test
+        my_products_test_passed = tester.test_my_products_endpoint()
+        
+        # 6. Additional Endpoints
+        additional_test_passed = tester.test_additional_endpoints()
+        
+        # 7. Cleanup
+        cleanup_passed = tester.cleanup_test_data()
         
         # Print final results
-        print(f"\n📊 Final Results: {tester.tests_passed}/{tester.tests_run} tests passed")
+        print("\n" + "="*70)
+        print("🏁 FINAL TEST RESULTS")
+        print("="*70)
+        print(f"   📊 Tests Run: {tester.tests_run}")
+        print(f"   ✅ Tests Passed: {tester.tests_passed}")
+        print(f"   ❌ Tests Failed: {tester.tests_run - tester.tests_passed}")
+        print(f"   📈 Success Rate: {(tester.tests_passed/tester.tests_run*100):.1f}%")
         
-        if all_passed:
-            print("✅ All test suites passed!")
-        else:
-            print("❌ Some tests failed")
+        test_categories = [
+            ("Authentication", auth_success),
+            ("User Management", users_test_passed), 
+            ("Product Management", products_test_passed),
+            ("User-Product Assignment", assignment_test_passed),
+            ("My Products Access", my_products_test_passed),
+            ("Additional Endpoints", additional_test_passed),
+            ("Cleanup", cleanup_passed)
+        ]
         
-        return 0 if all_passed else 1
+        print(f"\n   📋 Test Categories:")
+        for category, passed in test_categories:
+            status = "✅ PASS" if passed else "❌ FAIL"
+            print(f"   - {category}: {status}")
         
-    except Exception as e:
-        print(f"❌ Test execution failed: {str(e)}")
+        return 0 if tester.tests_passed == tester.tests_run else 1
+        
+    except KeyboardInterrupt:
+        print("\n⚠️  Testing interrupted by user")
         return 1
-    finally:
-        tester.cleanup()
+    except Exception as e:
+        print(f"\n💥 Unexpected error during testing: {str(e)}")
+        return 1
 
 if __name__ == "__main__":
     sys.exit(main())

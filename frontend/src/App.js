@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "@/App.css";
+import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { Sidebar } from "@/components/Sidebar";
 import { DashboardPanel } from "@/components/DashboardPanel";
 import { MilestonesPanel } from "@/components/MilestonesPanel";
@@ -15,9 +16,11 @@ import { UATPanel } from "@/components/UATPanel";
 import { GoNoGoPanel } from "@/components/GoNoGoPanel";
 import { StakeholderFeedbackPanel } from "@/components/StakeholderFeedbackPanel";
 import { QuadChartPanel } from "@/components/QuadChartPanel";
+import { AdminPanel } from "@/components/AdminPanel";
+import { MyProductsPanel } from "@/components/MyProductsPanel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { FileDown, FileText, X, Lock } from "lucide-react";
+import { FileDown, FileText, X, Lock, Loader2 } from "lucide-react";
 
 const panels = {
   overview: OverviewPanel,
@@ -34,20 +37,27 @@ const panels = {
   gonogo: GoNoGoPanel,
   feedback: StakeholderFeedbackPanel,
   quadchart: QuadChartPanel,
+  admin: AdminPanel,
+  myproducts: MyProductsPanel,
 };
 
-const LoginPage = ({ onLogin }) => {
+const LoginPage = () => {
+  const { login } = useAuth();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (username === "2026Consent" && password === "Consent2026USA") {
-      sessionStorage.setItem("cas_auth", "true");
-      onLogin();
-    } else {
-      setError("Invalid username or password");
+    setLoading(true);
+    setError("");
+    try {
+      await login(username, password);
+    } catch (err) {
+      setError(err.response?.data?.detail || "Invalid username or password");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -76,7 +86,10 @@ const LoginPage = ({ onLogin }) => {
               <Input type="password" value={password} onChange={(e) => { setPassword(e.target.value); setError(""); }} placeholder="Enter password" data-testid="login-password" />
             </div>
             {error && <p className="text-xs text-red-500 font-medium" data-testid="login-error">{error}</p>}
-            <Button type="submit" className="w-full bg-[#0F172A] hover:bg-slate-800 text-white" data-testid="login-submit">Sign In</Button>
+            <Button type="submit" className="w-full bg-[#0F172A] hover:bg-slate-800 text-white" disabled={loading} data-testid="login-submit">
+              {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+              Sign In
+            </Button>
           </form>
         </div>
       </div>
@@ -84,22 +97,58 @@ const LoginPage = ({ onLogin }) => {
   );
 };
 
-function App() {
-  const [authed, setAuthed] = useState(() => sessionStorage.getItem("cas_auth") === "true");
-  const [activePanel, setActivePanel] = useState("overview");
+function MainApp() {
+  const { user, loading, selectedProduct, selectProduct, isAdmin } = useAuth();
+  const [activePanel, setActivePanel] = useState("myproducts");
   const [showExportModal, setShowExportModal] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
 
-  if (!authed) return <LoginPage onLogin={() => setAuthed(true)} />;
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#0F172A] flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-[#00D4C8]" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <LoginPage />;
+  }
+
+  const handleNavigate = (panel) => {
+    // If navigating to a product-specific panel without a selected product, redirect to myproducts
+    if (panel !== 'myproducts' && panel !== 'admin' && !selectedProduct) {
+      setActivePanel('myproducts');
+      return;
+    }
+    setActivePanel(panel);
+  };
+
+  const handleSelectProduct = (product) => {
+    selectProduct(product);
+    setActivePanel('overview');
+  };
 
   const ActiveComponent = panels[activePanel];
 
+  // Pass props to MyProductsPanel
+  const componentProps = activePanel === 'myproducts' ? { onSelectProduct: handleSelectProduct } : {};
+
   return (
     <div className="flex min-h-screen" data-testid="app-container">
-      <Sidebar activePanel={activePanel} onNavigate={setActivePanel} onExport={() => setShowExportModal(true)} collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
+      <Sidebar 
+        activePanel={activePanel} 
+        onNavigate={handleNavigate} 
+        onExport={() => setShowExportModal(true)} 
+        collapsed={collapsed} 
+        onToggle={() => setCollapsed((c) => !c)}
+        selectedProduct={selectedProduct}
+        isAdmin={isAdmin}
+        user={user}
+      />
       <main className={`flex-1 bg-[#F8FAFC] min-h-screen transition-all duration-300 ${collapsed ? "ml-16" : "ml-64"}`}>
         <div key={activePanel} className="panel-enter p-8 md:p-12 max-w-7xl">
-          <ActiveComponent />
+          <ActiveComponent {...componentProps} />
         </div>
       </main>
 
@@ -134,6 +183,14 @@ function App() {
         </div>
       )}
     </div>
+  );
+}
+
+function App() {
+  return (
+    <AuthProvider>
+      <MainApp />
+    </AuthProvider>
   );
 }
 

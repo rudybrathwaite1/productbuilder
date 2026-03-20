@@ -1,5 +1,6 @@
-from fastapi import FastAPI, APIRouter, HTTPException, UploadFile, File, Query
+from fastapi import FastAPI, APIRouter, HTTPException, UploadFile, File, Query, Depends, Header
 from fastapi.responses import StreamingResponse, JSONResponse
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from starlette.middleware.gzip import GZipMiddleware
@@ -13,12 +14,21 @@ from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Optional
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import cloudinary
 import cloudinary.utils
 import cloudinary.uploader
 from functools import lru_cache
 import asyncio
+import bcrypt
+import jwt
+
+# JWT Configuration
+JWT_SECRET = os.getenv("JWT_SECRET", "product-builder-secret-key-2026")
+JWT_ALGORITHM = "HS256"
+JWT_EXPIRATION_HOURS = 24
+
+security = HTTPBearer()
 
 ROOT_DIR = Path(__file__).parent
 UPLOADS_DIR = ROOT_DIR / "uploads"
@@ -51,6 +61,89 @@ app.add_middleware(GZipMiddleware, minimum_size=500)
 
 api_router = APIRouter(prefix="/api")
 
+# ─── Auth Helpers ───
+
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+
+def verify_password(password: str, hashed: str) -> bool:
+    return bcrypt.checkpw(password.encode('utf-8'), hashed.encode('utf-8'))
+
+def create_token(user_id: str, username: str, role: str) -> str:
+    payload = {
+        "user_id": user_id,
+        "username": username,
+        "role": role,
+        "exp": datetime.now(timezone.utc) + timedelta(hours=JWT_EXPIRATION_HOURS)
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    try:
+        payload = jwt.decode(credentials.credentials, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        user = await db.users.find_one({"id": payload["user_id"]}, {"_id": 0})
+        if not user:
+            raise HTTPException(status_code=401, detail="User not found")
+        return user
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token expired")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Invalid token")
+
+async def get_admin_user(user: dict = Depends(get_current_user)):
+    if user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    return user
+
+# ─── User & Product Models ───
+
+class UserCreate(BaseModel):
+    username: str
+    password: str
+    name: str
+    email: str = ""
+    role: str = "team_member_business"  # admin, product_manager, team_member_business, team_member_it
+
+class UserUpdate(BaseModel):
+    name: Optional[str] = None
+    email: Optional[str] = None
+    role: Optional[str] = None
+    password: Optional[str] = None
+
+class UserLogin(BaseModel):
+    username: str
+    password: str
+
+class User(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    username: str
+    password_hash: str
+    name: str
+    email: str = ""
+    role: str = "team_member_business"
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class ProductCreate(BaseModel):
+    name: str
+    description: str = ""
+
+class ProductUpdate(BaseModel):
+    name: Optional[str] = None
+    description: Optional[str] = None
+
+class Product(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    description: str = ""
+    created_by: str = ""
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class UserProductAssignment(BaseModel):
+    user_id: str
+    product_id: str
+
 # ─── Models ───
 
 class FeedbackCreate(BaseModel):
@@ -58,10 +151,12 @@ class FeedbackCreate(BaseModel):
     role: str
     category: str
     comment: str
+    product_id: str = ""
 
 class Feedback(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    product_id: str = ""
     stakeholder_name: str
     role: str
     category: str
@@ -89,6 +184,7 @@ class MappingColumnCreate(BaseModel):
 class MappingRow(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    product_id: str = ""
     program: str = "Program C"
     tab: str
     section: str = ""
@@ -129,10 +225,12 @@ PROGRAM_TABS = {
 class PainPointCreate(BaseModel):
     title: str
     description: str
+    product_id: str = ""
 
 class PainPoint(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    product_id: str = ""
     title: str
     description: str
     status: str = "Solution Out of Scope"
@@ -149,10 +247,12 @@ class RequirementCreate(BaseModel):
     description: str = ""
     priority: str = "P1"
     assigned_to: str = ""
+    product_id: str = ""
 
 class Requirement(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    product_id: str = ""
     req_number: int = 0
     order: int = 0
     title: str
@@ -197,10 +297,12 @@ class StakeholderCreate(BaseModel):
     name: str
     position: str = ""
     type: str = "business"
+    product_id: str = ""
 
 class Stakeholder(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    product_id: str = ""
     name: str
     position: str = ""
     type: str = "business"
@@ -221,10 +323,12 @@ class UATItemCreate(BaseModel):
     expected_result: str = ""
     priority: str = "P1"
     assigned_to: str = ""
+    product_id: str = ""
 
 class UATItem(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    product_id: str = ""
     uat_number: int = 0
     title: str
     description: str = ""
@@ -260,10 +364,12 @@ class GoNoGoVoteCreate(BaseModel):
     stakeholder_name: str
     vote: str
     comment: str = ""
+    product_id: str = ""
 
 class GoNoGoVote(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    product_id: str = ""
     stakeholder_id: str
     stakeholder_name: str
     vote: str
@@ -280,10 +386,12 @@ class MilestoneCreate(BaseModel):
     target_end: str
     actual_end: str = ""
     status: str = "Not Started"
+    product_id: str = ""
 
 class Milestone(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    product_id: str = ""
     title: str
     target_start: str
     target_end: str
@@ -304,6 +412,179 @@ class MilestoneUpdate(BaseModel):
 @api_router.get("/")
 async def root():
     return {"message": "Product Builder API"}
+
+# ─── Auth Routes ───
+
+@api_router.post("/auth/login")
+async def login(data: UserLogin):
+    user = await db.users.find_one({"username": data.username}, {"_id": 0})
+    if not user or not verify_password(data.password, user["password_hash"]):
+        raise HTTPException(status_code=401, detail="Invalid username or password")
+    token = create_token(user["id"], user["username"], user["role"])
+    return {
+        "token": token,
+        "user": {
+            "id": user["id"],
+            "username": user["username"],
+            "name": user["name"],
+            "email": user["email"],
+            "role": user["role"]
+        }
+    }
+
+@api_router.get("/auth/me")
+async def get_me(user: dict = Depends(get_current_user)):
+    return {
+        "id": user["id"],
+        "username": user["username"],
+        "name": user["name"],
+        "email": user["email"],
+        "role": user["role"]
+    }
+
+# ─── Admin: User Management ───
+
+@api_router.get("/admin/users")
+async def get_users(admin: dict = Depends(get_admin_user)):
+    users = await db.users.find({}, {"_id": 0, "password_hash": 0}).sort("created_at", -1).to_list(500)
+    return users
+
+@api_router.post("/admin/users")
+async def create_user(data: UserCreate, admin: dict = Depends(get_admin_user)):
+    existing = await db.users.find_one({"username": data.username})
+    if existing:
+        raise HTTPException(status_code=400, detail="Username already exists")
+    user = User(
+        username=data.username,
+        password_hash=hash_password(data.password),
+        name=data.name,
+        email=data.email,
+        role=data.role
+    )
+    await db.users.insert_one(user.model_dump())
+    return {"id": user.id, "username": user.username, "name": user.name, "role": user.role}
+
+@api_router.patch("/admin/users/{user_id}")
+async def update_user(user_id: str, data: UserUpdate, admin: dict = Depends(get_admin_user)):
+    update_data = {k: v for k, v in data.model_dump().items() if v is not None}
+    if "password" in update_data:
+        update_data["password_hash"] = hash_password(update_data.pop("password"))
+    if not update_data:
+        raise HTTPException(status_code=400, detail="No fields to update")
+    result = await db.users.find_one_and_update(
+        {"id": user_id}, {"$set": update_data}, return_document=True, projection={"_id": 0, "password_hash": 0}
+    )
+    if not result:
+        raise HTTPException(status_code=404, detail="User not found")
+    return result
+
+@api_router.delete("/admin/users/{user_id}")
+async def delete_user(user_id: str, admin: dict = Depends(get_admin_user)):
+    if user_id == admin["id"]:
+        raise HTTPException(status_code=400, detail="Cannot delete yourself")
+    result = await db.users.delete_one({"id": user_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="User not found")
+    # Remove user from all product assignments
+    await db.user_products.delete_many({"user_id": user_id})
+    return {"status": "deleted"}
+
+# ─── Admin: Product Management ───
+
+@api_router.get("/admin/products")
+async def get_all_products(admin: dict = Depends(get_admin_user)):
+    products = await db.products.find({}, {"_id": 0}).sort("created_at", -1).to_list(500)
+    return products
+
+@api_router.post("/admin/products")
+async def create_product(data: ProductCreate, admin: dict = Depends(get_admin_user)):
+    product = Product(name=data.name, description=data.description, created_by=admin["id"])
+    await db.products.insert_one(product.model_dump())
+    return {"id": product.id, "name": product.name, "description": product.description}
+
+@api_router.patch("/admin/products/{product_id}")
+async def update_product(product_id: str, data: ProductUpdate, admin: dict = Depends(get_admin_user)):
+    update_data = {k: v for k, v in data.model_dump().items() if v is not None}
+    if not update_data:
+        raise HTTPException(status_code=400, detail="No fields to update")
+    result = await db.products.find_one_and_update(
+        {"id": product_id}, {"$set": update_data}, return_document=True, projection={"_id": 0}
+    )
+    if not result:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return result
+
+@api_router.delete("/admin/products/{product_id}")
+async def delete_product(product_id: str, admin: dict = Depends(get_admin_user)):
+    result = await db.products.delete_one({"id": product_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Product not found")
+    # Remove all user assignments for this product
+    await db.user_products.delete_many({"product_id": product_id})
+    # Optionally: delete all product data (requirements, stakeholders, etc.)
+    return {"status": "deleted"}
+
+# ─── Admin: User-Product Assignments ───
+
+@api_router.get("/admin/products/{product_id}/users")
+async def get_product_users(product_id: str, admin: dict = Depends(get_admin_user)):
+    assignments = await db.user_products.find({"product_id": product_id}, {"_id": 0}).to_list(500)
+    user_ids = [a["user_id"] for a in assignments]
+    users = await db.users.find({"id": {"$in": user_ids}}, {"_id": 0, "password_hash": 0}).to_list(500)
+    return users
+
+@api_router.post("/admin/products/{product_id}/users")
+async def assign_user_to_product(product_id: str, data: dict, admin: dict = Depends(get_admin_user)):
+    user_id = data.get("user_id")
+    if not user_id:
+        raise HTTPException(status_code=400, detail="user_id required")
+    # Check product exists
+    product = await db.products.find_one({"id": product_id})
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
+    # Check user exists
+    user = await db.users.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    # Check if already assigned
+    existing = await db.user_products.find_one({"user_id": user_id, "product_id": product_id})
+    if existing:
+        return {"status": "already_assigned"}
+    await db.user_products.insert_one({
+        "id": str(uuid.uuid4()),
+        "user_id": user_id,
+        "product_id": product_id,
+        "assigned_at": datetime.now(timezone.utc).isoformat()
+    })
+    return {"status": "assigned"}
+
+@api_router.delete("/admin/products/{product_id}/users/{user_id}")
+async def remove_user_from_product(product_id: str, user_id: str, admin: dict = Depends(get_admin_user)):
+    result = await db.user_products.delete_one({"user_id": user_id, "product_id": product_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Assignment not found")
+    return {"status": "removed"}
+
+@api_router.get("/admin/users/{user_id}/products")
+async def get_user_products(user_id: str, admin: dict = Depends(get_admin_user)):
+    assignments = await db.user_products.find({"user_id": user_id}, {"_id": 0}).to_list(500)
+    product_ids = [a["product_id"] for a in assignments]
+    products = await db.products.find({"id": {"$in": product_ids}}, {"_id": 0}).to_list(500)
+    return products
+
+# ─── User: My Products ───
+
+@api_router.get("/my-products")
+async def get_my_products(user: dict = Depends(get_current_user)):
+    if user["role"] == "admin":
+        # Admin sees all products
+        products = await db.products.find({}, {"_id": 0}).sort("created_at", -1).to_list(500)
+    else:
+        # Regular users see only assigned products
+        assignments = await db.user_products.find({"user_id": user["id"]}, {"_id": 0}).to_list(500)
+        product_ids = [a["product_id"] for a in assignments]
+        products = await db.products.find({"id": {"$in": product_ids}}, {"_id": 0}).to_list(500)
+    return products
 
 # Cloudinary Signature for Signed Uploads
 @api_router.get("/cloudinary/signature")
@@ -1515,7 +1796,20 @@ app.add_middleware(
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 
 @app.on_event("startup")
-async def migrate_mappings_program():
+async def startup_tasks():
+    # Create admin user if not exists
+    admin_exists = await db.users.find_one({"username": "admin"})
+    if not admin_exists:
+        admin_user = User(
+            username="admin",
+            password_hash=hash_password("Password123!"),
+            name="Administrator",
+            email="admin@productbuilder.com",
+            role="admin"
+        )
+        await db.users.insert_one(admin_user.model_dump())
+        logging.info("Admin user created: admin / Password123!")
+    
     # Tag existing mappings without a program field as Program C
     await db.mappings.update_many({"program": {"$exists": False}}, {"$set": {"program": "Program C"}})
     # Initialize order field for existing UAT items that don't have one
@@ -1535,6 +1829,9 @@ async def migrate_mappings_program():
             await db.uat.update_one({"_id": item["_id"]}, {"$set": {"uat_number": start + i + 1}})
     # Create index for UAT ordering
     await db.uat.create_index([("order", 1)])
+    # Create indexes for user/product lookups
+    await db.users.create_index([("username", 1)], unique=True)
+    await db.user_products.create_index([("user_id", 1), ("product_id", 1)])
 
 
 @app.on_event("shutdown")
