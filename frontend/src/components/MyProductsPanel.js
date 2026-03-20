@@ -7,13 +7,15 @@ import { Package, ArrowRight, Calendar, Users } from "lucide-react";
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
 export function MyProductsPanel({ onSelectProduct }) {
-  const { user, selectProduct } = useAuth();
+  const { user, selectProduct, token } = useAuth();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchProducts();
-  }, []);
+    if (token) {
+      fetchProducts();
+    }
+  }, [token]);
 
   const fetchProducts = async () => {
     try {
