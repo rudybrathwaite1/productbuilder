@@ -55,10 +55,36 @@ export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle
 
   return (
     <aside className={`fixed left-0 top-0 h-full bg-[#0F172A] text-white flex flex-col border-r border-[#1E293B] z-50 transition-all duration-300 ${collapsed ? "w-16" : "w-64"}`} data-testid="sidebar">
-      {/* Header */}
-      <div className={`pt-5 pb-4 border-b border-[#1E293B] ${collapsed ? "px-3" : "px-5"}`}>
-        <div className="flex items-center justify-between">
-          <div className={`flex items-center ${collapsed ? "justify-center w-full" : "gap-3"}`}>
+      {/* Current Product at Top - Only when product is selected */}
+      {selectedProduct ? (
+        <div className={`pt-4 pb-3 border-b border-[#1E293B] ${collapsed ? "px-2" : "px-3"}`}>
+          {!collapsed ? (
+            <button 
+              onClick={handleBackToProducts}
+              className="w-full flex items-center gap-2 px-3 py-2.5 bg-[#00D4C8]/10 border border-[#00D4C8]/30 rounded-lg text-left hover:bg-[#00D4C8]/20 transition-colors"
+              data-testid="current-product-badge"
+            >
+              <ChevronLeft className="w-4 h-4 text-[#00D4C8]" />
+              <div className="flex-1 min-w-0">
+                <p className="text-xs text-[#00D4C8] font-medium">Current Product</p>
+                <p className="text-sm text-white font-semibold truncate">{selectedProduct.name}</p>
+              </div>
+            </button>
+          ) : (
+            <button 
+              onClick={handleBackToProducts}
+              className="w-full flex items-center justify-center p-2 bg-[#00D4C8]/10 border border-[#00D4C8]/30 rounded-lg hover:bg-[#00D4C8]/20 transition-colors"
+              data-testid="current-product-badge"
+              title={selectedProduct.name}
+            >
+              <ChevronLeft className="w-4 h-4 text-[#00D4C8]" />
+            </button>
+          )}
+        </div>
+      ) : (
+        /* Logo only header when no product selected */
+        <div className={`pt-5 pb-4 border-b border-[#1E293B] ${collapsed ? "px-3" : "px-5"}`}>
+          <div className={`flex items-center ${collapsed ? "justify-center" : "gap-3"}`}>
             <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#00D4C8] to-[#39D98A] flex items-center justify-center text-[#0F172A] font-bold text-sm font-['Outfit'] flex-shrink-0">PB</div>
             {!collapsed && (
               <div>
@@ -68,7 +94,7 @@ export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle
             )}
           </div>
         </div>
-      </div>
+      )}
 
       {/* Collapse toggle */}
       <div className={`px-3 pt-3 ${collapsed ? "flex justify-center" : ""}`}>
@@ -78,31 +104,9 @@ export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle
         </button>
       </div>
 
-      {/* Selected Product Indicator */}
-      {selectedProduct && !collapsed && (
-        <div className="px-3 py-3">
-          <button 
-            onClick={handleBackToProducts}
-            className="w-full flex items-center gap-2 px-3 py-2 bg-[#00D4C8]/10 border border-[#00D4C8]/30 rounded-lg text-left hover:bg-[#00D4C8]/20 transition-colors"
-            data-testid="current-product-badge"
-          >
-            <ChevronLeft className="w-4 h-4 text-[#00D4C8]" />
-            <div className="flex-1 min-w-0">
-              <p className="text-xs text-[#00D4C8] font-medium">Current Product</p>
-              <p className="text-sm text-white font-semibold truncate">{selectedProduct.name}</p>
-            </div>
-          </button>
-        </div>
-      )}
-
       {/* Nav items */}
       <ScrollArea className="flex-1 py-2">
         <nav className={`flex flex-col gap-0.5 ${collapsed ? "px-2" : "px-3"}`} data-testid="sidebar-nav">
-          {/* Product Management section header */}
-          {selectedProduct && !collapsed && (
-            <p className="text-[10px] text-slate-600 font-semibold uppercase tracking-wider mt-1 mb-2 px-3">Product Management</p>
-          )}
-
           {/* Product-specific nav items - Only when a product is selected */}
           {selectedProduct && productNavItems.map((item) => {
             const Icon = item.icon;
