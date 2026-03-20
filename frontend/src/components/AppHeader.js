@@ -105,7 +105,7 @@ export const AppHeader = ({ onNavigate }) => {
       data-testid="app-header"
     >
       {/* Left side: logo */}
-      <img src="/usahs-header-logo.png" alt="University of St. Augustine for Health Sciences" className="h-8 object-contain" data-testid="header-logo" />
+      <img src="/usahs-header-logo.png" alt="University of St. Augustine for Health Sciences" className="h-10 object-contain" data-testid="header-logo" />
 
       {/* Right side: notification bell */}
       <div ref={dropdownRef} className="relative">
