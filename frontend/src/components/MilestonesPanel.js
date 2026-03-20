@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2, Pencil, X, Check, Milestone, CalendarDays, ChevronUp, ChevronDown } from "lucide-react";
+import { Plus, Trash2, Pencil, X, Check, Milestone, CalendarDays, ChevronUp, ChevronDown, Briefcase, Monitor } from "lucide-react";
 import axios from "axios";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -20,6 +20,11 @@ const statusConfig = {
 };
 
 const STATUS_OPTIONS = ["Not Started", "On Time", "At Risk", "Off Track", "Completed"];
+const MILESTONE_TYPES = [
+  { value: "business", label: "Business", icon: Briefcase, color: "text-blue-600", bg: "bg-blue-50", border: "border-blue-200" },
+  { value: "it", label: "IT", icon: Monitor, color: "text-purple-600", bg: "bg-purple-50", border: "border-purple-200" },
+  { value: "both", label: "Both", icon: null, color: "text-slate-600", bg: "bg-slate-100", border: "border-slate-200" },
+];
 
 const fmt = (d) => {
   if (!d) return "";
@@ -201,7 +206,7 @@ export const MilestonesPanel = () => {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [editData, setEditData] = useState({});
-  const [formData, setFormData] = useState({ title: "", target_start: "", target_end: "", actual_end: "", status: "Not Started" });
+  const [formData, setFormData] = useState({ title: "", target_start: "", target_end: "", actual_end: "", status: "Not Started", milestone_type: "both" });
 
   const fetchMilestones = useCallback(async () => {
     try { 
@@ -216,7 +221,7 @@ export const MilestonesPanel = () => {
 
   const addMilestone = async () => {
     if (!formData.title || !formData.target_start || !formData.target_end) return;
-    try { await axios.post(`${API}/milestones`, { ...formData, product_id: productId }); setFormData({ title: "", target_start: "", target_end: "", actual_end: "", status: "Not Started" }); setShowForm(false); await fetchMilestones(); } catch (e) { console.error(e); }
+    try { await axios.post(`${API}/milestones`, { ...formData, product_id: productId }); setFormData({ title: "", target_start: "", target_end: "", actual_end: "", status: "Not Started", milestone_type: "both" }); setShowForm(false); await fetchMilestones(); } catch (e) { console.error(e); }
   };
 
   const saveEdit = async (mid) => {
@@ -282,7 +287,7 @@ export const MilestonesPanel = () => {
                   {isEditing ? (
                     <div className="space-y-3" data-testid={`milestone-edit-${m.id}`}>
                       <Input value={editData.title ?? m.title} onChange={(e) => setEditData((p) => ({ ...p, title: e.target.value }))} className="font-semibold" data-testid="milestone-edit-title" />
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
                         <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Target Start</label><Input type="date" value={editData.target_start ?? m.target_start} onChange={(e) => setEditData((p) => ({ ...p, target_start: e.target.value }))} className="h-8 text-xs" /></div>
                         <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Target End</label><Input type="date" value={editData.target_end ?? m.target_end} onChange={(e) => setEditData((p) => ({ ...p, target_end: e.target.value }))} className="h-8 text-xs" /></div>
                         <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Actual End</label><Input type="date" value={editData.actual_end ?? m.actual_end} onChange={(e) => setEditData((p) => ({ ...p, actual_end: e.target.value }))} className="h-8 text-xs" /></div>
@@ -290,6 +295,16 @@ export const MilestonesPanel = () => {
                           <Select value={editData.status ?? m.status} onValueChange={(val) => setEditData((p) => ({ ...p, status: val }))}>
                             <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
                             <SelectContent>{STATUS_OPTIONS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+                          </Select>
+                        </div>
+                        <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Type</label>
+                          <Select value={editData.milestone_type ?? m.milestone_type ?? "both"} onValueChange={(val) => setEditData((p) => ({ ...p, milestone_type: val }))}>
+                            <SelectTrigger className="h-8 text-xs" data-testid="milestone-edit-type"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="business">Business</SelectItem>
+                              <SelectItem value="it">IT</SelectItem>
+                              <SelectItem value="both">Both</SelectItem>
+                            </SelectContent>
                           </Select>
                         </div>
                       </div>
@@ -305,6 +320,10 @@ export const MilestonesPanel = () => {
                           <Milestone className="w-4 h-4" style={{ color: cfg.color }} />
                           <h3 className="text-base font-semibold text-slate-800 font-['Outfit']">{m.title}</h3>
                           <Badge className={`${cfg.bg} ${cfg.text} ${cfg.border} border text-[11px]`}>{m.status}</Badge>
+                          {(() => {
+                            const mt = MILESTONE_TYPES.find(t => t.value === (m.milestone_type || "both"));
+                            return mt ? <Badge className={`${mt.bg} ${mt.color} ${mt.border} border text-[11px]`}>{mt.label}</Badge> : null;
+                          })()}
                         </div>
                         <div className="flex items-center gap-5 flex-wrap">
                           <div className="flex items-center gap-1.5"><CalendarDays className="w-3 h-3 text-slate-400" /><span className="text-xs text-slate-500">Target: <span className="font-medium text-slate-700">{fmt(m.target_start)} – {fmt(m.target_end)}</span></span></div>
@@ -339,7 +358,7 @@ export const MilestonesPanel = () => {
             <h3 className="text-sm font-semibold text-slate-700 font-['Outfit'] mb-4">Add Milestone</h3>
             <div className="space-y-3">
               <Input placeholder="Milestone title (e.g. UAT Sign-off, Go-Live)" value={formData.title} onChange={(e) => setFormData((p) => ({ ...p, title: e.target.value }))} data-testid="milestone-title-input" />
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
                 <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Target Start</label><Input type="date" value={formData.target_start} onChange={(e) => setFormData((p) => ({ ...p, target_start: e.target.value }))} className="h-8 text-xs" data-testid="milestone-start-input" /></div>
                 <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Target End</label><Input type="date" value={formData.target_end} onChange={(e) => setFormData((p) => ({ ...p, target_end: e.target.value }))} className="h-8 text-xs" data-testid="milestone-end-input" /></div>
                 <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Actual End</label><Input type="date" value={formData.actual_end} onChange={(e) => setFormData((p) => ({ ...p, actual_end: e.target.value }))} className="h-8 text-xs" data-testid="milestone-actual-input" /></div>
@@ -347,6 +366,16 @@ export const MilestonesPanel = () => {
                   <Select value={formData.status} onValueChange={(val) => setFormData((p) => ({ ...p, status: val }))}>
                     <SelectTrigger className="h-8 text-xs" data-testid="milestone-status-select"><SelectValue /></SelectTrigger>
                     <SelectContent>{STATUS_OPTIONS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+                <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Type</label>
+                  <Select value={formData.milestone_type} onValueChange={(val) => setFormData((p) => ({ ...p, milestone_type: val }))}>
+                    <SelectTrigger className="h-8 text-xs" data-testid="milestone-type-select"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="business">Business</SelectItem>
+                      <SelectItem value="it">IT</SelectItem>
+                      <SelectItem value="both">Both</SelectItem>
+                    </SelectContent>
                   </Select>
                 </div>
               </div>

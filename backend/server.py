@@ -439,6 +439,7 @@ class MilestoneCreate(BaseModel):
     target_end: str
     actual_end: str = ""
     status: str = "Not Started"
+    milestone_type: str = "both"  # business, it, both
     product_id: str = ""
 
 class Milestone(BaseModel):
@@ -450,6 +451,7 @@ class Milestone(BaseModel):
     target_end: str
     actual_end: str = ""
     status: str = "Not Started"
+    milestone_type: str = "both"
     order: int = 0
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
@@ -459,6 +461,7 @@ class MilestoneUpdate(BaseModel):
     target_end: Optional[str] = None
     actual_end: Optional[str] = None
     status: Optional[str] = None
+    milestone_type: Optional[str] = None
 
 # ─── Routes ───
 
@@ -2185,13 +2188,20 @@ async def get_my_calendar(user: dict = Depends(get_current_user)):
                 "product_name": product_map.get(p.get("product_id", ""), "Unknown"),
             })
     
-    # Get milestones (all milestones in user's products that have dates)
+    # Get milestones filtered by user role
+    user_role = user.get("role", "")
     milestones = await db.milestones.find(
         {"product_id": {"$in": product_ids}},
         {"_id": 0}
     ).to_list(500)
     for m in milestones:
         if m.get("target_end"):
+            m_type = m.get("milestone_type", "both")
+            # Filter: IT users see only IT/both, Business users see only business/both, admins see all
+            if user_role == "team_member_it" and m_type not in ("it", "both"):
+                continue
+            if user_role == "team_member_business" and m_type not in ("business", "both"):
+                continue
             tasks.append({
                 "id": m["id"],
                 "type": "milestone",
@@ -2200,6 +2210,7 @@ async def get_my_calendar(user: dict = Depends(get_current_user)):
                 "status": m.get("status", "Not Started"),
                 "priority": "",
                 "assigned_to": [],
+                "milestone_type": m_type,
                 "product_id": m.get("product_id", ""),
                 "product_name": product_map.get(m.get("product_id", ""), "Unknown"),
             })
