@@ -175,90 +175,88 @@ export const QuadChartPanel = () => {
       </Card>
 
       {/* ─── Quad Grid ─── */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+      {/* Q1: Project Description/Goals - FULL WIDTH */}
+      <Card className="border border-slate-200 shadow-sm bg-white mb-4" data-testid="qc-goals-section">
+        <div className="bg-teal-600 px-5 py-2.5 rounded-t-lg">
+          <h3 className="text-sm font-bold text-white tracking-wide">Project Description/Goals</h3>
+        </div>
+        <CardContent className="p-5">
+          <Textarea
+            value={data.goals || ""}
+            onChange={(e) => updateField("goals", e.target.value)}
+            rows={10}
+            placeholder="Enter project goals and descriptions..."
+            className="text-sm leading-relaxed resize-y min-h-[160px]"
+            data-testid="qc-goals-text"
+          />
+        </CardContent>
+      </Card>
 
-        {/* Q1: Project Description/Goals */}
-        <Card className="border border-slate-200 shadow-sm bg-white" data-testid="qc-goals-section">
-          <div className="bg-teal-600 px-5 py-2.5 rounded-t-lg">
-            <h3 className="text-sm font-bold text-white tracking-wide">Project Description/Goals</h3>
-          </div>
-          <CardContent className="p-5">
-            <Textarea
-              value={data.goals || ""}
-              onChange={(e) => updateField("goals", e.target.value)}
-              rows={8}
-              placeholder="Enter project goals and descriptions..."
-              className="text-sm leading-relaxed resize-none"
-              data-testid="qc-goals-text"
-            />
-          </CardContent>
-        </Card>
-
-        {/* Q2: Milestones */}
-        <Card className="border border-slate-200 shadow-sm bg-white" data-testid="qc-milestones-section">
-          <div className="bg-teal-600 px-5 py-2.5 rounded-t-lg">
-            <h3 className="text-sm font-bold text-white tracking-wide">Milestones</h3>
-          </div>
-          <CardContent className="p-4">
-            <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wider mb-3">Select milestones to include</p>
-            <div className="max-h-56 overflow-y-auto space-y-1.5 pr-1">
-              {milestones.map((ms) => {
-                const isSelected = (data.selected_milestones || []).includes(ms.id);
-                const msSt = msStatusMap[ms.status] || "N";
-                const msCfg = getStatusConfig(msSt);
-                return (
-                  <div key={ms.id}
-                    onClick={() => toggleMilestone(ms.id)}
-                    className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer transition-all text-sm ${isSelected ? "bg-teal-50 border border-teal-200" : "bg-slate-50 border border-transparent hover:bg-slate-100"}`}
-                    data-testid={`qc-ms-${ms.id}`}
-                  >
-                    <div className={`w-4 h-4 rounded border-2 flex items-center justify-center flex-shrink-0 ${isSelected ? "bg-teal-500 border-teal-500" : "border-slate-300"}`}>
-                      {isSelected && <Check className="w-2.5 h-2.5 text-white" />}
-                    </div>
-                    <span className={`flex-1 truncate ${isSelected ? "text-slate-800 font-medium" : "text-slate-500"}`}>{ms.title}</span>
-                    <span className="text-[10px] text-slate-400 flex-shrink-0">{ms.target_end}</span>
-                    <div className={`w-5 h-5 rounded-full ${msCfg.color} flex items-center justify-center flex-shrink-0`}>
-                      <span className="text-[9px] font-bold text-white">{msSt}</span>
-                    </div>
+      {/* Q2: Milestones - FULL WIDTH */}
+      <Card className="border border-slate-200 shadow-sm bg-white mb-4" data-testid="qc-milestones-section">
+        <div className="bg-teal-600 px-5 py-2.5 rounded-t-lg">
+          <h3 className="text-sm font-bold text-white tracking-wide">Milestones</h3>
+        </div>
+        <CardContent className="p-4">
+          <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wider mb-3">Select milestones to include</p>
+          <div className="max-h-56 overflow-y-auto space-y-1.5 pr-1">
+            {milestones.map((ms) => {
+              const isSelected = (data.selected_milestones || []).includes(ms.id);
+              const msSt = msStatusMap[ms.status] || "N";
+              const msCfg = getStatusConfig(msSt);
+              return (
+                <div key={ms.id}
+                  onClick={() => toggleMilestone(ms.id)}
+                  className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer transition-all text-sm ${isSelected ? "bg-teal-50 border border-teal-200" : "bg-slate-50 border border-transparent hover:bg-slate-100"}`}
+                  data-testid={`qc-ms-${ms.id}`}
+                >
+                  <div className={`w-4 h-4 rounded border-2 flex items-center justify-center flex-shrink-0 ${isSelected ? "bg-teal-500 border-teal-500" : "border-slate-300"}`}>
+                    {isSelected && <Check className="w-2.5 h-2.5 text-white" />}
                   </div>
-                );
-              })}
-              {milestones.length === 0 && <p className="text-xs text-slate-400 text-center py-4">No milestones. Add them in the Milestones page.</p>}
+                  <span className={`flex-1 truncate ${isSelected ? "text-slate-800 font-medium" : "text-slate-500"}`}>{ms.title}</span>
+                  <span className="text-[10px] text-slate-400 flex-shrink-0">{ms.target_end}</span>
+                  <div className={`w-5 h-5 rounded-full ${msCfg.color} flex items-center justify-center flex-shrink-0`}>
+                    <span className="text-[9px] font-bold text-white">{msSt}</span>
+                  </div>
+                </div>
+              );
+            })}
+            {milestones.length === 0 && <p className="text-xs text-slate-400 text-center py-4">No milestones. Add them in the Milestones page.</p>}
+          </div>
+          {selectedMs.length > 0 && (
+            <div className="mt-4 border-t border-slate-100 pt-3">
+              <table className="w-full text-xs" data-testid="qc-ms-table">
+                <thead>
+                  <tr className="border-b border-slate-200">
+                    <th className="text-left py-1.5 text-slate-500 font-semibold">Milestone</th>
+                    <th className="text-center py-1.5 text-slate-500 font-semibold w-20">End Date</th>
+                    <th className="text-center py-1.5 text-slate-500 font-semibold w-16">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {selectedMs.map((ms) => {
+                    const msSt = msStatusMap[ms.status] || "N";
+                    const msCfg = getStatusConfig(msSt);
+                    return (
+                      <tr key={ms.id} className="border-b border-slate-100">
+                        <td className="py-1.5 text-slate-700">{ms.title}</td>
+                        <td className="py-1.5 text-slate-500 text-center">{ms.target_end}</td>
+                        <td className="py-1.5 text-center">
+                          <div className={`w-5 h-5 rounded-full ${msCfg.color} inline-flex items-center justify-center`}>
+                            <span className="text-[9px] font-bold text-white">{msSt}</span>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
+          )}
+        </CardContent>
+      </Card>
 
-            {/* Selected milestones preview table */}
-            {selectedMs.length > 0 && (
-              <div className="mt-4 border-t border-slate-100 pt-3">
-                <table className="w-full text-xs" data-testid="qc-ms-table">
-                  <thead>
-                    <tr className="border-b border-slate-200">
-                      <th className="text-left py-1.5 text-slate-500 font-semibold">Milestone</th>
-                      <th className="text-center py-1.5 text-slate-500 font-semibold w-20">End Date</th>
-                      <th className="text-center py-1.5 text-slate-500 font-semibold w-16">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {selectedMs.map((ms) => {
-                      const msSt = msStatusMap[ms.status] || "N";
-                      const msCfg = getStatusConfig(msSt);
-                      return (
-                        <tr key={ms.id} className="border-b border-slate-100">
-                          <td className="py-1.5 text-slate-700">{ms.title}</td>
-                          <td className="py-1.5 text-slate-500 text-center">{ms.target_end}</td>
-                          <td className="py-1.5 text-center">
-                            <div className={`w-5 h-5 rounded-full ${msCfg.color} inline-flex items-center justify-center`}>
-                              <span className="text-[9px] font-bold text-white">{msSt}</span>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
 
         {/* Q3: Highlights / Major Accomplishments */}
         <Card className="border border-slate-200 shadow-sm bg-white" data-testid="qc-highlights-section">
