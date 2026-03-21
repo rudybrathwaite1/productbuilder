@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Bell, Check, CheckCheck, Trash2, Sparkles, CalendarDays, Info, Menu, X as XIcon, Sun, Moon } from "lucide-react";
+import { Bell, Check, CheckCheck, Trash2, Sparkles, CalendarDays, Info, Menu, X as XIcon, Sun, Moon, Package, UserCog, Settings, BarChart3, FileDown, LogOut, ChevronDown } from "lucide-react";
 import { formatDistanceToNow, parseISO } from "date-fns";
 import axios from "axios";
 import { useAuth } from "@/contexts/AuthContext";
@@ -20,14 +20,16 @@ const typeColors = {
   info: "text-blue-500",
 };
 
-export const AppHeader = ({ onMobileMenuToggle, mobileMenuOpen, onNavigate }) => {
-  const { user, token } = useAuth();
+export const AppHeader = ({ onMobileMenuToggle, mobileMenuOpen, onNavigate, onExport }) => {
+  const { user, token, logout, isAdmin, selectedProduct } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const [showDropdown, setShowDropdown] = useState(false);
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const dropdownRef = useRef(null);
+  const profileRef = useRef(null);
 
   const fetchUnreadCount = useCallback(async () => {
     try {
@@ -85,6 +87,32 @@ export const AppHeader = ({ onMobileMenuToggle, mobileMenuOpen, onNavigate }) =>
     if (showDropdown) document.addEventListener("mousedown", handleClick);
     return () => document.removeEventListener("mousedown", handleClick);
   }, [showDropdown]);
+
+  // Close profile menu on click outside
+  useEffect(() => {
+    const handleClick = (e) => {
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
+        setShowProfileMenu(false);
+      }
+    };
+    if (showProfileMenu) document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, [showProfileMenu]);
+
+  const handleProfileNavigate = (panel) => {
+    setShowProfileMenu(false);
+    if (onNavigate) onNavigate(panel);
+  };
+
+  const handleExport = () => {
+    setShowProfileMenu(false);
+    if (onExport) onExport();
+  };
+
+  const handleLogout = () => {
+    setShowProfileMenu(false);
+    logout();
+  };
 
   const markAsRead = async (id) => {
     try {
@@ -288,26 +316,77 @@ export const AppHeader = ({ onMobileMenuToggle, mobileMenuOpen, onNavigate }) =>
         )}
       </div>
 
-        {/* User Profile Section - Non-interactive display */}
+        {/* User Profile Dropdown */}
         <div className="hidden sm:block h-8 w-px bg-slate-200 dark:bg-slate-700 mx-2" />
         
-        <div className="hidden sm:flex items-center gap-3 px-3 py-2">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#00D4C8] to-[#39D98A] flex items-center justify-center text-white font-semibold text-sm shadow-sm">
-            {user?.name?.charAt(0)?.toUpperCase() || "U"}
-          </div>
-          <div className="text-left">
-            <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-tight">{user?.name || "User"}</p>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">{user?.email || user?.username || ""}</p>
-          </div>
+        <div ref={profileRef} className="relative">
+          <button
+            onClick={() => setShowProfileMenu(!showProfileMenu)}
+            className="hidden sm:flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            data-testid="header-profile-btn"
+          >
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#00D4C8] to-[#39D98A] flex items-center justify-center text-white font-semibold text-sm shadow-sm">
+              {user?.name?.charAt(0)?.toUpperCase() || "U"}
+            </div>
+            <div className="text-left">
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-tight">{user?.name || "User"}</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">{user?.email || user?.username || ""}</p>
+            </div>
+            <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${showProfileMenu ? "rotate-180" : ""}`} />
+          </button>
+
+          {/* Profile Dropdown Menu */}
+          {showProfileMenu && (
+            <div className="absolute right-0 top-full mt-2 w-56 bg-white dark:bg-[#1E293B] rounded-xl shadow-2xl border border-slate-200 dark:border-slate-600 overflow-hidden z-[100]" data-testid="header-profile-menu">
+              <div className="py-1">
+                <button onClick={() => handleProfileNavigate('myproducts')} data-testid="nav-myproducts"
+                  className="flex items-center gap-3 w-full px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50 hover:text-slate-900 dark:hover:text-white transition-colors">
+                  <Package className="w-4 h-4" /> <span>My Products</span>
+                </button>
+                <button onClick={() => handleProfileNavigate('settings')} data-testid="nav-profile-settings"
+                  className="flex items-center gap-3 w-full px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50 hover:text-slate-900 dark:hover:text-white transition-colors">
+                  <UserCog className="w-4 h-4" /> <span>Profile Settings</span>
+                </button>
+
+                {isAdmin && (
+                  <button onClick={() => handleProfileNavigate('admin')} data-testid="nav-admin"
+                    className="flex items-center gap-3 w-full px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50 hover:text-slate-900 dark:hover:text-white transition-colors">
+                    <Settings className="w-4 h-4" /> <span>Admin Panel</span>
+                  </button>
+                )}
+
+                {isAdmin && selectedProduct && (
+                  <>
+                    <div className="h-px bg-slate-200 dark:bg-slate-600 mx-3 my-1" />
+                    <button onClick={() => handleProfileNavigate('quadchart')} data-testid="nav-quadchart"
+                      className="flex items-center gap-3 w-full px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50 hover:text-slate-900 dark:hover:text-white transition-colors">
+                      <BarChart3 className="w-4 h-4" /> <span>Quad Chart</span>
+                    </button>
+                    <button onClick={handleExport} data-testid="nav-export-prd"
+                      className="flex items-center gap-3 w-full px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50 hover:text-slate-900 dark:hover:text-white transition-colors">
+                      <FileDown className="w-4 h-4" /> <span>Export PRD</span>
+                    </button>
+                  </>
+                )}
+
+                <div className="h-px bg-slate-200 dark:bg-slate-600 mx-3 my-1" />
+                <button onClick={handleLogout} data-testid="logout-btn"
+                  className="flex items-center gap-3 w-full px-4 py-2.5 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-700 dark:hover:text-red-300 transition-colors">
+                  <LogOut className="w-4 h-4" /> <span>Sign Out</span>
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Mobile User Avatar (just the initial) */}
-        <div
+        {/* Mobile User Avatar */}
+        <button
+          onClick={() => setShowProfileMenu(!showProfileMenu)}
           className="sm:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-[#00D4C8] to-[#39D98A] flex items-center justify-center text-white font-semibold text-sm shadow-sm"
           data-testid="mobile-user-avatar"
         >
           {user?.name?.charAt(0)?.toUpperCase() || "U"}
-        </div>
+        </button>
     </div>
     </header>
   );

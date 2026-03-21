@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect } from "react";
-import { LayoutDashboard, Eye, Users, AlertTriangle, GitMerge, Table2, Workflow, Sparkles, FlaskConical, ShieldCheck, MessageSquare, Milestone, FileDown, PanelLeftClose, PanelLeftOpen, BarChart3, Package, Settings, LogOut, ChevronLeft, ChevronUp, XCircle, CalendarDays, UserCog } from "lucide-react";
+import { useState } from "react";
+import { LayoutDashboard, Eye, Users, AlertTriangle, GitMerge, Table2, Workflow, Sparkles, FlaskConical, ShieldCheck, MessageSquare, Milestone, PanelLeftClose, PanelLeftOpen, ChevronLeft, XCircle, CalendarDays } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 
 const productNavItems = [
@@ -18,43 +18,12 @@ const productNavItems = [
   { id: "gonogo", label: "Go / No-Go", icon: ShieldCheck },
 ];
 
-export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle, selectedProduct, isAdmin, user, mobileOpen, onMobileClose }) => {
-  const { logout, selectProduct, isEmulating, emulatedBy, stopEmulating } = useAuth();
-  const [showUserMenu, setShowUserMenu] = useState(false);
-  const menuRef = useRef(null);
-
-  // Close menu when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (menuRef.current && !menuRef.current.contains(event.target)) {
-        setShowUserMenu(false);
-      }
-    };
-    if (showUserMenu) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [showUserMenu]);
+export const Sidebar = ({ activePanel, onNavigate, collapsed, onToggle, selectedProduct, isAdmin, user, mobileOpen, onMobileClose }) => {
+  const { selectProduct, isEmulating, emulatedBy, stopEmulating } = useAuth();
 
   const handleBackToProducts = () => {
     selectProduct(null);
     onNavigate('myproducts');
-    setShowUserMenu(false);
-  };
-
-  const handleMenuItemClick = (panel) => {
-    onNavigate(panel);
-    setShowUserMenu(false);
-  };
-
-  const handleExport = () => {
-    setShowUserMenu(false);
-    onExport();
-  };
-
-  const handleLogout = () => {
-    setShowUserMenu(false);
-    logout();
   };
 
   return (
@@ -177,118 +146,6 @@ export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle
         </nav>
       </div>
 
-      {/* User Profile with Drop-up Menu */}
-      <div ref={menuRef} className={`relative border-t border-[#1E293B] ${collapsed ? "px-2 py-3" : "px-3 py-3"}`}>
-        {/* Drop-up Menu */}
-        {showUserMenu && !collapsed && (
-          <div 
-            className="absolute bottom-full left-0 right-0 mx-3 mb-2 bg-[#1E293B] rounded-lg shadow-2xl border border-slate-600 overflow-hidden z-[100]" 
-            data-testid="user-dropdown-menu"
-            style={{ boxShadow: '0 -10px 40px rgba(0,0,0,0.5)' }}
-          >
-            <div className="py-1">
-              {/* My Products */}
-              <button 
-                onClick={() => handleMenuItemClick('myproducts')} 
-                data-testid="nav-myproducts"
-                className={`flex items-center gap-3 w-full px-4 py-3 text-sm font-medium transition-colors
-                  ${activePanel === 'myproducts' ? "bg-[#00D4C8]/20 text-[#00D4C8]" : "text-slate-300 hover:bg-slate-700/50 hover:text-white"}`}
-              >
-                <Package className="w-4 h-4" />
-                <span>My Products</span>
-              </button>
-
-              {/* Profile Settings */}
-              <button 
-                onClick={() => handleMenuItemClick('settings')} 
-                data-testid="nav-profile-settings"
-                className={`flex items-center gap-3 w-full px-4 py-3 text-sm font-medium transition-colors
-                  ${activePanel === 'settings' ? "bg-[#00D4C8]/20 text-[#00D4C8]" : "text-slate-300 hover:bg-slate-700/50 hover:text-white"}`}
-              >
-                <UserCog className="w-4 h-4" />
-                <span>Profile Settings</span>
-              </button>
-
-              {/* Admin Panel - Only for admins */}
-              {isAdmin && (
-                <button 
-                  onClick={() => handleMenuItemClick('admin')} 
-                  data-testid="nav-admin"
-                  className={`flex items-center gap-3 w-full px-4 py-3 text-sm font-medium transition-colors
-                    ${activePanel === 'admin' ? "bg-[#00D4C8]/20 text-[#00D4C8]" : "text-slate-300 hover:bg-slate-700/50 hover:text-white"}`}
-                >
-                  <Settings className="w-4 h-4" />
-                  <span>Admin Panel</span>
-                </button>
-              )}
-
-              {/* Admin-only items when a product is selected */}
-              {isAdmin && selectedProduct && (
-                <>
-                  {/* Divider */}
-                  <div className="h-px bg-slate-600 mx-3 my-1" />
-
-                  {/* Quad Chart - Admin only */}
-                  <button 
-                    onClick={() => handleMenuItemClick('quadchart')} 
-                    data-testid="nav-quadchart"
-                    className={`flex items-center gap-3 w-full px-4 py-3 text-sm font-medium transition-colors
-                      ${activePanel === 'quadchart' ? "bg-[#00D4C8]/20 text-[#00D4C8]" : "text-slate-300 hover:bg-slate-700/50 hover:text-white"}`}
-                  >
-                    <BarChart3 className="w-4 h-4" />
-                    <span>Quad Chart</span>
-                  </button>
-
-                  {/* Export PRD - Admin only */}
-                  <button 
-                    onClick={handleExport} 
-                    data-testid="nav-export-prd"
-                    className="flex items-center gap-3 w-full px-4 py-3 text-sm font-medium text-slate-300 hover:bg-slate-700/50 hover:text-white transition-colors"
-                  >
-                    <FileDown className="w-4 h-4" />
-                    <span>Export PRD</span>
-                  </button>
-                </>
-              )}
-
-              {/* Divider */}
-              <div className="h-px bg-slate-600 mx-3 my-1" />
-
-              {/* Sign Out */}
-              <button 
-                onClick={handleLogout} 
-                data-testid="logout-btn"
-                className="flex items-center gap-3 w-full px-4 py-3 text-sm font-medium text-red-400 hover:bg-red-900/30 hover:text-red-300 transition-colors"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>Sign Out</span>
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* User Profile Button */}
-        <button 
-          onClick={() => setShowUserMenu(!showUserMenu)}
-          data-testid="user-profile-btn"
-          className={`flex items-center w-full rounded-lg transition-all duration-200 ${collapsed ? "justify-center p-2" : "gap-3 px-3 py-2.5"} ${showUserMenu ? "bg-slate-800 ring-1 ring-slate-700" : "hover:bg-slate-800/60"}`}
-        >
-          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#00D4C8] to-[#39D98A] flex items-center justify-center text-[#0F172A] text-sm font-bold flex-shrink-0">
-            {user?.name?.charAt(0) || 'U'}
-          </div>
-          {!collapsed && (
-            <>
-              <div className="flex-1 min-w-0 text-left">
-                <p className="text-sm font-medium text-slate-200 truncate">{user?.name}</p>
-                <p className="text-xs text-slate-500 truncate">
-                  {user?.role === 'admin' ? 'Administrator' : user?.role === 'product_manager' ? 'Product Manager' : 'Team Member'}
-                </p>
-              </div>
-              <ChevronUp className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${showUserMenu ? "" : "rotate-180"}`} />
-            </>
-          )}
-        </button>
-      </div>
     </aside>
   );
 };
