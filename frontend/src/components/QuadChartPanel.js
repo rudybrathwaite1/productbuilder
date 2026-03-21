@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { FileDown, Plus, Trash2, Save, Check, Loader2, CalendarDays, X } from "lucide-react";
+import { FileDown, Plus, Trash2, Save, Check, Loader2, CalendarDays, X, Link2, Copy } from "lucide-react";
 import axios from "axios";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -34,6 +34,8 @@ export const QuadChartPanel = () => {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [shareLink, setShareLink] = useState("");
+  const [shareCopied, setShareCopied] = useState(false);
 
   const fetchData = useCallback(async () => {
     try {
@@ -118,6 +120,21 @@ export const QuadChartPanel = () => {
   // Completed requirements for highlights
   const completedReqs = requirements.filter((r) => r.status === "Completed");
 
+  const generateShareLink = async () => {
+    try {
+      const res = await axios.post(`${API}/quadchart/share`);
+      const baseUrl = window.location.origin;
+      const link = `${baseUrl}/share/quadchart/${res.data.token}`;
+      setShareLink(link);
+    } catch (e) { console.error(e); }
+  };
+
+  const copyShareLink = () => {
+    navigator.clipboard.writeText(shareLink);
+    setShareCopied(true);
+    setTimeout(() => setShareCopied(false), 2000);
+  };
+
   if (!data) return <div className="flex items-center justify-center py-20 text-slate-400"><Loader2 className="w-6 h-6 animate-spin" /></div>;
 
   const statusCfg = getStatusConfig(data.overall_status);
@@ -140,7 +157,23 @@ export const QuadChartPanel = () => {
           {exporting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <FileDown className="w-4 h-4 mr-2" />}
           Export PowerPoint
         </Button>
+        <Button onClick={generateShareLink} variant="outline" className="border-blue-300 text-blue-700 hover:bg-blue-50 dark:border-blue-600 dark:text-blue-400 dark:hover:bg-blue-900/30" data-testid="quadchart-share-btn">
+          <Link2 className="w-4 h-4 mr-2" />
+          Share Link
+        </Button>
       </div>
+
+      {/* Share Link Display */}
+      {shareLink && (
+        <div className="flex items-center gap-2 mb-6 p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800" data-testid="share-link-bar">
+          <Link2 className="w-4 h-4 text-blue-500 flex-shrink-0" />
+          <input readOnly value={shareLink} className="flex-1 text-sm bg-transparent border-none outline-none text-blue-700 dark:text-blue-300 font-mono" />
+          <Button size="sm" onClick={copyShareLink} variant="ghost" className="text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-800/40 h-8 px-3" data-testid="copy-share-link">
+            {shareCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+            <span className="ml-1 text-xs">{shareCopied ? "Copied!" : "Copy"}</span>
+          </Button>
+        </div>
+      )}
 
       {/* ─── Header Section ─── */}
       <Card className="border border-slate-200 shadow-sm bg-white mb-4" data-testid="quadchart-header">

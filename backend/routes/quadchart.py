@@ -3,6 +3,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 from datetime import datetime, timezone
 import io
+import uuid
 from core.database import db
 
 router = APIRouter()
@@ -12,7 +13,6 @@ router = APIRouter()
 async def get_quadchart():
     doc = await db.quadchart.find_one({}, {"_id": 0})
     if not doc:
-        # Return a default structure
         return {
             "project_name": "Prospective Student Consent, Preferences, and website compliance",
             "owner": "",
@@ -29,7 +29,6 @@ async def get_quadchart():
 
 @router.put("/quadchart")
 async def save_quadchart(data: dict):
-    # Remove _id if present
     data.pop("_id", None)
     existing = await db.quadchart.find_one({})
     if existing:
@@ -37,6 +36,41 @@ async def save_quadchart(data: dict):
     else:
         await db.quadchart.insert_one(data)
     return {"status": "saved"}
+
+
+# ─── Public Share Link ───
+
+@router.post("/quadchart/share")
+async def generate_share_link():
+    """Generate a permanent public share token for the Quad Chart."""
+    existing = await db.quadchart_shares.find_one({}, {"_id": 0})
+    if existing:
+        return {"token": existing["token"]}
+    token = str(uuid.uuid4())[:12]
+    await db.quadchart_shares.insert_one({"token": token, "created_at": datetime.now(timezone.utc).isoformat()})
+    return {"token": token}
+
+
+@router.get("/quadchart/share/{token}")
+async def get_shared_quadchart(token: str):
+    """Public endpoint — no auth required. Returns Quad Chart data for the given share token."""
+    share = await db.quadchart_shares.find_one({"token": token})
+    if not share:
+        raise HTTPException(status_code=404, detail="Invalid or expired share link")
+    doc = await db.quadchart.find_one({}, {"_id": 0})
+    if not doc:
+        raise HTTPException(status_code=404, detail="No Quad Chart data available")
+    # Enrich with milestones
+    selected_ids = doc.get("selected_milestones", [])
+    milestones = []
+    if selected_ids:
+        milestones = await db.milestones.find({"id": {"$in": selected_ids}}, {"_id": 0}).sort("order", 1).to_list(100)
+    # Enrich with requirements completion
+    reqs = await db.requirements.find({}, {"_id": 0, "status": 1}).to_list(1000)
+    completed_reqs = [r for r in reqs if r.get("status") in ("Completed", "Done")]
+    doc["milestones_data"] = milestones
+    doc["requirements_summary"] = {"total": len(reqs), "completed": len(completed_reqs)}
+    return doc
 
 
 @router.get("/quadchart/export/pptx")

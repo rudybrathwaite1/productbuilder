@@ -10,6 +10,7 @@ import { OverviewPanel } from "@/components/OverviewPanel";
 import { StakeholdersPanel } from "@/components/StakeholdersPanel";
 import { PainPointsPanel } from "@/components/PainPointsPanel";
 import { AsIsProcessFlow } from "@/components/AsIsProcessFlow";
+import SharedQuadChart from "@/components/SharedQuadChart";
 import { AsIsFieldMapping } from "@/components/AsIsFieldMapping";
 import { ToBeProcessFlow } from "@/components/ToBeProcessFlow";
 import { ToBeFieldMapping } from "@/components/ToBeFieldMapping";
@@ -236,6 +237,15 @@ function MainApp() {
 }
 
 function App() {
+  // Handle public share routes — no auth required
+  if (window.location.pathname.startsWith("/share/quadchart/")) {
+    return (
+      <ThemeProvider>
+        <SharedQuadChart />
+      </ThemeProvider>
+    );
+  }
+
   return (
     <ThemeProvider>
       <AuthProvider>
