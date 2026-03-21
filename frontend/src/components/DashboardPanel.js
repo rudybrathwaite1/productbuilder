@@ -31,14 +31,14 @@ export const DashboardPanel = ({ onNavigate }) => {
   if (!data) return <div className="flex items-center justify-center py-20 text-slate-400">Loading dashboard...</div>;
 
   const cards = [
-    { label: "Stakeholders", value: data.stakeholders, icon: Users, color: "#00D4C8", bg: "bg-teal-50 dark:bg-teal-900/30" },
-    { label: "Pain Points", value: `${data.painpoints.completed}/${data.painpoints.total}`, sub: "resolved", icon: AlertCircle, color: "#FF6B6B", bg: "bg-red-50 dark:bg-red-900/30" },
-    { label: "Requirements", value: `${data.requirements.completed}/${data.requirements.total}`, sub: "done", icon: CheckCircle2, color: "#39D98A", bg: "bg-green-50 dark:bg-green-900/30" },
-    { label: "UAT Items", value: `${data.uat.completed}/${data.uat.total}`, sub: "passed", icon: FlaskConical, color: "#A78BFA", bg: "bg-violet-50 dark:bg-violet-900/30" },
-    { label: "Completed", value: `${data.milestones.completed}/${data.milestones.total}`, sub: "milestones", icon: Milestone, color: "#3B82F6", bg: "bg-blue-50 dark:bg-blue-900/30" },
-    { label: "In Progress", value: data.milestones.in_progress, sub: "milestones", icon: Milestone, color: "#22C55E", bg: "bg-green-50 dark:bg-green-900/30" },
-    { label: "Delayed/At Risk", value: data.milestones.delayed, sub: "milestones", icon: Milestone, color: "#EF4444", bg: "bg-red-50 dark:bg-red-900/30" },
-    { label: "Feedback", value: data.feedback.total, sub: data.feedback.needs_response > 0 ? `${data.feedback.needs_response} needs response` : null, icon: MessageSquare, color: "#64748B", bg: "bg-slate-100 dark:bg-slate-800", alert: data.feedback.needs_response > 0 ? data.feedback.needs_response : 0 },
+    { label: "Stakeholders", value: data.stakeholders, icon: Users, color: "#00D4C8", bg: "bg-teal-50 dark:bg-teal-900/30", panel: "stakeholders" },
+    { label: "Pain Points", value: `${data.painpoints.completed}/${data.painpoints.total}`, sub: "resolved", icon: AlertCircle, color: "#FF6B6B", bg: "bg-red-50 dark:bg-red-900/30", panel: "painpoints" },
+    { label: "Requirements", value: `${data.requirements.completed}/${data.requirements.total}`, sub: "done", icon: CheckCircle2, color: "#39D98A", bg: "bg-green-50 dark:bg-green-900/30", panel: "tobe-enhancements" },
+    { label: "UAT Items", value: `${data.uat.completed}/${data.uat.total}`, sub: "passed", icon: FlaskConical, color: "#A78BFA", bg: "bg-violet-50 dark:bg-violet-900/30", panel: "uat" },
+    { label: "Completed", value: `${data.milestones.completed}/${data.milestones.total}`, sub: "milestones", icon: Milestone, color: "#3B82F6", bg: "bg-blue-50 dark:bg-blue-900/30", panel: "milestones" },
+    { label: "In Progress", value: data.milestones.in_progress, sub: "milestones", icon: Milestone, color: "#22C55E", bg: "bg-green-50 dark:bg-green-900/30", panel: "milestones" },
+    { label: "Delayed/At Risk", value: data.milestones.delayed, sub: "milestones", icon: Milestone, color: "#EF4444", bg: "bg-red-50 dark:bg-red-900/30", panel: "milestones" },
+    { label: "Feedback", value: data.feedback.total, sub: data.feedback.needs_response > 0 ? `${data.feedback.needs_response} needs response` : null, icon: MessageSquare, color: "#64748B", bg: "bg-slate-100 dark:bg-slate-800", alert: data.feedback.needs_response > 0 ? data.feedback.needs_response : 0, panel: "feedback" },
   ];
 
   const goPercent = data.gonogo.total > 0 ? Math.round((data.gonogo.go / data.gonogo.total) * 100) : 0;
@@ -75,7 +75,7 @@ export const DashboardPanel = ({ onNavigate }) => {
         {cards.map((c, idx) => {
           const Icon = c.icon;
           return (
-            <Card key={c.label} className="card-modern hover-lift relative overflow-hidden" style={{ animationDelay: `${idx * 50}ms` }}>
+            <Card key={c.label} className="card-modern hover-lift relative overflow-hidden cursor-pointer" style={{ animationDelay: `${idx * 50}ms` }} onClick={() => onNavigate && onNavigate(c.panel)} data-testid={`dashboard-card-${c.panel}`}>
               {c.alert > 0 && (
                 <div className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-gradient-to-br from-red-500 to-red-600 text-white text-xs font-bold flex items-center justify-center shadow-lg" data-testid="feedback-alert-badge">
                   {c.alert}
@@ -98,7 +98,7 @@ export const DashboardPanel = ({ onNavigate }) => {
 
       {/* My Tasks Widget */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-8">
-        <Card className="card-modern overflow-hidden" data-testid="my-tasks-widget">
+        <Card className="card-modern overflow-hidden cursor-pointer" data-testid="my-tasks-widget" onClick={() => onNavigate && onNavigate("calendar")}>
           <CardContent className="p-5 sm:p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-2">
@@ -149,7 +149,7 @@ export const DashboardPanel = ({ onNavigate }) => {
         </Card>
 
         {/* Go/No-Go Summary */}
-        <Card className="card-modern overflow-hidden" data-testid="dashboard-gonogo">
+        <Card className="card-modern overflow-hidden cursor-pointer" data-testid="dashboard-gonogo" onClick={() => onNavigate && onNavigate("gonogo")}>
           <CardContent className="p-5 sm:p-6">
             <h3 className="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-4 flex items-center gap-2">
               <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-green-400 to-green-500 flex items-center justify-center">
