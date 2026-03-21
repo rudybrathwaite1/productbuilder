@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect } from "react";
 import { LayoutDashboard, Eye, Users, AlertTriangle, GitMerge, Table2, Workflow, Sparkles, FlaskConical, ShieldCheck, MessageSquare, Milestone, FileDown, PanelLeftClose, PanelLeftOpen, BarChart3, Package, Settings, LogOut, ChevronLeft, ChevronUp, XCircle, CalendarDays, UserCog } from "lucide-react";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { useAuth } from "@/contexts/AuthContext";
 
 const productNavItems = [
@@ -59,7 +58,7 @@ export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle
   };
 
   return (
-    <aside className={`fixed left-0 top-0 h-full bg-[#0F172A] text-white flex flex-col border-r border-[#1E293B] transition-all duration-300
+    <aside className={`fixed left-0 top-0 h-full bg-[#0F172A] text-white flex flex-col border-r border-[#1E293B] transition-all duration-300 overflow-hidden
       ${collapsed ? "w-16" : "w-64"}
       ${mobileOpen ? "z-50 translate-x-0" : "-translate-x-full md:translate-x-0 z-50"}
     `} data-testid="sidebar">
@@ -139,8 +138,9 @@ export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle
       </div>
 
       {/* Nav items */}
-      <ScrollArea className="flex-1 py-2 [&_[data-radix-scroll-area-viewport]]:!overflow-y-scroll [&_[data-radix-scroll-area-scrollbar]]:!hidden">
-        <nav className={`flex flex-col gap-0.5 ${collapsed ? "px-2" : "px-3"}`} data-testid="sidebar-nav">
+      <div className="flex-1 py-2 overflow-y-auto" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+        <style>{`.sidebar-nav::-webkit-scrollbar { display: none; }`}</style>
+        <nav className={`flex flex-col gap-0.5 ${collapsed ? "px-2" : "px-3"} sidebar-nav`} data-testid="sidebar-nav">
           {/* Calendar - always visible */}
           {!selectedProduct && (
             <button onClick={() => onNavigate('calendar')} data-testid="nav-calendar" title={collapsed ? "My Calendar" : undefined}
@@ -175,7 +175,7 @@ export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle
             </div>
           )}
         </nav>
-      </ScrollArea>
+      </div>
 
       {/* User Profile with Drop-up Menu */}
       <div ref={menuRef} className={`relative border-t border-[#1E293B] ${collapsed ? "px-2 py-3" : "px-3 py-3"}`}>
