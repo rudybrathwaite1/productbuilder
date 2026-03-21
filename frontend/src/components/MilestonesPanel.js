@@ -319,7 +319,7 @@ export const MilestonesPanel = () => {
                       </div>
                       <div className="flex gap-2">
                         <Button size="sm" onClick={() => saveEdit(m.id)} className="h-7 bg-green-600 hover:bg-green-700 text-white text-xs" data-testid="milestone-edit-save"><Check className="w-3.5 h-3.5 mr-1" />Save</Button>
-                        <Button size="sm" variant="outline" onClick={() => setEditingId(null)} className="h-7 text-xs dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"><X className="w-3.5 h-3.5 mr-1" />Cancel</Button>
+                        <Button size="sm" variant="outline" onClick={() => setEditingId(null)} className="h-7 text-xs dark:bg-slate-800 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"><X className="w-3.5 h-3.5 mr-1" />Cancel</Button>
                       </div>
                     </div>
                   ) : (
@@ -393,7 +393,7 @@ export const MilestonesPanel = () => {
               </div>
               <div className="flex gap-2">
                 <Button onClick={addMilestone} disabled={!formData.title || !formData.target_start || !formData.target_end} className="bg-[#0F172A] hover:bg-slate-800 text-white dark:bg-[#00D4C8] dark:hover:bg-[#00B8AE] dark:text-slate-900" data-testid="milestone-submit-btn"><Plus className="w-4 h-4 mr-2" />Add Milestone</Button>
-                <Button variant="outline" onClick={() => setShowForm(false)} className="dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700">Cancel</Button>
+                <Button variant="outline" onClick={() => setShowForm(false)} className="dark:bg-slate-800 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700">Cancel</Button>
               </div>
             </div>
           </CardContent>

@@ -234,6 +234,30 @@ code {
     background-color: rgba(71, 85, 105, 0.8);
   }
   
+  /* Dark mode for date inputs */
+  .dark input[type="date"] {
+    color-scheme: dark;
+  }
+  .dark input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.7);
+  }
+  
+  /* Dark mode for Select components */
+  .dark [data-radix-select-viewport] {
+    background-color: rgb(30, 41, 59) !important;
+  }
+  .dark [data-radix-select-content] {
+    background-color: rgb(30, 41, 59) !important;
+    border-color: rgb(51, 65, 85) !important;
+  }
+  .dark [data-radix-select-item] {
+    color: rgb(226, 232, 240) !important;
+  }
+  .dark [data-radix-select-item]:hover,
+  .dark [data-radix-select-item][data-highlighted] {
+    background-color: rgb(51, 65, 85) !important;
+  }
+  
   /* Glass panel for dark mode */
   .glass-panel {
     @apply rounded-xl border transition-all duration-300;
