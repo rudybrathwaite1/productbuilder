@@ -95,46 +95,46 @@ export const GoNoGoPanel = () => {
   return (
     <div data-testid="gonogo-panel">
       <p className="text-xs font-semibold tracking-widest uppercase text-[#39D98A] mb-3">Decision</p>
-      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit']">Go / No-Go</h1>
-      <p className="text-base text-slate-500 mt-2">Stakeholder voting on launch readiness</p>
-      <Separator className="my-8 bg-slate-200" />
+      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-slate-100 font-['Outfit']">Go / No-Go</h1>
+      <p className="text-base text-slate-500 dark:text-slate-400 mt-2">Stakeholder voting on launch readiness</p>
+      <Separator className="my-8 bg-slate-200 dark:bg-slate-700" />
 
       {loading ? <div className="flex items-center justify-center py-20"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div> : (
         <>
           {/* Summary */}
-          <Card className="border border-slate-200 shadow-sm bg-white mb-8" data-testid="gonogo-summary">
+          <Card className="border border-slate-200 dark:border-slate-700 shadow-sm bg-white dark:bg-slate-800/60 mb-8" data-testid="gonogo-summary">
             <CardContent className="p-6">
               <div className="flex items-center gap-8 mb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-14 h-14 rounded-xl bg-green-50 flex items-center justify-center"><ThumbsUp className="w-7 h-7 text-green-500" /></div>
-                  <div><p className="text-3xl font-bold text-slate-900 font-['Outfit']">{goCount}</p><p className="text-xs text-slate-400">Go</p></div>
+                  <div className="w-14 h-14 rounded-xl bg-green-50 dark:bg-green-900/30 flex items-center justify-center"><ThumbsUp className="w-7 h-7 text-green-500" /></div>
+                  <div><p className="text-3xl font-bold text-slate-900 dark:text-slate-100 font-['Outfit']">{goCount}</p><p className="text-xs text-slate-400 dark:text-slate-500">Go</p></div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="w-14 h-14 rounded-xl bg-red-50 flex items-center justify-center"><ThumbsDown className="w-7 h-7 text-red-500" /></div>
-                  <div><p className="text-3xl font-bold text-slate-900 font-['Outfit']">{nogoCount}</p><p className="text-xs text-slate-400">No Go</p></div>
+                  <div className="w-14 h-14 rounded-xl bg-red-50 dark:bg-red-900/30 flex items-center justify-center"><ThumbsDown className="w-7 h-7 text-red-500" /></div>
+                  <div><p className="text-3xl font-bold text-slate-900 dark:text-slate-100 font-['Outfit']">{nogoCount}</p><p className="text-xs text-slate-400 dark:text-slate-500">No Go</p></div>
                 </div>
                 <div className="flex-1">
-                  <div className="flex items-center justify-between mb-1"><span className="text-xs font-medium text-slate-500">Approval</span><span className="text-xs font-bold text-slate-700">{goPercent}%</span></div>
-                  <div className="h-4 bg-slate-100 rounded-full overflow-hidden">
+                  <div className="flex items-center justify-between mb-1"><span className="text-xs font-medium text-slate-500 dark:text-slate-400">Approval</span><span className="text-xs font-bold text-slate-700 dark:text-slate-200">{goPercent}%</span></div>
+                  <div className="h-4 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
                     <div className={`h-full rounded-full transition-all duration-500 ${goPercent >= 50 ? "bg-green-500" : "bg-red-400"}`} style={{ width: `${goPercent || 0}%` }} />
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-1">{votes.length} of {stakeholders.length} stakeholders voted</p>
+                  <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">{votes.length} of {stakeholders.length} stakeholders voted</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
           {/* Vote form */}
-          <Card className="border border-slate-200 shadow-sm bg-white mb-8" data-testid="gonogo-form-card">
+          <Card className="border border-slate-200 dark:border-slate-700 shadow-sm bg-white dark:bg-slate-800/60 mb-8" data-testid="gonogo-form-card">
             <CardContent className="p-6">
-              <h3 className="text-lg font-semibold text-slate-800 font-['Outfit'] mb-5">Cast Your Vote</h3>
+              <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100 font-['Outfit'] mb-5">Cast Your Vote</h3>
               {stakeholders.length === 0 ? (
-                <p className="text-sm text-slate-400">Add stakeholders first in the Stakeholders section before voting.</p>
+                <p className="text-sm text-slate-400 dark:text-slate-500">Add stakeholders first in the Stakeholders section before voting.</p>
               ) : (
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="text-sm font-medium text-slate-700 mb-1.5 block">Stakeholder</label>
+                      <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 block">Stakeholder</label>
                       <Select value={selectedStakeholder} onValueChange={setSelectedStakeholder}>
                         <SelectTrigger data-testid="gonogo-stakeholder-select"><SelectValue placeholder="Select stakeholder" /></SelectTrigger>
                         <SelectContent>
@@ -145,14 +145,14 @@ export const GoNoGoPanel = () => {
                       </Select>
                     </div>
                     <div>
-                      <label className="text-sm font-medium text-slate-700 mb-1.5 block">Vote</label>
+                      <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 block">Vote</label>
                       <div className="flex gap-3">
                         <button onClick={() => setVote("Go")} data-testid="gonogo-vote-go"
-                          className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg border-2 text-sm font-semibold transition-all ${vote === "Go" ? "border-green-500 bg-green-50 text-green-700" : "border-slate-200 text-slate-400 hover:border-green-300"}`}>
+                          className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg border-2 text-sm font-semibold transition-all ${vote === "Go" ? "border-green-500 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400" : "border-slate-200 dark:border-slate-600 text-slate-400 dark:text-slate-500 hover:border-green-300 dark:hover:border-green-600"}`}>
                           <ThumbsUp className="w-4 h-4" /> Go
                         </button>
                         <button onClick={() => setVote("No Go")} data-testid="gonogo-vote-nogo"
-                          className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg border-2 text-sm font-semibold transition-all ${vote === "No Go" ? "border-red-500 bg-red-50 text-red-700" : "border-slate-200 text-slate-400 hover:border-red-300"}`}>
+                          className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg border-2 text-sm font-semibold transition-all ${vote === "No Go" ? "border-red-500 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400" : "border-slate-200 dark:border-slate-600 text-slate-400 dark:text-slate-500 hover:border-red-300 dark:hover:border-red-600"}`}>
                           <ThumbsDown className="w-4 h-4" /> No Go
                         </button>
                       </div>
@@ -170,23 +170,23 @@ export const GoNoGoPanel = () => {
           {/* Vote cards */}
           <div className="flex flex-col gap-3" data-testid="gonogo-votes-list">
             {votes.map((v) => (
-              <Card key={v.id} className={`border shadow-sm bg-white border-l-4 ${v.vote === "Go" ? "border-l-green-500" : "border-l-red-500"}`} data-testid={`gonogo-vote-${v.id}`}>
+              <Card key={v.id} className={`border shadow-sm bg-white dark:bg-slate-800/60 border-l-4 ${v.vote === "Go" ? "border-l-green-500" : "border-l-red-500"} dark:border-slate-700`} data-testid={`gonogo-vote-${v.id}`}>
                 <CardContent className="p-5">
                   {editingId === v.id ? (
                     <div className="space-y-3" data-testid={`gonogo-edit-form-${v.id}`}>
                       <div className="flex items-center justify-between">
-                        <p className="text-sm font-semibold text-slate-800">Editing: {v.stakeholder_name}</p>
-                        <button onClick={cancelEdit} className="text-slate-400 hover:text-slate-600 transition-colors" data-testid="gonogo-edit-cancel">
+                        <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">Editing: {v.stakeholder_name}</p>
+                        <button onClick={cancelEdit} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors" data-testid="gonogo-edit-cancel">
                           <X className="w-4 h-4" />
                         </button>
                       </div>
                       <div className="flex gap-3">
                         <button onClick={() => setEditVote("Go")} data-testid="gonogo-edit-vote-go"
-                          className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg border-2 text-sm font-semibold transition-all ${editVote === "Go" ? "border-green-500 bg-green-50 text-green-700" : "border-slate-200 text-slate-400 hover:border-green-300"}`}>
+                          className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg border-2 text-sm font-semibold transition-all ${editVote === "Go" ? "border-green-500 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400" : "border-slate-200 dark:border-slate-600 text-slate-400 dark:text-slate-500 hover:border-green-300 dark:hover:border-green-600"}`}>
                           <ThumbsUp className="w-4 h-4" /> Go
                         </button>
                         <button onClick={() => setEditVote("No Go")} data-testid="gonogo-edit-vote-nogo"
-                          className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg border-2 text-sm font-semibold transition-all ${editVote === "No Go" ? "border-red-500 bg-red-50 text-red-700" : "border-slate-200 text-slate-400 hover:border-red-300"}`}>
+                          className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg border-2 text-sm font-semibold transition-all ${editVote === "No Go" ? "border-red-500 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400" : "border-slate-200 dark:border-slate-600 text-slate-400 dark:text-slate-500 hover:border-red-300 dark:hover:border-red-600"}`}>
                           <ThumbsDown className="w-4 h-4" /> No Go
                         </button>
                       </div>
@@ -201,22 +201,22 @@ export const GoNoGoPanel = () => {
                   ) : (
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-3">
-                        <div className={`w-9 h-9 rounded-full flex items-center justify-center ${v.vote === "Go" ? "bg-green-50" : "bg-red-50"}`}>
-                          {v.vote === "Go" ? <ThumbsUp className="w-4 h-4 text-green-600" /> : <ThumbsDown className="w-4 h-4 text-red-600" />}
+                        <div className={`w-9 h-9 rounded-full flex items-center justify-center ${v.vote === "Go" ? "bg-green-50 dark:bg-green-900/30" : "bg-red-50 dark:bg-red-900/30"}`}>
+                          {v.vote === "Go" ? <ThumbsUp className="w-4 h-4 text-green-600 dark:text-green-400" /> : <ThumbsDown className="w-4 h-4 text-red-600 dark:text-red-400" />}
                         </div>
                         <div>
-                          <p className="text-sm font-semibold text-slate-800">{v.stakeholder_name}</p>
-                          {v.comment && <p className="text-xs text-slate-500 mt-0.5">{v.comment}</p>}
+                          <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{v.stakeholder_name}</p>
+                          {v.comment && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{v.comment}</p>}
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <button onClick={() => startEdit(v)} className="p-1.5 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all" data-testid={`gonogo-edit-btn-${v.id}`}>
+                        <button onClick={() => startEdit(v)} className="p-1.5 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all" data-testid={`gonogo-edit-btn-${v.id}`}>
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
-                        <button onClick={() => deleteVote(v.id)} className="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all" data-testid={`gonogo-delete-btn-${v.id}`}>
+                        <button onClick={() => deleteVote(v.id)} className="p-1.5 rounded-md text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition-all" data-testid={`gonogo-delete-btn-${v.id}`}>
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
-                        <Badge className={`${v.vote === "Go" ? "bg-green-50 text-green-700 border-green-200" : "bg-red-50 text-red-700 border-red-200"} border font-semibold`}>{v.vote}</Badge>
+                        <Badge className={`${v.vote === "Go" ? "bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800" : "bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 border-red-200 dark:border-red-800"} border font-semibold`}>{v.vote}</Badge>
                       </div>
                     </div>
                   )}

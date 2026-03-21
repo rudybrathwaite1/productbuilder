@@ -89,6 +89,7 @@ Multi-product management application (PLM tool) for University of St. Augustine 
 - [x] Dark mode CSS variables for Shadcn popover/select/accent components
 - [x] Dark mode fix for MappingTable.js dropdowns (native select + Radix Select)
 - [x] Dark mode fix for MappingTable.js "New Section" card
+- [x] Dark mode fix for Go/No-Go panel (summary card, vote form, vote cards, dropdown)
 
 ## API Endpoints
 ### Auth
