@@ -139,7 +139,7 @@ export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle
       </div>
 
       {/* Nav items */}
-      <ScrollArea className="flex-1 py-2">
+      <ScrollArea className="flex-1 py-2 [&_[data-radix-scroll-area-viewport]]:!overflow-y-scroll [&_[data-radix-scroll-area-scrollbar]]:!hidden">
         <nav className={`flex flex-col gap-0.5 ${collapsed ? "px-2" : "px-3"}`} data-testid="sidebar-nav">
           {/* Calendar - always visible */}
           {!selectedProduct && (
