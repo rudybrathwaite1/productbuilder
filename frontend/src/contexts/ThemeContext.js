@@ -30,8 +30,10 @@ export const ThemeProvider = ({ children }) => {
 
   const toggleTheme = () => setIsDark(prev => !prev);
 
+  const setDark = (value) => setIsDark(value);
+
   return (
-    <ThemeContext.Provider value={{ isDark, toggleTheme }}>
+    <ThemeContext.Provider value={{ isDark, toggleTheme, setDark }}>
       {children}
     </ThemeContext.Provider>
   );

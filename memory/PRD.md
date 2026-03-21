@@ -91,6 +91,7 @@ Multi-product management application (PLM tool) for University of St. Augustine 
 - [x] Dark mode fix for MappingTable.js "New Section" card
 - [x] Dark mode fix for Go/No-Go panel (summary card, vote form, vote cards, dropdown)
 - [x] Fixed Switch/toggle component — clear ON (teal) vs OFF (grey) states in dark mode
+- [x] Theme preference persistence — dark/light mode restored from backend on login
 
 ## API Endpoints
 ### Auth

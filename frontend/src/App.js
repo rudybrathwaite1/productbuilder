@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "@/App.css";
+import axios from "axios";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
-import { ThemeProvider } from "@/contexts/ThemeContext";
+import { ThemeProvider, useTheme } from "@/contexts/ThemeContext";
 import { Sidebar } from "@/components/Sidebar";
 import { DashboardPanel } from "@/components/DashboardPanel";
 import { MilestonesPanel } from "@/components/MilestonesPanel";
@@ -107,11 +108,33 @@ const LoginPage = () => {
 };
 
 function MainApp() {
-  const { user, loading, selectedProduct, selectProduct, isAdmin } = useAuth();
+  const { user, loading, token, selectedProduct, selectProduct, isAdmin } = useAuth();
+  const { setDark } = useTheme();
   const [activePanel, setActivePanel] = useState("myproducts");
   const [showExportModal, setShowExportModal] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Load user's theme preference from backend after login
+  useEffect(() => {
+    if (!user || !token) return;
+    const loadThemePreference = async () => {
+      try {
+        const res = await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/auth/preferences`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const theme = res.data?.theme;
+        if (theme === 'dark') setDark(true);
+        else if (theme === 'light') setDark(false);
+        else if (theme === 'system') {
+          setDark(window.matchMedia('(prefers-color-scheme: dark)').matches);
+        }
+      } catch (err) {
+        // Preferences not set yet, keep current theme
+      }
+    };
+    loadThemePreference();
+  }, [user, token, setDark]);
 
   if (loading) {
     return (
