@@ -112,7 +112,7 @@ function MainApp() {
   const { setDark } = useTheme();
   const [activePanel, setActivePanel] = useState("myproducts");
   const [showExportModal, setShowExportModal] = useState(false);
-  const [collapsed, setCollapsed] = useState(true);
+  const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Load user's theme preference from backend after login
