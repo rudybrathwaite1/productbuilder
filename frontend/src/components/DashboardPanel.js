@@ -38,7 +38,7 @@ export const DashboardPanel = ({ onNavigate }) => {
     { label: "Completed", value: `${data.milestones.completed}/${data.milestones.total}`, sub: "milestones", icon: Milestone, color: "#3B82F6", bg: "bg-blue-50 dark:bg-blue-900/30", panel: "milestones" },
     { label: "In Progress", value: data.milestones.in_progress, sub: "milestones", icon: Milestone, color: "#22C55E", bg: "bg-green-50 dark:bg-green-900/30", panel: "milestones" },
     { label: "Delayed/At Risk", value: data.milestones.delayed, sub: "milestones", icon: Milestone, color: "#EF4444", bg: "bg-red-50 dark:bg-red-900/30", panel: "milestones" },
-    { label: "Feedback", value: data.feedback.total, sub: data.feedback.needs_response > 0 ? `${data.feedback.needs_response} needs response` : null, icon: MessageSquare, color: "#64748B", bg: "bg-slate-100 dark:bg-slate-800", alert: data.feedback.needs_response > 0 ? data.feedback.needs_response : 0, panel: "feedback" },
+    { label: "Communications", value: data.feedback.total, sub: data.feedback.needs_response > 0 ? `${data.feedback.needs_response} needs response` : null, icon: MessageSquare, color: "#64748B", bg: "bg-slate-100 dark:bg-slate-800", alert: data.feedback.needs_response > 0 ? data.feedback.needs_response : 0, panel: "feedback" },
   ];
 
   const goPercent = data.gonogo.total > 0 ? Math.round((data.gonogo.go / data.gonogo.total) * 100) : 0;
