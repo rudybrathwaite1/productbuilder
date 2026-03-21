@@ -15,4 +15,5 @@ class Notification(BaseModel):
     product_name: str = ""
     link_panel: str = ""  # e.g. "tobe-enhancements", "uat", "calendar"
     is_read: bool = False
+    metadata: dict = Field(default_factory=dict)
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())

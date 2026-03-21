@@ -4,6 +4,7 @@ import { formatDistanceToNow, parseISO } from "date-fns";
 import axios from "axios";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useNotificationWS } from "@/hooks/useNotificationWS";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -20,7 +21,7 @@ const typeColors = {
 };
 
 export const AppHeader = ({ onMobileMenuToggle, mobileMenuOpen }) => {
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const [showDropdown, setShowDropdown] = useState(false);
   const [notifications, setNotifications] = useState([]);
@@ -44,12 +45,28 @@ export const AppHeader = ({ onMobileMenuToggle, mobileMenuOpen }) => {
     setLoading(false);
   }, []);
 
-  // Poll unread count every 30s + check deadlines on mount
+  // WebSocket: real-time unread count updates
+  const handleWSMessage = useCallback((data) => {
+    if (data.type === "unread_count") {
+      setUnreadCount(data.count);
+      // If dropdown is open, refresh notifications to show the new one
+      if (data.latest) {
+        setNotifications((prev) => {
+          const exists = prev.some((n) => n.id === data.latest.id);
+          if (exists) return prev;
+          return [{ ...data.latest, is_read: false }, ...prev].slice(0, 50);
+        });
+      }
+    }
+  }, []);
+
+  useNotificationWS(token, handleWSMessage);
+
+  // Check deadlines on mount + fallback poll every 60s
   useEffect(() => {
     fetchUnreadCount();
-    // Check for approaching deadlines on mount
     axios.post(`${API}/notifications/check-deadlines`).catch(() => {});
-    const interval = setInterval(fetchUnreadCount, 30000);
+    const interval = setInterval(fetchUnreadCount, 60000);
     return () => clearInterval(interval);
   }, [fetchUnreadCount]);
 

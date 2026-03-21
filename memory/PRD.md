@@ -97,6 +97,15 @@ Multi-product management application (PLM tool) for University of St. Augustine 
 - [x] Comprehensive dark mode audit — all panels consistent (Requirements, UAT, Overview, As-Is, To-Be, Dashboard, Quad Chart, Pagination)
 - [x] User data persistence hardened — last-admin protection, cascade cleanup, duplicate handling, logging
 
+### Phase 8 - Real-time Deadline Notifications (Completed - March 21, 2026)
+- [x] WebSocket connection manager (core/ws_manager.py) for per-user real-time messaging
+- [x] WebSocket endpoint (/api/ws/notifications) with JWT auth via query param
+- [x] Background deadline scanner (every 15 min) scanning milestones, requirements, and UAT items
+- [x] 7-day, 3-day, and 1-day deadline threshold reminders with dedup
+- [x] Notifications sent to assigned users + product admins/managers
+- [x] Real-time bell badge count updates via WebSocket (no polling required)
+- [x] Frontend useNotificationWS hook with auto-reconnect and ping/pong keepalive
+
 ## API Endpoints
 ### Auth
 - POST /api/auth/login, GET /api/auth/me

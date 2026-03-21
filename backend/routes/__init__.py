@@ -18,6 +18,7 @@ from .exports import router as exports_router
 from .cloudinary import router as cloudinary_router
 from .process_flow import router as process_flow_router
 from .quadchart import router as quadchart_router
+from .ws import router as ws_router
 
 api_router = APIRouter(prefix="/api")
 
@@ -39,6 +40,7 @@ api_router.include_router(exports_router, tags=["exports"])
 api_router.include_router(cloudinary_router, tags=["cloudinary"])
 api_router.include_router(process_flow_router, tags=["process-flow"])
 api_router.include_router(quadchart_router, tags=["quadchart"])
+api_router.include_router(ws_router, tags=["websocket"])
 
 
 @api_router.get("/")

@@ -7,6 +7,7 @@ Models are in /models, core config in /core, services in /services.
 """
 import os
 import logging
+import asyncio
 from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
@@ -17,6 +18,7 @@ from starlette.middleware.gzip import GZipMiddleware
 from core.database import db, client
 from core.config import UPLOADS_DIR
 from core.auth import hash_password
+from core.deadline_scanner import deadline_scanner_loop
 import core.cloudinary_config  # noqa: F401 - Initialize cloudinary
 
 # Import models for type hints
@@ -106,6 +108,9 @@ async def startup_tasks():
     )
     
     logging.info("Startup tasks completed")
+
+    # Start background deadline scanner
+    asyncio.create_task(deadline_scanner_loop())
 
 
 @app.on_event("shutdown")
