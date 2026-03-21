@@ -141,7 +141,7 @@ const FeedbackCard = ({ item, stakeholders, onRefresh }) => {
             <div className="flex items-start justify-between gap-4 mb-3">
               <div className="flex items-center gap-3 flex-wrap">
                 <span className="text-base font-semibold text-slate-800 dark:text-slate-100 font-['Outfit']">{item.stakeholder_name}</span>
-                <Badge className="bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-400 border-teal-200 dark:border-teal-800 border text-xs">Stakeholder</Badge>
+                <Badge className="bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-400 border-teal-200 dark:border-teal-800 border text-xs">{item.role && item.role !== "Stakeholder" ? item.role : (stakeholders.find(s => s.name === item.stakeholder_name)?.position || "Stakeholder")}</Badge>
                 <Badge className={`${catColor.bg} ${catColor.text} ${catColor.border} border text-xs`}>{item.category}</Badge>
               </div>
               <div className="flex items-center gap-2">
@@ -239,6 +239,7 @@ export const StakeholderFeedbackPanel = () => {
   const [submitting, setSubmitting] = useState(false);
   const [stakeholders, setStakeholders] = useState([]);
   const [showTicketModal, setShowTicketModal] = useState(false);
+  const [filterCategory, setFilterCategory] = useState(null);
 
   const fetchFeedback = useCallback(async () => {
     try {
@@ -288,9 +289,18 @@ export const StakeholderFeedbackPanel = () => {
             </div>
             <Separator orientation="vertical" className="h-5 dark:bg-slate-700" />
             <div className="flex items-center gap-2 flex-wrap">
+              {filterCategory && (
+                <button onClick={() => setFilterCategory(null)} className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 underline mr-1" data-testid="clear-filter">Clear filter</button>
+              )}
               {Object.entries(summary.breakdown).map(([cat, count]) => {
-                const colors = categoryColors[cat] || categoryColors.Enhancement;
-                return (<Badge key={cat} className={`${colors.bg} ${colors.text} ${colors.border} border hover:${colors.bg}`}>{cat}: {count}</Badge>);
+                const colors = categoryColors[cat] || categoryColors.Concern;
+                const isActive = filterCategory === cat;
+                return (
+                  <Badge key={cat} onClick={() => setFilterCategory(isActive ? null : cat)} data-testid={`filter-${cat.toLowerCase()}`}
+                    className={`cursor-pointer transition-all ${colors.bg} ${colors.text} ${colors.border} border ${isActive ? "ring-2 ring-offset-1 ring-offset-transparent ring-current scale-105" : "opacity-80 hover:opacity-100"}`}>
+                    {cat}: {count}
+                  </Badge>
+                );
               })}
             </div>
           </CardContent>
@@ -346,7 +356,7 @@ export const StakeholderFeedbackPanel = () => {
       </Card>
 
       <div className="flex flex-col gap-4" data-testid="feedback-cards-list">
-        {feedbackItems.map((item) => (
+        {(filterCategory ? feedbackItems.filter(item => item.category === filterCategory) : feedbackItems).map((item) => (
           <FeedbackCard key={item.id} item={item} stakeholders={stakeholders} onRefresh={fetchFeedback} />
         ))}
       </div>
