@@ -86,6 +86,9 @@ Multi-product management application (PLM tool) for University of St. Augustine 
 - [x] Theme preferences (light/dark/system) with persistence
 - [x] Notification preferences (in-app, email, compact view)
 - [x] ThemeContext for global theme state management
+- [x] Dark mode CSS variables for Shadcn popover/select/accent components
+- [x] Dark mode fix for MappingTable.js dropdowns (native select + Radix Select)
+- [x] Dark mode fix for MappingTable.js "New Section" card
 
 ## API Endpoints
 ### Auth

@@ -21,8 +21,8 @@ const PROGRAM_TABS = {
 const PROGRAMS = Object.keys(PROGRAM_TABS);
 
 const statusStyles = {
-  Current: { bg: "bg-slate-100", text: "text-slate-600", border: "border-slate-200" },
-  "New Enhancement": { bg: "bg-blue-50", text: "text-blue-700", border: "border-blue-200" },
+  Current: { bg: "bg-slate-100 dark:bg-slate-700", text: "text-slate-600 dark:text-slate-300", border: "border-slate-200 dark:border-slate-600" },
+  "New Enhancement": { bg: "bg-blue-100 dark:bg-blue-900/40", text: "text-blue-700 dark:text-blue-300", border: "border-blue-200 dark:border-blue-700" },
 };
 
 export const MappingTable = ({
@@ -268,17 +268,17 @@ export const MappingTable = ({
   return (
     <div data-testid={panelTestId}>
       <p className={`text-xs font-semibold tracking-widest uppercase ${subtitleColor} mb-3`}>{subtitleLabel}</p>
-      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit']">{title}</h1>
-      <p className="text-base text-slate-500 mt-2">{description}</p>
+      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-slate-100 font-['Outfit']">{title}</h1>
+      <p className="text-base text-slate-500 dark:text-slate-400 mt-2">{description}</p>
 
-      <Separator className="my-8 bg-slate-200" />
+      <Separator className="my-8 bg-slate-200 dark:bg-slate-700" />
 
       {/* Program selector */}
       {showProgramFilter && (
         <div className="flex items-center gap-2 mb-5" data-testid={`${p}program-selector`}>
           {PROGRAMS.map((prog) => (
             <button key={prog} onClick={() => { setActiveProgram(prog); setActiveSection(null); setStatusFilter(""); }} data-testid={`${p}program-${prog}`}
-              className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 ${activeProgram === prog ? "bg-[#0F172A] text-white shadow-md" : "bg-white text-slate-500 border border-slate-200 hover:border-slate-300 hover:text-slate-700"}`}>
+              className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 ${activeProgram === prog ? "bg-[#0F172A] dark:bg-slate-200 text-white dark:text-slate-900 shadow-md" : "bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 hover:text-slate-700 dark:hover:text-slate-200"}`}>
               {prog}
             </button>
           ))}
@@ -290,18 +290,18 @@ export const MappingTable = ({
         <div className="flex items-center gap-2 mb-4 flex-wrap" data-testid={`${p}tabs`}>
           {tabs.map((tab) => (
             <button key={tab} onClick={() => { setActiveTab(tab); setActiveSection(null); }} data-testid={`${p}tab-${tab}`}
-              className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${activeTab === tab ? "bg-[#0F172A] text-white shadow-sm" : "bg-white text-slate-500 border border-slate-200 hover:border-slate-300 hover:text-slate-700"}`}>
+              className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${activeTab === tab ? "bg-[#0F172A] dark:bg-slate-200 text-white dark:text-slate-900 shadow-sm" : "bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 hover:text-slate-700 dark:hover:text-slate-200"}`}>
               {tab}
             </button>
           ))}
           <div className="ml-auto flex items-center gap-2">
             {showEnhancementStatus ? (
               <>
-                <Badge className="bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-100">{currentCount} Current</Badge>
-                <Badge className="bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-50"><Sparkles className="w-3 h-3 mr-1" />{enhancementCount} New</Badge>
+                <Badge className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">{currentCount} Current</Badge>
+                <Badge className="bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800 hover:bg-blue-50 dark:hover:bg-blue-900/40"><Sparkles className="w-3 h-3 mr-1" />{enhancementCount} New</Badge>
               </>
             ) : (
-              <Badge className="bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-100">{rows.length} fields</Badge>
+              <Badge className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">{rows.length} fields</Badge>
             )}
           </div>
         </div>
@@ -313,18 +313,18 @@ export const MappingTable = ({
           <div className="flex items-center gap-2">
             {showEnhancementStatus ? (
               <>
-                <Badge className="bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-100">{currentCount} Current</Badge>
-                <Badge className="bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-50"><Sparkles className="w-3 h-3 mr-1" />{enhancementCount} New</Badge>
+                <Badge className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">{currentCount} Current</Badge>
+                <Badge className="bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800 hover:bg-blue-50 dark:hover:bg-blue-900/40"><Sparkles className="w-3 h-3 mr-1" />{enhancementCount} New</Badge>
               </>
             ) : (
-              <Badge className="bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-100">{rows.length} fields</Badge>
+              <Badge className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">{rows.length} fields</Badge>
             )}
           </div>
           <Button
             variant="outline"
             size="sm"
             onClick={() => setShowColumnManager(!showColumnManager)}
-            className="text-xs"
+            className="text-xs dark:bg-slate-800 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
           >
             <Columns className="w-3.5 h-3.5 mr-1.5" />
             Manage Columns
@@ -334,41 +334,41 @@ export const MappingTable = ({
 
       {/* Column Manager */}
       {showColumnManager && (
-        <Card className="border border-blue-200 bg-blue-50/50 mb-6">
+        <Card className="border border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-900/20 mb-6">
           <CardContent className="p-4">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-semibold text-slate-700">Column Manager</h3>
-              <button onClick={() => setShowColumnManager(false)} className="p-1 rounded hover:bg-slate-200 text-slate-400">
+              <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200">Column Manager</h3>
+              <button onClick={() => setShowColumnManager(false)} className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400">
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="space-y-2 mb-4">
               {columns.map((col) => (
-                <div key={col.id} className="flex items-center gap-2 bg-white p-2 rounded-lg border border-slate-200">
-                  <GripVertical className="w-4 h-4 text-slate-300" />
+                <div key={col.id} className="flex items-center gap-2 bg-white dark:bg-slate-800 p-2 rounded-lg border border-slate-200 dark:border-slate-700">
+                  <GripVertical className="w-4 h-4 text-slate-300 dark:text-slate-600" />
                   {editingColumnId === col.id ? (
                     <>
                       <Input
                         value={editColumnName}
                         onChange={(e) => setEditColumnName(e.target.value)}
-                        className="h-7 text-xs flex-1"
+                        className="h-7 text-xs flex-1 dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
                         autoFocus
                         onKeyDown={(e) => { if (e.key === "Enter") updateColumnName(col.id); if (e.key === "Escape") setEditingColumnId(null); }}
                       />
-                      <button onClick={() => updateColumnName(col.id)} className="p-1 rounded hover:bg-green-100 text-green-600">
+                      <button onClick={() => updateColumnName(col.id)} className="p-1 rounded hover:bg-green-100 dark:hover:bg-green-900/30 text-green-600 dark:text-green-400">
                         <Check className="w-3.5 h-3.5" />
                       </button>
-                      <button onClick={() => setEditingColumnId(null)} className="p-1 rounded hover:bg-slate-200 text-slate-400">
+                      <button onClick={() => setEditingColumnId(null)} className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400">
                         <X className="w-3.5 h-3.5" />
                       </button>
                     </>
                   ) : (
                     <>
-                      <span className="text-sm text-slate-700 flex-1">{col.name}</span>
-                      <span className="text-[10px] text-slate-400 font-mono">{col.key}</span>
+                      <span className="text-sm text-slate-700 dark:text-slate-200 flex-1">{col.name}</span>
+                      <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">{col.key}</span>
                       <button
                         onClick={() => { setEditingColumnId(col.id); setEditColumnName(col.name); }}
-                        className="p-1 rounded hover:bg-slate-100 text-slate-400 hover:text-slate-600"
+                        className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
                         title="Rename"
                       >
                         <Pencil className="w-3 h-3" />
@@ -376,7 +376,7 @@ export const MappingTable = ({
                       {col.deletable !== false && (
                         <button
                           onClick={() => deleteColumn(col.id)}
-                          className="p-1 rounded hover:bg-red-50 text-slate-400 hover:text-red-500"
+                          className="p-1 rounded hover:bg-red-50 dark:hover:bg-red-900/30 text-slate-400 hover:text-red-500 dark:hover:text-red-400"
                           title="Delete"
                         >
                           <Trash2 className="w-3 h-3" />
@@ -408,7 +408,7 @@ export const MappingTable = ({
         <div className="flex items-center gap-3 mb-6" data-testid={`${p}section-filters`}>
           <span className="text-xs font-medium text-slate-500">Filter by section:</span>
           <select value={activeSection || ""} onChange={(e) => setActiveSection(e.target.value || null)}
-            className={`h-8 px-3 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 ${filterRingClass} cursor-pointer appearance-auto`}
+            className={`h-8 px-3 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 ${filterRingClass} cursor-pointer appearance-auto`}
             data-testid={`${p}section-filter-select`}>
             <option value="">All Sections ({sectionNames.length})</option>
             {sectionNames.map((name) => <option key={name} value={name}>{name}</option>)}
@@ -421,7 +421,7 @@ export const MappingTable = ({
               <span className="text-xs font-medium text-slate-400 ml-4">|</span>
               <span className="text-xs font-medium text-slate-500">Status:</span>
               <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}
-                className={`h-8 px-3 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 ${filterRingClass} cursor-pointer appearance-auto`}
+                className={`h-8 px-3 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 ${filterRingClass} cursor-pointer appearance-auto`}
                 data-testid={`${p}status-filter-select`}>
                 <option value="">All Statuses</option>
                 <option value="Current">Current</option>
@@ -442,40 +442,40 @@ export const MappingTable = ({
           {Object.entries(sections).map(([sectionName, sectionRows]) => {
             const secEnhancements = showEnhancementStatus ? sectionRows.filter((r) => r.enhancement_status === "New Enhancement").length : 0;
             return (
-              <Card key={sectionName} className="border border-slate-200 shadow-sm bg-white mb-4" data-testid={`${p}section-${sectionName}`}>
+              <Card key={sectionName} className="card-modern mb-4" data-testid={`${p}section-${sectionName}`}>
                 <CardContent className="p-0">
-                  <div className="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center gap-2">
+                  <div className="px-5 py-3 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700 flex items-center gap-2">
                     {editingSection === sectionName ? (
                       <div className="flex items-center gap-2">
-                        <Input value={editSectionValue} onChange={(e) => setEditSectionValue(e.target.value)} className="h-7 text-xs font-semibold w-48" autoFocus data-testid={`${p}edit-section-input-${sectionName}`}
+                        <Input value={editSectionValue} onChange={(e) => setEditSectionValue(e.target.value)} className="h-7 text-xs font-semibold w-48 dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100" autoFocus data-testid={`${p}edit-section-input-${sectionName}`}
                           onKeyDown={(e) => { if (e.key === "Enter") renameSection(sectionName, editSectionValue); if (e.key === "Escape") setEditingSection(null); }} />
-                        <button onClick={() => renameSection(sectionName, editSectionValue)} className="p-1 rounded hover:bg-green-100 text-green-600 transition-colors" data-testid={`${p}save-section-name-${sectionName}`}><Check className="w-3.5 h-3.5" /></button>
-                        <button onClick={() => setEditingSection(null)} className="p-1 rounded hover:bg-slate-200 text-slate-400 transition-colors"><X className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => renameSection(sectionName, editSectionValue)} className="p-1 rounded hover:bg-green-100 dark:hover:bg-green-900/30 text-green-600 dark:text-green-400 transition-colors" data-testid={`${p}save-section-name-${sectionName}`}><Check className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => setEditingSection(null)} className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 transition-colors"><X className="w-3.5 h-3.5" /></button>
                       </div>
                     ) : (
                       <div className="flex items-center gap-2 group/header">
-                        <Badge variant="secondary" className="bg-slate-200 text-slate-700 font-semibold">{sectionName}</Badge>
+                        <Badge variant="secondary" className="bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold">{sectionName}</Badge>
                         <button onClick={() => { setEditingSection(sectionName); setEditSectionValue(sectionName); }}
-                          className="p-1 rounded hover:bg-slate-200 text-slate-400 hover:text-slate-600 transition-colors opacity-0 group-hover/header:opacity-100" title="Rename section" data-testid={`${p}rename-section-${sectionName}`}>
+                          className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors opacity-0 group-hover/header:opacity-100" title="Rename section" data-testid={`${p}rename-section-${sectionName}`}>
                           <Pencil className="w-3 h-3" />
                         </button>
                       </div>
                     )}
-                    <span className="text-xs text-slate-400">{sectionRows.length} fields</span>
+                    <span className="text-xs text-slate-400 dark:text-slate-500">{sectionRows.length} fields</span>
                     {showEnhancementStatus && secEnhancements > 0 && (
-                      <Badge className="bg-blue-50 text-blue-600 border border-blue-200 text-[10px] hover:bg-blue-50">{secEnhancements} enhancement{secEnhancements > 1 ? "s" : ""}</Badge>
+                      <Badge className="bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800 text-[10px] hover:bg-blue-50 dark:hover:bg-blue-900/40">{secEnhancements} enhancement{secEnhancements > 1 ? "s" : ""}</Badge>
                     )}
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="border-b border-slate-100">
+                        <tr className="border-b border-slate-100 dark:border-slate-700">
                           {columns.map((col) => (
-                            <th key={col.id} className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                            <th key={col.id} className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                               {col.name}
                             </th>
                           ))}
-                          {showEnhancementStatus && <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[145px]">Status</th>}
+                          {showEnhancementStatus && <th className="text-left px-3 py-2.5 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-[145px]">Status</th>}
                           <th className="px-2 py-2.5 w-[70px]"></th>
                         </tr>
                       </thead>
@@ -483,13 +483,13 @@ export const MappingTable = ({
                         {sectionRows.map((row) => {
                           const st = statusStyles[row.enhancement_status] || statusStyles.Current;
                           return (
-                            <tr key={row.id} className={`border-b border-slate-200 hover:bg-slate-50/50 transition-colors group ${showEnhancementStatus && row.enhancement_status === "New Enhancement" ? "bg-blue-50/30" : ""}`} data-testid={`${p}row-${row.id}`}>
+                            <tr key={row.id} className={`border-b border-slate-200 dark:border-slate-700 hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors group ${showEnhancementStatus && row.enhancement_status === "New Enhancement" ? "bg-blue-50/30 dark:bg-blue-900/20" : ""}`} data-testid={`${p}row-${row.id}`}>
                               {columns.map((col) => (
                                 <td key={col.id} className="px-2 py-1.5">
                                   <Input 
                                     value={getCellValue(row, col)} 
                                     onChange={(e) => handleDynamicCellChange(row.id, col, e.target.value)} 
-                                    className="h-8 text-xs border-transparent bg-transparent hover:border-slate-200 focus:border-slate-300 focus:bg-white" 
+                                    className="h-8 text-xs border-transparent bg-transparent hover:border-slate-200 dark:hover:border-slate-600 focus:border-slate-300 dark:focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800 dark:text-slate-200" 
                                   />
                                 </td>
                               ))}
@@ -497,19 +497,19 @@ export const MappingTable = ({
                                 <td className="px-2 py-1.5">
                                   <Select value={row.enhancement_status} onValueChange={(val) => handleCellChange(row.id, "enhancement_status", val)}>
                                     <SelectTrigger className={`h-8 text-xs border ${st.border} ${st.bg} ${st.text} font-semibold w-[145px]`} data-testid={`${p}status-${row.id}`}><SelectValue /></SelectTrigger>
-                                    <SelectContent>
-                                      <SelectItem value="Current">Current</SelectItem>
-                                      <SelectItem value="New Enhancement">New Enhancement</SelectItem>
+                                    <SelectContent className="dark:bg-slate-800 dark:border-slate-700">
+                                      <SelectItem value="Current" className="dark:text-slate-100 dark:hover:bg-slate-700">Current</SelectItem>
+                                      <SelectItem value="New Enhancement" className="dark:text-slate-100 dark:hover:bg-slate-700">New Enhancement</SelectItem>
                                     </SelectContent>
                                   </Select>
                                 </td>
                               )}
                               <td className="px-2 py-1.5">
                                 <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                  <button onClick={() => saveRow(row)} disabled={saving[row.id]} className="p-1.5 rounded hover:bg-slate-100 text-slate-400 hover:text-green-600 transition-colors" title="Save" data-testid={`${p}save-${row.id}`}>
+                                  <button onClick={() => saveRow(row)} disabled={saving[row.id]} className="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 hover:text-green-600 dark:hover:text-green-400 transition-colors" title="Save" data-testid={`${p}save-${row.id}`}>
                                     {saving[row.id] ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : savedRows[row.id] ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Save className="w-3.5 h-3.5" />}
                                   </button>
-                                  <button onClick={() => deleteRow(row.id)} className="p-1.5 rounded hover:bg-red-50 text-slate-400 hover:text-red-500 transition-colors" title="Delete" data-testid={`${p}delete-${row.id}`}><Trash2 className="w-3.5 h-3.5" /></button>
+                                  <button onClick={() => deleteRow(row.id)} className="p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-900/30 text-slate-400 hover:text-red-500 dark:hover:text-red-400 transition-colors" title="Delete" data-testid={`${p}delete-${row.id}`}><Trash2 className="w-3.5 h-3.5" /></button>
                                 </div>
                               </td>
                             </tr>
@@ -518,8 +518,8 @@ export const MappingTable = ({
                       </tbody>
                     </table>
                   </div>
-                  <div className="px-5 py-2.5 border-t border-slate-100">
-                    <button onClick={() => addRowToSection(sectionName)} className={`flex items-center gap-1.5 text-xs font-medium text-slate-400 ${addRowHoverClass} transition-colors`} data-testid={`${p}add-row-section-${sectionName}`}>
+                  <div className="px-5 py-2.5 border-t border-slate-100 dark:border-slate-700">
+                    <button onClick={() => addRowToSection(sectionName)} className={`flex items-center gap-1.5 text-xs font-medium text-slate-400 dark:text-slate-500 hover:text-${accentColor}-600 dark:hover:text-${accentColor}-400 transition-colors`} data-testid={`${p}add-row-section-${sectionName}`}>
                       <Plus className="w-3.5 h-3.5" /> Add row to {sectionName}
                     </button>
                   </div>
@@ -528,7 +528,7 @@ export const MappingTable = ({
             );
           })}
 
-          <Card className={`border border-dashed ${dashedBorderClass} shadow-sm bg-white mt-4`} data-testid={`${p}new-section-card`}>
+          <Card className={`border border-dashed ${dashedBorderClass} dark:border-slate-600 shadow-sm bg-white dark:bg-slate-800/60 mt-4`} data-testid={`${p}new-section-card`}>
             <CardContent className="p-5">
               <div className="flex items-center gap-3">
                 <FolderPlus className={`w-5 h-5 ${folderIconClass} flex-shrink-0`} />
