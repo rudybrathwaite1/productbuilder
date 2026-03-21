@@ -152,15 +152,17 @@ export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle
           )}
 
           {/* Product-specific nav items - Only when a product is selected */}
-          {selectedProduct && productNavItems.map((item) => {
+          {selectedProduct && productNavItems.map((item, idx) => {
             const Icon = item.icon;
             const isActive = activePanel === item.id;
             return (
               <button key={item.id} onClick={() => onNavigate(item.id)} data-testid={`nav-${item.id}`} title={collapsed ? item.label : undefined}
-                className={`flex items-center ${collapsed ? "justify-center" : "gap-3"} ${collapsed ? "px-0 py-2.5" : "px-3 py-2.5"} text-sm font-medium rounded-lg transition-all duration-200 w-full text-left
-                  ${isActive ? "bg-slate-800 text-white shadow-sm ring-1 ring-slate-700" : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"}`}>
-                <Icon className="w-[18px] h-[18px] flex-shrink-0" />
+                style={{ animationDelay: `${idx * 30}ms` }}
+                className={`flex items-center ${collapsed ? "justify-center" : "gap-3"} ${collapsed ? "px-0 py-2.5" : "px-3 py-2.5"} text-sm font-medium rounded-lg transition-all duration-200 w-full text-left group
+                  ${isActive ? "bg-gradient-to-r from-slate-800 to-slate-800/80 text-white shadow-sm ring-1 ring-slate-700" : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"}`}>
+                <Icon className={`w-[18px] h-[18px] flex-shrink-0 transition-transform group-hover:scale-110 ${isActive ? "text-[#00D4C8]" : ""}`} />
                 {!collapsed && <span className="truncate">{item.label}</span>}
+                {isActive && !collapsed && <div className="w-1 h-1 rounded-full bg-[#00D4C8] ml-auto animate-pulse" />}
               </button>
             );
           })}

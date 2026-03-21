@@ -63,30 +63,33 @@ export function MyProductsPanel({ onSelectProduct }) {
         </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {products.map((product) => (
+          {products.map((product, idx) => (
             <Card 
               key={product.id} 
-              className="group cursor-pointer hover:shadow-lg hover:border-[#00D4C8] transition-all duration-300 overflow-hidden"
+              className="group cursor-pointer card-modern hover:border-[#00D4C8]/50 overflow-hidden card-enter"
+              style={{ animationDelay: `${idx * 80}ms` }}
               onClick={() => handleSelectProduct(product)}
               data-testid={`product-card-${product.id}`}
             >
               <CardContent className="p-0">
-                <div className="h-2 bg-gradient-to-r from-[#00D4C8] to-[#39D98A]" />
+                <div className="h-1.5 bg-gradient-to-r from-[#00D4C8] to-[#39D98A] group-hover:h-2 transition-all duration-300" />
                 <div className="p-6">
                   <div className="flex items-start justify-between mb-4">
-                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#00D4C8]/10 to-[#39D98A]/10 flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#00D4C8]/10 to-[#39D98A]/10 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
                       <Package className="w-6 h-6 text-[#00D4C8]" />
                     </div>
-                    <ArrowRight className="w-5 h-5 text-slate-300 group-hover:text-[#00D4C8] group-hover:translate-x-1 transition-all" />
+                    <div className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center group-hover:bg-[#00D4C8]/10 transition-colors">
+                      <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-[#00D4C8] group-hover:translate-x-0.5 transition-all" />
+                    </div>
                   </div>
-                  <h3 className="text-xl font-semibold text-slate-800 mb-2 group-hover:text-[#00D4C8] transition-colors">
+                  <h3 className="text-xl font-semibold text-slate-800 mb-2 group-hover:text-[#00D4C8] transition-colors font-['Outfit']">
                     {product.name}
                   </h3>
-                  <p className="text-sm text-slate-500 line-clamp-2 mb-4">
+                  <p className="text-sm text-slate-500 line-clamp-2 mb-4 leading-relaxed">
                     {product.description || "No description available"}
                   </p>
-                  <div className="flex items-center gap-4 text-xs text-slate-400">
-                    <span className="flex items-center gap-1">
+                  <div className="flex items-center gap-4 text-xs text-slate-400 pt-3 border-t border-slate-100">
+                    <span className="flex items-center gap-1.5 bg-slate-50 px-2 py-1 rounded-md">
                       <Calendar className="w-3 h-3" />
                       {new Date(product.created_at).toLocaleDateString()}
                     </span>

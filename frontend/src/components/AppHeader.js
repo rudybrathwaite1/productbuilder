@@ -103,14 +103,14 @@ export const AppHeader = ({ onNavigate, onMobileMenuToggle, mobileMenuOpen }) =>
 
   return (
     <header
-      className="sticky top-0 z-40 h-16 bg-white/80 backdrop-blur-md border-b border-slate-200/60 flex items-center justify-between px-6"
+      className="sticky top-0 z-40 h-16 bg-white/90 backdrop-blur-lg border-b border-slate-100 flex items-center justify-between px-6 shadow-sm"
       data-testid="app-header"
     >
       {/* Left side: hamburger + logo */}
       <div className="flex items-center gap-3">
         <button
           onClick={onMobileMenuToggle}
-          className="md:hidden w-9 h-9 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-all"
+          className="md:hidden w-10 h-10 flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-all"
           data-testid="mobile-menu-btn"
         >
           {mobileMenuOpen ? <XIcon className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -122,13 +122,13 @@ export const AppHeader = ({ onNavigate, onMobileMenuToggle, mobileMenuOpen }) =>
       <div ref={dropdownRef} className="relative">
         <button
           onClick={() => setShowDropdown(!showDropdown)}
-          className="relative w-9 h-9 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-all"
+          className="relative w-10 h-10 flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-all group"
           data-testid="notification-bell"
         >
-          <Bell className="w-[18px] h-[18px]" />
+          <Bell className="w-[18px] h-[18px] group-hover:scale-110 transition-transform" />
           {unreadCount > 0 && (
             <span
-              className="absolute -top-0.5 -right-0.5 w-[18px] h-[18px] bg-red-500 rounded-full flex items-center justify-center text-[10px] font-bold text-white ring-2 ring-white"
+              className="absolute -top-0.5 -right-0.5 w-[18px] h-[18px] bg-gradient-to-br from-red-500 to-red-600 rounded-full flex items-center justify-center text-[10px] font-bold text-white ring-2 ring-white shadow-md animate-pulse"
               data-testid="notification-badge"
             >
               {unreadCount > 9 ? "9+" : unreadCount}
@@ -139,17 +139,17 @@ export const AppHeader = ({ onNavigate, onMobileMenuToggle, mobileMenuOpen }) =>
         {/* Dropdown */}
         {showDropdown && (
           <div
-            className="absolute right-0 top-full mt-2 w-[calc(100vw-2rem)] sm:w-96 bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden"
-            style={{ boxShadow: "0 12px 48px rgba(0,0,0,0.12)" }}
+            className="absolute right-0 top-full mt-2 w-[calc(100vw-2rem)] sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden"
+            style={{ boxShadow: "0 12px 48px rgba(0,0,0,0.15)" }}
             data-testid="notification-dropdown"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-slate-50/50">
               <h3 className="text-sm font-semibold text-slate-800">Notifications</h3>
               {unreadCount > 0 && (
                 <button
                   onClick={markAllRead}
-                  className="text-xs font-medium text-purple-600 hover:text-purple-700 flex items-center gap-1 transition-colors"
+                  className="text-xs font-medium text-[#00D4C8] hover:text-teal-700 flex items-center gap-1 transition-colors"
                   data-testid="mark-all-read-btn"
                 >
                   <CheckCheck className="w-3.5 h-3.5" />

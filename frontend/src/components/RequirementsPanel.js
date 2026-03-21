@@ -381,8 +381,8 @@ export const RequirementsPanel = () => {
             return (
               <Card
                 key={req.id}
-                className={`border border-slate-200 shadow-sm bg-white hover:shadow-md transition-all duration-300 ${
-                  req.status === "Completed" ? "opacity-70" : ""
+                className={`card-modern overflow-hidden transition-all duration-200 ${
+                  req.status === "Completed" ? "opacity-75" : ""
                 }`}
                 data-testid={`requirement-card-${req.id}`}
               >
@@ -512,11 +512,11 @@ export const RequirementsPanel = () => {
                     <>
                       {/* Clickable header row */}
                       <div
-                        className="px-5 pt-4 pb-2 flex items-start justify-between gap-4 cursor-pointer select-none"
+                        className="px-5 pt-4 pb-3 flex items-start justify-between gap-4 cursor-pointer select-none hover:bg-slate-50/50 transition-colors"
                         onClick={() => toggleExpand(req.id)}
                         data-testid={`req-toggle-${req.id}`}
                       >
-                        <div className="flex items-center gap-2.5 flex-wrap">
+                        <div className="flex items-center gap-3 flex-wrap">
                           <div className="flex flex-col -mr-1" onClick={(e) => e.stopPropagation()}>
                             <button
                               onClick={() => moveRequirement(req.id, "up")}
@@ -535,28 +535,28 @@ export const RequirementsPanel = () => {
                               <ChevronDown className="w-3.5 h-3.5" />
                             </button>
                           </div>
+                          <div className="number-badge">{String(req.req_number || 0).padStart(3, '0')}</div>
                           <h3 className={`text-base font-semibold font-['Outfit'] ${
                             req.status === "Completed" ? "text-slate-400 line-through" : "text-slate-800"
                           }`}>
-                            <span className="text-purple-600 font-mono mr-2">{String(req.req_number || 0).padStart(3, '0')}.</span>
                             {req.title}
                           </h3>
-                          <Badge className={`${pCfg.badge} border text-[11px] font-semibold hover:opacity-90`}>
+                          <Badge className={`${pCfg.badge} border text-[11px] font-semibold shadow-sm`}>
                             {req.priority}
                           </Badge>
                           {req.assigned_to && (Array.isArray(req.assigned_to) ? req.assigned_to.length > 0 : !!req.assigned_to) && (
-                            <span className="text-[11px] text-slate-400 font-medium">
-                              &rarr; {Array.isArray(req.assigned_to) ? req.assigned_to.join(", ") : req.assigned_to}
+                            <span className="text-[11px] text-slate-500 font-medium bg-slate-100 px-2 py-0.5 rounded-md">
+                              {Array.isArray(req.assigned_to) ? req.assigned_to.join(", ") : req.assigned_to}
                             </span>
                           )}
                           {req.due_date && (
-                            <span className="text-[11px] text-slate-400 font-medium flex items-center gap-1">
+                            <span className="text-[11px] text-slate-500 font-medium flex items-center gap-1 bg-slate-100 px-2 py-0.5 rounded-md">
                               <CalendarDays className="w-3 h-3" />
                               {(() => { try { return format(parseISO(req.due_date), "MMM d"); } catch { return req.due_date; } })()}
                             </span>
                           )}
                           {req.approved && (
-                            <Badge className="bg-green-50 text-green-700 border border-green-200 text-[10px]">
+                            <Badge className="bg-gradient-to-r from-green-500 to-green-600 text-white border-0 text-[10px] shadow-sm">
                               <ShieldCheck className="w-3 h-3 mr-1" /> Approved
                             </Badge>
                           )}
@@ -564,7 +564,7 @@ export const RequirementsPanel = () => {
                         <div className="flex items-center gap-1.5 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
                           <button
                             onClick={() => cycleStatus(req)}
-                            className={`status-badge px-3 py-1 rounded-full text-xs font-semibold ${sCfg.badge} border flex items-center gap-1.5 hover:opacity-80 transition-opacity`}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${sCfg.badge} border flex items-center gap-1.5 hover:opacity-80 transition-all shadow-sm`}
                             data-testid={`req-status-${req.id}`}
                             title="Click to cycle status"
                           >

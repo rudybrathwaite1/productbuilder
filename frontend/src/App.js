@@ -65,34 +65,41 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#0F172A] flex items-center justify-center" data-testid="login-page">
-      <div className="w-full max-w-sm mx-4">
+    <div className="min-h-screen bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#0F172A] flex items-center justify-center" data-testid="login-page">
+      {/* Subtle background pattern */}
+      <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiMyMDJjM2MiIGZpbGwtb3BhY2l0eT0iMC4zIj48cGF0aCBkPSJNMzYgMzRjMC0yIDItNCAyLTRzLTItMi00LTJjLTItMi00LTItNC0ydjRjMCAyIDIgNCAyIDRzMi0yIDQtMmMyIDAgNCAwIDQgMHoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-30" />
+      <div className="w-full max-w-sm mx-4 relative z-10">
         <div className="text-center mb-8">
-          <img src="/usahs-logo.png" alt="University of St. Augustine for Health Sciences" className="h-20 mx-auto mb-4 object-contain" data-testid="login-logo" />
-          <h1 className="text-2xl font-bold text-white font-['Outfit']">Product Builder</h1>
+          <div className="w-24 h-24 mx-auto mb-4 rounded-2xl bg-white/10 backdrop-blur-sm flex items-center justify-center p-3 shadow-2xl ring-1 ring-white/20">
+            <img src="/usahs-logo.png" alt="University of St. Augustine for Health Sciences" className="h-full w-full object-contain" data-testid="login-logo" />
+          </div>
+          <h1 className="text-2xl font-bold text-white font-['Outfit'] tracking-tight">Product Builder</h1>
           <p className="text-sm text-slate-400 mt-1">Product Lifecycle Management</p>
         </div>
-        <div className="bg-white rounded-xl shadow-2xl p-6">
-          <div className="flex items-center gap-2 mb-5">
-            <Lock className="w-4 h-4 text-slate-400" />
+        <div className="bg-white rounded-2xl shadow-2xl p-7 ring-1 ring-black/5">
+          <div className="flex items-center gap-2 mb-6">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#00D4C8] to-[#39D98A] flex items-center justify-center">
+              <Lock className="w-4 h-4 text-white" />
+            </div>
             <h2 className="text-sm font-semibold text-slate-700">Sign in to continue</h2>
           </div>
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="text-xs font-medium text-slate-500 mb-1.5 block">Username</label>
-              <Input value={username} onChange={(e) => { setUsername(e.target.value); setError(""); }} placeholder="Enter username" autoFocus data-testid="login-username" />
+              <label className="text-xs font-semibold text-slate-500 mb-2 block uppercase tracking-wider">Username</label>
+              <Input value={username} onChange={(e) => { setUsername(e.target.value); setError(""); }} placeholder="Enter username" autoFocus className="h-11 rounded-xl" data-testid="login-username" />
             </div>
             <div>
-              <label className="text-xs font-medium text-slate-500 mb-1.5 block">Password</label>
-              <Input type="password" value={password} onChange={(e) => { setPassword(e.target.value); setError(""); }} placeholder="Enter password" data-testid="login-password" />
+              <label className="text-xs font-semibold text-slate-500 mb-2 block uppercase tracking-wider">Password</label>
+              <Input type="password" value={password} onChange={(e) => { setPassword(e.target.value); setError(""); }} placeholder="Enter password" className="h-11 rounded-xl" data-testid="login-password" />
             </div>
-            {error && <p className="text-xs text-red-500 font-medium" data-testid="login-error">{error}</p>}
-            <Button type="submit" className="w-full bg-[#0F172A] hover:bg-slate-800 text-white" disabled={loading} data-testid="login-submit">
+            {error && <p className="text-xs text-red-500 font-medium bg-red-50 p-2.5 rounded-lg" data-testid="login-error">{error}</p>}
+            <Button type="submit" className="w-full h-11 rounded-xl bg-gradient-to-r from-[#0F172A] to-slate-800 hover:from-slate-800 hover:to-[#0F172A] text-white font-semibold shadow-lg transition-all duration-300 hover:shadow-xl" disabled={loading} data-testid="login-submit">
               {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
               Sign In
             </Button>
           </form>
         </div>
+        <p className="text-center text-xs text-slate-500 mt-6">University of St. Augustine for Health Sciences</p>
       </div>
     </div>
   );

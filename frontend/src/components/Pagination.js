@@ -9,20 +9,20 @@ export const Pagination = ({ currentPage, totalItems, pageSize = 10, onPageChang
   const end = Math.min(currentPage * pageSize, totalItems);
 
   return (
-    <div className="flex items-center justify-between pt-4 border-t border-slate-100 mt-4" data-testid="pagination">
-      <p className="text-xs text-slate-400">
-        {start}–{end} of {totalItems}
+    <div className="flex items-center justify-between pt-5 border-t border-slate-100 mt-5" data-testid="pagination">
+      <p className="text-xs text-slate-500 font-medium">
+        Showing <span className="text-slate-700">{start}–{end}</span> of <span className="text-slate-700">{totalItems}</span>
       </p>
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1.5">
         <Button
           variant="outline"
           size="sm"
-          className="h-7 w-7 p-0"
+          className="h-8 w-8 p-0 rounded-lg border-slate-200 hover:bg-slate-50 hover:border-slate-300 transition-all"
           disabled={currentPage <= 1}
           onClick={() => onPageChange(currentPage - 1)}
           data-testid="pagination-prev"
         >
-          <ChevronLeft className="w-3.5 h-3.5" />
+          <ChevronLeft className="w-4 h-4" />
         </Button>
         {Array.from({ length: totalPages }, (_, i) => i + 1)
           .filter(p => p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1)
@@ -41,7 +41,11 @@ export const Pagination = ({ currentPage, totalItems, pageSize = 10, onPageChang
                 key={p}
                 variant={p === currentPage ? "default" : "outline"}
                 size="sm"
-                className={`h-7 w-7 p-0 text-xs ${p === currentPage ? "bg-slate-900 text-white" : ""}`}
+                className={`h-8 w-8 p-0 text-xs font-semibold rounded-lg transition-all ${
+                  p === currentPage 
+                    ? "bg-gradient-to-br from-slate-900 to-slate-800 text-white shadow-md border-0" 
+                    : "border-slate-200 hover:bg-slate-50 hover:border-slate-300"
+                }`}
                 onClick={() => onPageChange(p)}
                 data-testid={`pagination-page-${p}`}
               >
@@ -52,12 +56,12 @@ export const Pagination = ({ currentPage, totalItems, pageSize = 10, onPageChang
         <Button
           variant="outline"
           size="sm"
-          className="h-7 w-7 p-0"
+          className="h-8 w-8 p-0 rounded-lg border-slate-200 hover:bg-slate-50 hover:border-slate-300 transition-all"
           disabled={currentPage >= totalPages}
           onClick={() => onPageChange(currentPage + 1)}
           data-testid="pagination-next"
         >
-          <ChevronRight className="w-3.5 h-3.5" />
+          <ChevronRight className="w-4 h-4" />
         </Button>
       </div>
     </div>
