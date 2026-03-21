@@ -120,8 +120,6 @@ const FeedbackCard = ({ item, stakeholders, onRefresh }) => {
                 <Select value={editData.category} onValueChange={(val) => setEditData(p => ({ ...p, category: val }))}>
                   <SelectTrigger data-testid="feedback-edit-category" className="dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"><SelectValue /></SelectTrigger>
                   <SelectContent className="dark:bg-slate-800 dark:border-slate-700">
-                    <SelectItem value="Bug" className="dark:text-slate-100 dark:hover:bg-slate-700">Bug</SelectItem>
-                    <SelectItem value="Enhancement" className="dark:text-slate-100 dark:hover:bg-slate-700">Enhancement</SelectItem>
                     <SelectItem value="Concern" className="dark:text-slate-100 dark:hover:bg-slate-700">Concern</SelectItem>
                     <SelectItem value="Approval" className="dark:text-slate-100 dark:hover:bg-slate-700">Approval</SelectItem>
                     <SelectItem value="Question" className="dark:text-slate-100 dark:hover:bg-slate-700">Question</SelectItem>
@@ -325,8 +323,6 @@ export const StakeholderFeedbackPanel = () => {
                 <Select value={formData.category} onValueChange={(val) => setFormData((prev) => ({ ...prev, category: val }))}>
                   <SelectTrigger data-testid="select-category" className="dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"><SelectValue placeholder="Select category" /></SelectTrigger>
                   <SelectContent className="dark:bg-slate-800 dark:border-slate-700">
-                    <SelectItem value="Bug" className="dark:text-slate-100 dark:hover:bg-slate-700">Bug</SelectItem>
-                    <SelectItem value="Enhancement" className="dark:text-slate-100 dark:hover:bg-slate-700">Enhancement</SelectItem>
                     <SelectItem value="Concern" className="dark:text-slate-100 dark:hover:bg-slate-700">Concern</SelectItem>
                     <SelectItem value="Approval" className="dark:text-slate-100 dark:hover:bg-slate-700">Approval</SelectItem>
                     <SelectItem value="Question" className="dark:text-slate-100 dark:hover:bg-slate-700">Question</SelectItem>
