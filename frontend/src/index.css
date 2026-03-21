@@ -55,29 +55,31 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 .dark {
   --cas-content-bg: #0B0F1A;
-  --cas-card-bg: #151B2D;
-  --cas-border: #1E293B;
-  --cas-text-primary: #F1F5F9;
-  --cas-text-secondary: #94A3B8;
+  --cas-card-bg: rgba(30, 41, 59, 0.7);
+  --cas-border: rgba(51, 65, 85, 0.5);
+  --cas-text-primary: #F8FAFC;
+  --cas-text-secondary: #CBD5E1;
   
-  /* Shadows for dark mode */
-  --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.3), 0 1px 2px -1px rgb(0 0 0 / 0.2);
-  --shadow-card-hover: 0 4px 12px 0 rgb(0 0 0 / 0.4), 0 2px 4px -1px rgb(0 0 0 / 0.3);
+  /* Glassmorphism shadows for dark mode */
+  --shadow-card: 0 4px 24px -1px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --shadow-card-hover: 0 8px 32px -4px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.1);
   
-  /* Theme-specific colors */
+  /* Theme-specific colors - Glassmorphism */
   --theme-bg: #0B0F1A;
-  --theme-card: #151B2D;
-  --theme-card-border: #1E293B;
-  --theme-card-border-hover: #334155;
-  --theme-text-primary: #F1F5F9;
-  --theme-text-secondary: #94A3B8;
-  --theme-text-muted: #64748B;
-  --theme-input-bg: #1E293B;
-  --theme-input-border: #334155;
-  --theme-header-bg: rgba(21, 27, 45, 0.95);
-  --theme-dropdown-bg: #1E293B;
-  --theme-hover-bg: #1E293B;
-  --theme-badge-bg: #1E293B;
+  --theme-card: rgba(30, 41, 59, 0.6);
+  --theme-card-solid: #1E293B;
+  --theme-card-border: rgba(71, 85, 105, 0.4);
+  --theme-card-border-hover: rgba(100, 116, 139, 0.6);
+  --theme-text-primary: #F8FAFC;
+  --theme-text-secondary: #CBD5E1;
+  --theme-text-muted: #94A3B8;
+  --theme-input-bg: rgba(30, 41, 59, 0.8);
+  --theme-input-border: rgba(71, 85, 105, 0.5);
+  --theme-header-bg: rgba(15, 23, 42, 0.85);
+  --theme-dropdown-bg: rgba(30, 41, 59, 0.95);
+  --theme-hover-bg: rgba(51, 65, 85, 0.5);
+  --theme-badge-bg: rgba(51, 65, 85, 0.6);
+  --theme-glass-blur: 12px;
 }
 
 /* Dark mode base overrides */
@@ -87,10 +89,10 @@
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: rgba(71, 85, 105, 0.6);
 }
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: rgba(100, 116, 139, 0.8);
 }
 
 body {
@@ -166,9 +168,9 @@ code {
 
 /* Modern Card Styles */
 @layer components {
-  /* Card styles with dark mode support */
+  /* Card styles with dark mode glassmorphism support */
   .card-modern {
-    @apply rounded-xl border transition-all duration-200;
+    @apply rounded-xl border transition-all duration-300;
     background: var(--theme-card);
     border-color: var(--theme-card-border);
     box-shadow: var(--shadow-card);
@@ -178,9 +180,37 @@ code {
     border-color: var(--theme-card-border-hover);
   }
   
-  /* Dark mode card */
+  /* Dark mode glassmorphism card */
   .dark .card-modern {
-    @apply ring-1 ring-white/5;
+    background: rgba(30, 41, 59, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(71, 85, 105, 0.4);
+    box-shadow: 0 4px 24px -1px rgba(0, 0, 0, 0.3), 
+                0 0 0 1px rgba(255, 255, 255, 0.05),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  }
+  .dark .card-modern:hover {
+    background: rgba(30, 41, 59, 0.75);
+    border-color: rgba(100, 116, 139, 0.5);
+    box-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.4),
+                0 0 0 1px rgba(255, 255, 255, 0.08),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+  }
+  
+  /* Glass panel for dark mode */
+  .glass-panel {
+    @apply rounded-xl border transition-all duration-300;
+    background: var(--theme-card);
+    border-color: var(--theme-card-border);
+  }
+  .dark .glass-panel {
+    background: rgba(30, 41, 59, 0.5);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
   }
   
   /* Modern Badge Styles */
@@ -261,7 +291,13 @@ code {
   /* Glass effect for headers */
   .glass-header {
     background: var(--theme-header-bg);
-    @apply backdrop-blur-lg;
+    @apply backdrop-blur-xl;
+  }
+  .dark .glass-header {
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(71, 85, 105, 0.3);
   }
   
   /* Button press effect */
@@ -418,30 +454,90 @@ code {
 
 /* Theme transition */
 html {
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color 0.4s ease, color 0.3s ease;
 }
 
-/* Dark mode text overrides */
-.dark .text-slate-900 { @apply text-slate-100; }
-.dark .text-slate-800 { @apply text-slate-200; }
-.dark .text-slate-700 { @apply text-slate-300; }
-.dark .text-slate-600 { @apply text-slate-400; }
+/* Smooth transition for all theme-affected elements */
+.dark * {
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.2s ease;
+}
 
-/* Dark mode background overrides */
-.dark .bg-white { background: var(--theme-card); }
-.dark .bg-slate-50 { background: var(--theme-hover-bg); }
-.dark .bg-slate-100 { background: var(--theme-badge-bg); }
+/* Dark mode text overrides - High contrast white text */
+.dark .text-slate-900 { color: #F8FAFC !important; }
+.dark .text-slate-800 { color: #F1F5F9 !important; }
+.dark .text-slate-700 { color: #E2E8F0 !important; }
+.dark .text-slate-600 { color: #CBD5E1 !important; }
+.dark .text-slate-500 { color: #94A3B8 !important; }
+
+/* Dark mode background overrides - Glassmorphism */
+.dark .bg-white { 
+  background: rgba(30, 41, 59, 0.6) !important;
+  backdrop-filter: blur(12px);
+}
+.dark .bg-slate-50 { 
+  background: rgba(51, 65, 85, 0.4) !important; 
+}
+.dark .bg-slate-100 { 
+  background: rgba(51, 65, 85, 0.5) !important; 
+}
+.dark .bg-\[\#F8FAFC\] {
+  background: var(--theme-bg) !important;
+}
 
 /* Dark mode border overrides */
-.dark .border-slate-100 { border-color: var(--theme-card-border); }
-.dark .border-slate-200 { border-color: var(--theme-card-border); }
+.dark .border-slate-100 { border-color: rgba(71, 85, 105, 0.4) !important; }
+.dark .border-slate-200 { border-color: rgba(71, 85, 105, 0.5) !important; }
+.dark .border-slate-300 { border-color: rgba(100, 116, 139, 0.5) !important; }
 
-/* Dark mode input styling */
+/* Dark mode shadow overrides */
+.dark .shadow-sm {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+}
+.dark .shadow-md {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4) !important;
+}
+.dark .shadow-lg {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Dark mode input styling with glassmorphism */
 .dark input, .dark textarea, .dark select {
-  background: var(--theme-input-bg) !important;
-  border-color: var(--theme-input-border) !important;
-  color: var(--theme-text-primary) !important;
+  background: rgba(30, 41, 59, 0.7) !important;
+  backdrop-filter: blur(8px) !important;
+  border-color: rgba(71, 85, 105, 0.5) !important;
+  color: #F8FAFC !important;
+}
+.dark input:focus, .dark textarea:focus, .dark select:focus {
+  border-color: rgba(0, 212, 200, 0.5) !important;
+  box-shadow: 0 0 0 2px rgba(0, 212, 200, 0.2) !important;
 }
 .dark input::placeholder, .dark textarea::placeholder {
-  color: var(--theme-text-muted) !important;
+  color: #64748B !important;
 }
+
+/* Dark mode hover states */
+.dark .hover\:bg-slate-50:hover { background: rgba(51, 65, 85, 0.5) !important; }
+.dark .hover\:bg-slate-100:hover { background: rgba(51, 65, 85, 0.6) !important; }
+.dark .hover\:bg-white:hover { background: rgba(30, 41, 59, 0.8) !important; }
+
+/* Dark mode button overrides */
+.dark button[class*="bg-slate"] {
+  background: rgba(51, 65, 85, 0.6) !important;
+  border-color: rgba(71, 85, 105, 0.5) !important;
+}
+.dark button[class*="bg-slate"]:hover {
+  background: rgba(71, 85, 105, 0.7) !important;
+}
+
+/* Dark mode badge backgrounds */
+.dark .bg-purple-50 { background: rgba(139, 92, 246, 0.2) !important; }
+.dark .bg-amber-50 { background: rgba(245, 158, 11, 0.2) !important; }
+.dark .bg-red-50 { background: rgba(239, 68, 68, 0.2) !important; }
+.dark .bg-green-50 { background: rgba(34, 197, 94, 0.2) !important; }
+.dark .bg-blue-50 { background: rgba(59, 130, 246, 0.2) !important; }
+.dark .bg-teal-50 { background: rgba(20, 184, 166, 0.2) !important; }
+.dark .bg-violet-50 { background: rgba(139, 92, 246, 0.2) !important; }
+
+/* Dark mode accent colors stay vibrant */
+.dark .text-\[\#00D4C8\] { color: #00E5D9 !important; }
+.dark .bg-\[\#00D4C8\] { background: #00D4C8 !important; }
