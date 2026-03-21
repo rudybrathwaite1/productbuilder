@@ -10,10 +10,10 @@ import { useAuth } from "@/contexts/AuthContext";
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const typeConfig = {
-  requirement: { label: "Requirement", color: "text-purple-600 dark:text-purple-400", bg: "bg-purple-50 dark:bg-purple-900/30", border: "border-purple-200 dark:border-purple-800", icon: Sparkles },
-  uat: { label: "UAT", color: "text-amber-600 dark:text-amber-400", bg: "bg-amber-50 dark:bg-amber-900/30", border: "border-amber-200 dark:border-amber-800", icon: FlaskConical },
-  painpoint: { label: "Pain Point", color: "text-red-600 dark:text-red-400", bg: "bg-red-50 dark:bg-red-900/30", border: "border-red-200 dark:border-red-800", icon: AlertTriangle },
-  milestone: { label: "Milestone", color: "text-teal-600 dark:text-teal-400", bg: "bg-teal-50 dark:bg-teal-900/30", border: "border-teal-200 dark:border-teal-800", icon: Milestone },
+  requirement: { label: "Requirement", color: "text-purple-600 dark:text-purple-400", bg: "bg-purple-50 dark:bg-purple-900/30", border: "border-purple-200 dark:border-purple-800", icon: Sparkles, panel: "tobe-enhancements" },
+  uat: { label: "UAT", color: "text-amber-600 dark:text-amber-400", bg: "bg-amber-50 dark:bg-amber-900/30", border: "border-amber-200 dark:border-amber-800", icon: FlaskConical, panel: "uat" },
+  painpoint: { label: "Pain Point", color: "text-red-600 dark:text-red-400", bg: "bg-red-50 dark:bg-red-900/30", border: "border-red-200 dark:border-red-800", icon: AlertTriangle, panel: "painpoints" },
+  milestone: { label: "Milestone", color: "text-teal-600 dark:text-teal-400", bg: "bg-teal-50 dark:bg-teal-900/30", border: "border-teal-200 dark:border-teal-800", icon: Milestone, panel: "milestones" },
 };
 
 export const DashboardPanel = ({ onNavigate }) => {
@@ -98,7 +98,7 @@ export const DashboardPanel = ({ onNavigate }) => {
 
       {/* My Tasks Widget */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-8">
-        <Card className="card-modern overflow-hidden cursor-pointer" data-testid="my-tasks-widget" onClick={() => onNavigate && onNavigate("calendar")}>
+        <Card className="card-modern overflow-hidden" data-testid="my-tasks-widget">
           <CardContent className="p-5 sm:p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-2">
@@ -126,7 +126,7 @@ export const DashboardPanel = ({ onNavigate }) => {
                     isOverdue = isBefore(d, new Date()) && !isToday(d);
                   } catch { dateStr = task.due_date; }
                   return (
-                    <div key={task.id} className={`group flex items-center gap-3 p-3 rounded-xl border transition-all duration-200 hover:shadow-sm ${isOverdue ? "bg-red-50/50 dark:bg-red-900/20 border-red-200 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-900/30" : "bg-slate-50/80 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800 hover:border-slate-200 dark:hover:border-slate-600"}`}>
+                    <div key={task.id} onClick={() => onNavigate && onNavigate(cfg.panel)} className={`group flex items-center gap-3 p-3 rounded-xl border transition-all duration-200 cursor-pointer hover:shadow-sm ${isOverdue ? "bg-red-50/50 dark:bg-red-900/20 border-red-200 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-900/30" : "bg-slate-50/80 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800 hover:border-slate-200 dark:hover:border-slate-600"}`}>
                       <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${cfg.bg} shadow-sm group-hover:shadow transition-shadow`}>
                         <Icon className={`w-4 h-4 ${cfg.color}`} />
                       </div>
