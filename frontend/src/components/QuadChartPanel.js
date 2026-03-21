@@ -13,11 +13,11 @@ import { useAuth } from "@/contexts/AuthContext";
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const statusOptions = [
-  { value: "G", label: "On Track", color: "bg-green-500", text: "text-green-700", bg: "bg-green-50", border: "border-green-300" },
-  { value: "Y", label: "At Risk", color: "bg-yellow-500", text: "text-yellow-700", bg: "bg-yellow-50", border: "border-yellow-300" },
-  { value: "R", label: "Off Track", color: "bg-red-500", text: "text-red-700", bg: "bg-red-50", border: "border-red-300" },
-  { value: "N", label: "Not Started", color: "bg-gray-400", text: "text-gray-700", bg: "bg-gray-50", border: "border-gray-300" },
-  { value: "C", label: "Complete", color: "bg-blue-500", text: "text-blue-700", bg: "bg-blue-50", border: "border-blue-300" },
+  { value: "G", label: "On Track", color: "bg-green-500", text: "text-green-700 dark:text-green-300", bg: "bg-green-50 dark:bg-green-900/40", border: "border-green-300 dark:border-green-600" },
+  { value: "Y", label: "At Risk", color: "bg-yellow-500", text: "text-yellow-700 dark:text-yellow-200", bg: "bg-yellow-50 dark:bg-yellow-900/40", border: "border-yellow-300 dark:border-yellow-600" },
+  { value: "R", label: "Off Track", color: "bg-red-500", text: "text-red-700 dark:text-red-300", bg: "bg-red-50 dark:bg-red-900/40", border: "border-red-300 dark:border-red-600" },
+  { value: "N", label: "Not Started", color: "bg-gray-400", text: "text-gray-700 dark:text-gray-300", bg: "bg-gray-50 dark:bg-gray-800/50", border: "border-gray-300 dark:border-gray-600" },
+  { value: "C", label: "Complete", color: "bg-blue-500", text: "text-blue-700 dark:text-blue-300", bg: "bg-blue-50 dark:bg-blue-900/40", border: "border-blue-300 dark:border-blue-600" },
 ];
 
 const getStatusConfig = (val) => statusOptions.find((s) => s.value === val) || statusOptions[0];
@@ -211,7 +211,7 @@ export const QuadChartPanel = () => {
             <div className="md:col-span-2">
               <label className="text-[10px] font-semibold tracking-widest uppercase text-slate-400 mb-1 block">Report Date</label>
               <input type="date" value={data.report_date || ""} onChange={(e) => updateField("report_date", e.target.value)}
-                className="h-9 w-full px-3 rounded-md text-sm border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-purple-500/30" data-testid="qc-report-date" />
+                className="h-9 w-full px-3 rounded-md text-sm border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500/30" data-testid="qc-report-date" />
             </div>
             <div className="md:col-span-2">
               <label className="text-[10px] font-semibold tracking-widest uppercase text-slate-400 mb-1 block">Overall Status</label>
