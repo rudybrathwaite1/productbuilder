@@ -216,7 +216,7 @@ export const QuadChartPanel = () => {
         </div>
         <CardContent className="p-4">
           <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wider mb-3">Select milestones to include</p>
-          <div className="max-h-56 overflow-y-auto space-y-1.5 pr-1">
+          <div className="space-y-1.5">
             {milestones.map((ms) => {
               const isSelected = (data.selected_milestones || []).includes(ms.id);
               const msSt = msStatusMap[ms.status] || "N";
