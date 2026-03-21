@@ -117,6 +117,17 @@ export const QuadChartPanel = () => {
     }
   };
 
+  // Auto-save after changes (debounced)
+  useEffect(() => {
+    if (!data) return;
+    const timer = setTimeout(async () => {
+      try {
+        await axios.put(`${API}/quadchart`, data);
+      } catch (e) { console.error(e); }
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [data]);
+
   // Completed requirements for highlights
   const completedReqs = requirements.filter((r) => r.status === "Completed");
 
