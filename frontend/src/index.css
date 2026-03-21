@@ -618,6 +618,40 @@ html {
 .dark .bg-blue-50 { background: rgba(59, 130, 246, 0.2) !important; }
 .dark .bg-teal-50 { background: rgba(20, 184, 166, 0.2) !important; }
 .dark .bg-violet-50 { background: rgba(139, 92, 246, 0.2) !important; }
+.dark .bg-gray-50 { background: rgba(51, 65, 85, 0.4) !important; }
+
+/* Dark mode colored text - lighten for readability */
+.dark .text-red-700 { color: #FCA5A5 !important; }
+.dark .text-red-500 { color: #F87171 !important; }
+.dark .text-amber-700 { color: #FCD34D !important; }
+.dark .text-green-700 { color: #86EFAC !important; }
+.dark .text-green-600 { color: #4ADE80 !important; }
+.dark .text-blue-700 { color: #93C5FD !important; }
+.dark .text-purple-700 { color: #C4B5FD !important; }
+.dark .text-purple-600 { color: #A78BFA !important; }
+.dark .text-teal-700 { color: #5EEAD4 !important; }
+.dark .text-yellow-700 { color: #FDE047 !important; }
+.dark .text-gray-700 { color: #E2E8F0 !important; }
+.dark .text-gray-600 { color: #CBD5E1 !important; }
+
+/* Dark mode colored borders */
+.dark .border-red-200 { border-color: rgba(239, 68, 68, 0.3) !important; }
+.dark .border-red-100 { border-color: rgba(239, 68, 68, 0.2) !important; }
+.dark .border-amber-200 { border-color: rgba(245, 158, 11, 0.3) !important; }
+.dark .border-green-200 { border-color: rgba(34, 197, 94, 0.3) !important; }
+.dark .border-green-100 { border-color: rgba(34, 197, 94, 0.2) !important; }
+.dark .border-blue-200 { border-color: rgba(59, 130, 246, 0.3) !important; }
+.dark .border-purple-200 { border-color: rgba(139, 92, 246, 0.3) !important; }
+.dark .border-teal-200 { border-color: rgba(20, 184, 166, 0.3) !important; }
+.dark .border-yellow-300 { border-color: rgba(253, 224, 71, 0.3) !important; }
+.dark .border-gray-300 { border-color: rgba(100, 116, 139, 0.5) !important; }
+
+/* Dark mode hover states for colored backgrounds */
+.dark .hover\:bg-red-50:hover { background: rgba(239, 68, 68, 0.3) !important; }
+.dark .hover\:bg-green-50:hover { background: rgba(34, 197, 94, 0.3) !important; }
+.dark .hover\:bg-purple-50:hover { background: rgba(139, 92, 246, 0.3) !important; }
+.dark .hover\:bg-slate-50\/50:hover { background: rgba(51, 65, 85, 0.4) !important; }
+.dark .hover\:shadow-md:hover { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4) !important; }
 
 /* Dark mode accent colors stay vibrant */
 .dark .text-\[\#00D4C8\] { color: #00E5D9 !important; }

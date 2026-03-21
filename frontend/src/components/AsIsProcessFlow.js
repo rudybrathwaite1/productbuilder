@@ -86,9 +86,9 @@ export const AsIsProcessFlow = () => {
   return (
     <div data-testid="asis-process-flow-panel">
       <p className="text-xs font-semibold tracking-widest uppercase text-[#475569] mb-3">Current State</p>
-      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit']">As-Is Experience Model</h1>
-      <p className="text-base text-slate-500 mt-2">How the current consent data workflow operates</p>
-      <Separator className="my-8 bg-slate-200" />
+      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-slate-100 font-['Outfit']">As-Is Experience Model</h1>
+      <p className="text-base text-slate-500 dark:text-slate-400 mt-2">How the current consent data workflow operates</p>
+      <Separator className="my-8 bg-slate-200 dark:bg-slate-700" />
 
       <Card className="border border-slate-200 shadow-sm bg-white" data-testid="asis-flow-diagram">
         <CardContent className="p-6">

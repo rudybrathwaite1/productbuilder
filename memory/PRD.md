@@ -94,6 +94,7 @@ Multi-product management application (PLM tool) for University of St. Augustine 
 - [x] Theme preference persistence — dark/light mode restored from backend on login
 - [x] Quad Chart Owner field changed from text input to IT stakeholder dropdown picklist
 - [x] Cloudinary integration configured and working (image uploads enabled)
+- [x] Comprehensive dark mode audit — all panels consistent (Requirements, UAT, Overview, As-Is, To-Be, Dashboard, Quad Chart, Pagination)
 
 ## API Endpoints
 ### Auth

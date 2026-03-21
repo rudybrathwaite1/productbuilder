@@ -52,9 +52,9 @@ export const OverviewPanel = () => {
   return (
     <div data-testid="overview-panel">
       <p className="text-xs font-semibold tracking-widest uppercase text-[#00D4C8] mb-3">Project Overview</p>
-      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit'] leading-tight" data-testid="overview-title">{selectedProduct?.name || "Product Builder"}</h1>
-      <p className="text-base sm:text-lg text-slate-500 mt-2 font-medium">{selectedProduct?.description || "Product Lifecycle Management"}</p>
-      <Separator className="my-8 bg-slate-200" />
+      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-slate-100 font-['Outfit'] leading-tight" data-testid="overview-title">{selectedProduct?.name || "Product Builder"}</h1>
+      <p className="text-base sm:text-lg text-slate-500 dark:text-slate-400 mt-2 font-medium">{selectedProduct?.description || "Product Lifecycle Management"}</p>
+      <Separator className="my-8 bg-slate-200 dark:bg-slate-700" />
 
       <Card className="border border-slate-200 shadow-sm bg-white" data-testid="overview-summary">
         <CardContent className="p-6">

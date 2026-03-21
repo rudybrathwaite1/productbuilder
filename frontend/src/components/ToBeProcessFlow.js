@@ -86,9 +86,9 @@ export const ToBeProcessFlow = () => {
   return (
     <div data-testid="tobe-process-flow-panel">
       <p className="text-xs font-semibold tracking-widest uppercase text-[#3B82F6] mb-3">Proposed State</p>
-      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit']">To-Be Experience Model</h1>
-      <p className="text-base text-slate-500 mt-2">The enhanced workflow with automation layer</p>
-      <Separator className="my-8 bg-slate-200" />
+      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-slate-100 font-['Outfit']">To-Be Experience Model</h1>
+      <p className="text-base text-slate-500 dark:text-slate-400 mt-2">The enhanced workflow with automation layer</p>
+      <Separator className="my-8 bg-slate-200 dark:bg-slate-700" />
 
       <Card className="border border-slate-200 shadow-sm bg-white" data-testid="tobe-flow-diagram">
         <CardContent className="p-6">

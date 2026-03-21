@@ -151,9 +151,9 @@ export const UATPanel = () => {
   return (
     <div data-testid="uat-panel">
       <p className="text-xs font-semibold tracking-widest uppercase text-[#A78BFA] mb-3">Testing</p>
-      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit']">UAT</h1>
-      <p className="text-base text-slate-500 mt-2">User acceptance testing items and results</p>
-      <Separator className="my-8 bg-slate-200" />
+      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-slate-100 font-['Outfit']">UAT</h1>
+      <p className="text-base text-slate-500 dark:text-slate-400 mt-2">User acceptance testing items and results</p>
+      <Separator className="my-8 bg-slate-200 dark:bg-slate-700" />
 
       <div className="flex items-center gap-3 mb-4 flex-wrap" data-testid="uat-counters">
         <Badge className="bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-100">{counts.total} Total</Badge>

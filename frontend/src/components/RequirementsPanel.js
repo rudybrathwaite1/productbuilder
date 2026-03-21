@@ -302,14 +302,14 @@ export const RequirementsPanel = () => {
       <p className="text-xs font-semibold tracking-widest uppercase text-[#A78BFA] mb-3">
         Tracking
       </p>
-      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit']">
+      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-slate-100 font-['Outfit']">
         Requirements
       </h1>
-      <p className="text-base text-slate-500 mt-2">
+      <p className="text-base text-slate-500 dark:text-slate-400 mt-2">
         Track implementation requirements with priority and status
       </p>
 
-      <Separator className="my-8 bg-slate-200" />
+      <Separator className="my-8 bg-slate-200 dark:bg-slate-700" />
 
       {/* Counters */}
       <div className="flex items-center gap-3 mb-4 flex-wrap" data-testid="req-counters">
@@ -512,7 +512,7 @@ export const RequirementsPanel = () => {
                     <>
                       {/* Clickable header row */}
                       <div
-                        className="px-5 pt-4 pb-3 flex items-start justify-between gap-4 cursor-pointer select-none hover:bg-slate-50/50 transition-colors"
+                        className="px-5 pt-4 pb-3 flex items-start justify-between gap-4 cursor-pointer select-none hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors"
                         onClick={() => toggleExpand(req.id)}
                         data-testid={`req-toggle-${req.id}`}
                       >

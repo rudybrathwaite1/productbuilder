@@ -9,9 +9,9 @@ export const Pagination = ({ currentPage, totalItems, pageSize = 10, onPageChang
   const end = Math.min(currentPage * pageSize, totalItems);
 
   return (
-    <div className="flex items-center justify-between pt-5 border-t border-slate-100 mt-5" data-testid="pagination">
-      <p className="text-xs text-slate-500 font-medium">
-        Showing <span className="text-slate-700">{start}–{end}</span> of <span className="text-slate-700">{totalItems}</span>
+    <div className="flex items-center justify-between pt-5 border-t border-slate-100 dark:border-slate-700 mt-5" data-testid="pagination">
+      <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+        Showing <span className="text-slate-700 dark:text-slate-200">{start}–{end}</span> of <span className="text-slate-700 dark:text-slate-200">{totalItems}</span>
       </p>
       <div className="flex items-center gap-1.5">
         <Button

@@ -126,9 +126,9 @@ export const QuadChartPanel = () => {
   return (
     <div data-testid="quadchart-panel">
       <p className="text-xs font-semibold tracking-widest uppercase text-[#00D4C8] mb-3">Reporting</p>
-      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit']">Quad Chart</h1>
-      <p className="text-base text-slate-500 mt-2">Interactive project status report</p>
-      <Separator className="my-6 bg-slate-200" />
+      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-slate-100 font-['Outfit']">Quad Chart</h1>
+      <p className="text-base text-slate-500 dark:text-slate-400 mt-2">Interactive project status report</p>
+      <Separator className="my-6 bg-slate-200 dark:bg-slate-700" />
 
       {/* Action Buttons */}
       <div className="flex items-center gap-3 mb-6">
