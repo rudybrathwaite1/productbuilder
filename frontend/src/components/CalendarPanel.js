@@ -2,13 +2,8 @@ import { useState, useEffect, useCallback } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
-import { CalendarDays, Loader2, ChevronLeft, ChevronRight, Sparkles, FlaskConical, AlertTriangle, Milestone, Filter } from "lucide-react";
-import { format, parseISO, isSameDay, startOfMonth, endOfMonth, eachDayOfInterval, isWithinInterval, isBefore, isToday } from "date-fns";
+import { CalendarDays, Loader2, Sparkles, FlaskConical, AlertTriangle, Milestone, Filter } from "lucide-react";
+import { format, parseISO, isBefore, isToday } from "date-fns";
 import axios from "axios";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -32,7 +27,6 @@ export const CalendarPanel = () => {
   const { isAdmin, user } = useAuth();
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [selectedDate, setSelectedDate] = useState(new Date());
   const [viewMode, setViewMode] = useState("personal");
   const [filterType, setFilterType] = useState("all");
   const [filterProduct, setFilterProduct] = useState("all");
@@ -64,16 +58,6 @@ export const CalendarPanel = () => {
     }
   }, [isAdmin]);
 
-  const getTasksForDate = (date) => {
-    return tasks.filter(t => {
-      if (!t.due_date) return false;
-      try {
-        const taskDate = parseISO(t.due_date);
-        return isSameDay(taskDate, date);
-      } catch { return false; }
-    });
-  };
-
   const filteredTasks = tasks.filter(t => {
     if (filterType !== "all" && t.type !== filterType) return false;
     if (filterProduct !== "all" && t.product_id !== filterProduct) return false;
@@ -101,20 +85,6 @@ export const CalendarPanel = () => {
       return isBefore(d, new Date()) && !isToday(d) && t.status !== "Completed" && t.status !== "Passed" && t.status !== "Solution Completed";
     } catch { return false; }
   });
-
-  const selectedDateTasks = getTasksForDate(selectedDate);
-
-  // Get dates that have tasks for calendar dots
-  const taskDates = new Set();
-  filteredTasks.forEach(t => {
-    if (t.due_date) {
-      try { taskDates.add(format(parseISO(t.due_date), "yyyy-MM-dd")); } catch {}
-    }
-  });
-
-  const handleDateSelect = (date) => {
-    if (date) setSelectedDate(date);
-  };
 
   return (
     <div data-testid="calendar-panel">
@@ -206,93 +176,41 @@ export const CalendarPanel = () => {
           <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Calendar widget */}
-          <div className="lg:col-span-1">
-            <Card className="card-modern">
-              <CardContent className="p-4">
-                <Calendar
-                  mode="single"
-                  selected={selectedDate}
-                  onSelect={handleDateSelect}
-                  className="w-full calendar-dark"
-                  modifiers={{
-                    hasTask: (date) => taskDates.has(format(date, "yyyy-MM-dd")),
-                  }}
-                  modifiersStyles={{
-                    hasTask: {
-                      fontWeight: "bold",
-                      textDecoration: "underline",
-                      textDecorationColor: "#A78BFA",
-                      textUnderlineOffset: "4px",
-                    },
-                  }}
-                />
-                {/* Selected date tasks */}
-                <div className="mt-4 border-t border-slate-100 dark:border-slate-700 pt-4">
-                  <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-3 uppercase tracking-wider">
-                    {format(selectedDate, "MMMM d, yyyy")}
-                  </h3>
-                  {selectedDateTasks.length === 0 ? (
-                    <p className="text-xs text-slate-400 dark:text-slate-500">No tasks on this date</p>
-                  ) : (
-                    <div className="space-y-2">
-                      {selectedDateTasks.map(task => {
-                        const cfg = typeConfig[task.type] || typeConfig.requirement;
-                        return (
-                          <div key={task.id} className="flex items-start gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700">
-                            <div className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${cfg.color}`} />
-                            <div className="min-w-0 flex-1">
-                              <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">{task.title}</p>
-                              <p className="text-[10px] text-slate-400 dark:text-slate-500">{cfg.label} · {task.product_name}</p>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+        <div className="space-y-6">
+          {/* Overdue */}
+          {overdueTasks.length > 0 && (
+            <div>
+              <h3 className="text-sm font-semibold text-red-700 dark:text-red-400 mb-3 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4" /> Overdue Tasks
+              </h3>
+              <div className="grid gap-3 md:grid-cols-2">
+                {overdueTasks.map(task => (
+                  <TaskCard key={task.id} task={task} isOverdue />
+                ))}
+              </div>
+            </div>
+          )}
 
-          {/* Task lists */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Overdue */}
-            {overdueTasks.length > 0 && (
-              <div>
-                <h3 className="text-sm font-semibold text-red-700 dark:text-red-400 mb-3 flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4" /> Overdue Tasks
-                </h3>
-                <div className="space-y-2">
-                  {overdueTasks.map(task => (
-                    <TaskCard key={task.id} task={task} isOverdue />
-                  ))}
-                </div>
+          {/* Upcoming */}
+          <div>
+            <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-3 flex items-center gap-2">
+              <CalendarDays className="w-4 h-4 text-teal-600 dark:text-teal-400" /> Upcoming Deadlines
+            </h3>
+            {upcomingTasks.length === 0 ? (
+              <Card className="card-modern">
+                <CardContent className="p-8 text-center">
+                  <CalendarDays className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
+                  <p className="text-sm text-slate-400 dark:text-slate-500">No upcoming deadlines</p>
+                  <p className="text-xs text-slate-300 dark:text-slate-600 mt-1">Set due dates on Requirements or UAT items to see them here</p>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid gap-3 md:grid-cols-2">
+                {upcomingTasks.map(task => (
+                  <TaskCard key={task.id} task={task} />
+                ))}
               </div>
             )}
-
-            {/* Upcoming */}
-            <div>
-              <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-3 flex items-center gap-2">
-                <CalendarDays className="w-4 h-4 text-teal-600 dark:text-teal-400" /> Upcoming Deadlines
-              </h3>
-              {upcomingTasks.length === 0 ? (
-                <Card className="border border-slate-200 bg-white">
-                  <CardContent className="p-8 text-center">
-                    <CalendarDays className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-                    <p className="text-sm text-slate-400">No upcoming deadlines</p>
-                    <p className="text-xs text-slate-300 mt-1">Set due dates on Requirements or UAT items to see them here</p>
-                  </CardContent>
-                </Card>
-              ) : (
-                <div className="space-y-2">
-                  {upcomingTasks.map(task => (
-                    <TaskCard key={task.id} task={task} />
-                  ))}
-                </div>
-              )}
-            </div>
           </div>
         </div>
       )}
