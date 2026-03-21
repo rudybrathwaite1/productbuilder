@@ -89,12 +89,12 @@ export const CalendarPanel = () => {
   return (
     <div data-testid="calendar-panel">
       <p className="text-xs font-semibold tracking-widest uppercase text-[#A78BFA] mb-3">
-        Schedule
+        Tasks
       </p>
-      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit']">
-        {viewMode === "master" ? "Master Calendar" : "My Calendar"}
+      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-slate-100 font-['Outfit']">
+        {viewMode === "master" ? "All Tasks" : "My Tasks"}
       </h1>
-      <p className="text-base text-slate-500 mt-2">
+      <p className="text-base text-slate-500 dark:text-slate-400 mt-2">
         {viewMode === "master" ? "All tasks and deadlines across products" : "Your assigned tasks and upcoming deadlines"}
       </p>
 

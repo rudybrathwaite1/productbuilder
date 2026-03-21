@@ -141,13 +141,13 @@ export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle
       <div className="flex-1 py-2 overflow-y-auto" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
         <style>{`.sidebar-nav::-webkit-scrollbar { display: none; }`}</style>
         <nav className={`flex flex-col gap-0.5 ${collapsed ? "px-2" : "px-3"} sidebar-nav`} data-testid="sidebar-nav">
-          {/* Calendar - always visible */}
+          {/* My Tasks - always visible */}
           {!selectedProduct && (
-            <button onClick={() => onNavigate('calendar')} data-testid="nav-calendar" title={collapsed ? "My Calendar" : undefined}
+            <button onClick={() => onNavigate('calendar')} data-testid="nav-calendar" title={collapsed ? "My Tasks" : undefined}
               className={`flex items-center ${collapsed ? "justify-center" : "gap-3"} ${collapsed ? "px-0 py-2.5" : "px-3 py-2.5"} text-sm font-medium rounded-lg transition-all duration-200 w-full text-left
                 ${activePanel === 'calendar' ? "bg-slate-800 text-white shadow-sm ring-1 ring-slate-700" : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"}`}>
               <CalendarDays className="w-[18px] h-[18px] flex-shrink-0" />
-              {!collapsed && <span className="truncate">My Calendar</span>}
+              {!collapsed && <span className="truncate">My Tasks</span>}
             </button>
           )}
 
