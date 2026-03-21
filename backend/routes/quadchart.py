@@ -76,15 +76,15 @@ async def get_shared_quadchart(token: str):
 @router.get("/quadchart/export/pptx")
 async def export_quadchart_pptx():
     from pptx import Presentation
-    from pptx.util import Inches, Pt
-    from pptx.enum.text import PP_ALIGN
+    from pptx.util import Inches, Pt, Emu
+    from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+    from pptx.enum.shapes import MSO_SHAPE
     from pptx.dml.color import RGBColor
 
     doc = await db.quadchart.find_one({}, {"_id": 0})
     if not doc:
         raise HTTPException(status_code=404, detail="No quad chart data")
 
-    # Get milestones data
     selected_ids = doc.get("selected_milestones", [])
     milestones = []
     if selected_ids:
@@ -93,194 +93,342 @@ async def export_quadchart_pptx():
     prs = Presentation()
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
-    slide = prs.slides.add_slide(prs.slide_layouts[6])  # Blank layout
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
 
-    # Colors
-    TEAL = RGBColor(0, 128, 128)
+    # ── Color Palette ──
+    NAVY = RGBColor(23, 37, 63)
     WHITE = RGBColor(255, 255, 255)
-    DARK_GRAY = RGBColor(51, 51, 51)
-    GREEN = RGBColor(34, 139, 34)
-    YELLOW = RGBColor(204, 204, 0)
-    RED = RGBColor(220, 20, 60)
-    BLUE = RGBColor(0, 102, 204)
-    GRAY = RGBColor(169, 169, 169)
+    OFF_WHITE = RGBColor(248, 249, 250)
+    BODY_TEXT = RGBColor(60, 60, 70)
+    SUBTLE = RGBColor(130, 130, 145)
+    HEADER_BG = RGBColor(23, 37, 63)
+    TABLE_HEADER_BG = RGBColor(40, 55, 85)
+    TABLE_ALT_ROW = RGBColor(235, 240, 248)
+    GREEN = RGBColor(16, 163, 74)
+    YELLOW = RGBColor(202, 138, 4)
+    RED = RGBColor(220, 38, 38)
+    BLUE = RGBColor(37, 99, 235)
+    GRAY = RGBColor(148, 163, 184)
 
     status_colors = {"G": GREEN, "Y": YELLOW, "R": RED, "C": BLUE, "N": GRAY}
+    status_labels = {"G": "On Track", "Y": "At Risk", "R": "Off Track", "C": "Complete", "N": "Not Started"}
 
-    # Header
-    txBox = slide.shapes.add_textbox(Inches(0.3), Inches(0.2), Inches(8), Inches(0.6))
-    tf = txBox.text_frame
-    tf.word_wrap = True
-    p = tf.paragraphs[0]
-    p.text = f"Project Name: {doc.get('project_name', '')}"
-    p.font.size = Pt(12)
-    p.font.color.rgb = DARK_GRAY
+    # ── Slide Background ──
+    bg = slide.background
+    bg_fill = bg.fill
+    bg_fill.solid()
+    bg_fill.fore_color.rgb = OFF_WHITE
 
-    txBox2 = slide.shapes.add_textbox(Inches(0.3), Inches(0.7), Inches(8), Inches(0.3))
-    tf2 = txBox2.text_frame
-    p2 = tf2.paragraphs[0]
-    p2.text = f"Owner: {doc.get('owner', '')}  {doc.get('report_date', '')}"
-    p2.font.size = Pt(10)
-    p2.font.color.rgb = DARK_GRAY
+    # ── Top Banner Bar ──
+    banner = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(1.15))
+    banner.fill.solid()
+    banner.fill.fore_color.rgb = NAVY
+    banner.line.fill.background()
 
-    # Status box
+    # Title text
+    title_box = slide.shapes.add_textbox(Inches(0.5), Inches(0.15), Inches(9.5), Inches(0.65))
+    tf_title = title_box.text_frame
+    tf_title.word_wrap = True
+    p_title = tf_title.paragraphs[0]
+    p_title.text = doc.get("project_name", "Quad Chart Report")
+    p_title.font.size = Pt(26)
+    p_title.font.bold = True
+    p_title.font.color.rgb = WHITE
+
+    # Subtitle (Owner + Date)
+    sub_box = slide.shapes.add_textbox(Inches(0.5), Inches(0.75), Inches(9.5), Inches(0.35))
+    tf_sub = sub_box.text_frame
+    p_sub = tf_sub.paragraphs[0]
+    owner = doc.get("owner", "")
+    report_date = doc.get("report_date", "")
+    p_sub.text = f"Owner: {owner}    |    Report Date: {report_date}" if owner else f"Report Date: {report_date}"
+    p_sub.font.size = Pt(13)
+    p_sub.font.color.rgb = RGBColor(180, 198, 220)
+
+    # ── Overall Status Badge (circle in top-right) ──
     status_val = doc.get("overall_status", "G")
     s_color = status_colors.get(status_val, GREEN)
+    s_label = status_labels.get(status_val, "")
 
-    txBox3 = slide.shapes.add_textbox(Inches(8.5), Inches(0.3), Inches(1), Inches(0.3))
-    tf3 = txBox3.text_frame
-    p3 = tf3.paragraphs[0]
-    p3.text = "Status"
-    p3.font.size = Pt(9)
-    p3.alignment = PP_ALIGN.CENTER
-    p3.font.color.rgb = DARK_GRAY
+    # "Overall Status" label
+    lbl_box = slide.shapes.add_textbox(Inches(10.6), Inches(0.08), Inches(2.2), Inches(0.3))
+    tf_lbl = lbl_box.text_frame
+    p_lbl = tf_lbl.paragraphs[0]
+    p_lbl.text = "OVERALL STATUS"
+    p_lbl.font.size = Pt(9)
+    p_lbl.font.bold = True
+    p_lbl.font.color.rgb = RGBColor(140, 160, 190)
+    p_lbl.alignment = PP_ALIGN.CENTER
 
-    shape = slide.shapes.add_shape(1, Inches(8.7), Inches(0.6), Inches(0.5), Inches(0.35))
-    shape.fill.solid()
-    shape.fill.fore_color.rgb = s_color
-    shape.line.fill.background()
-    tf_s = shape.text_frame
-    tf_s.paragraphs[0].text = status_val
-    tf_s.paragraphs[0].font.size = Pt(14)
-    tf_s.paragraphs[0].font.bold = True
-    tf_s.paragraphs[0].font.color.rgb = WHITE
-    tf_s.paragraphs[0].alignment = PP_ALIGN.CENTER
+    # Colored circle
+    circle_size = Inches(0.65)
+    circle_x = Inches(11.35)
+    circle_y = Inches(0.35)
+    circle = slide.shapes.add_shape(MSO_SHAPE.OVAL, circle_x, circle_y, circle_size, circle_size)
+    circle.fill.solid()
+    circle.fill.fore_color.rgb = s_color
+    circle.line.fill.background()
+    tf_circ = circle.text_frame
+    tf_circ.paragraphs[0].alignment = PP_ALIGN.CENTER
+    tf_circ.word_wrap = False
+    run_circ = tf_circ.paragraphs[0].add_run()
+    run_circ.text = status_val
+    run_circ.font.size = Pt(28)
+    run_circ.font.bold = True
+    run_circ.font.color.rgb = WHITE
 
-    # Quadrant Headers
-    left_w = Inches(6.2)
-    right_w = Inches(5.8)
-    header_h = Inches(0.35)
-    top_y = Inches(1.2)
+    # Status label below circle
+    slbl_box = slide.shapes.add_textbox(Inches(10.6), Inches(0.95), Inches(2.2), Inches(0.2))
+    tf_slbl = slbl_box.text_frame
+    p_slbl = tf_slbl.paragraphs[0]
+    p_slbl.text = s_label
+    p_slbl.font.size = Pt(9)
+    p_slbl.font.bold = True
+    p_slbl.font.color.rgb = RGBColor(200, 210, 225)
+    p_slbl.alignment = PP_ALIGN.CENTER
 
-    def add_header_bar(x, y, w, h, text):
-        shape = slide.shapes.add_shape(1, x, y, w, h)
-        shape.fill.solid()
-        shape.fill.fore_color.rgb = TEAL
-        shape.line.fill.background()
-        tf = shape.text_frame
+    # ── Helper: Section Header Bar ──
+    def add_section_header(x, y, w, text):
+        h = Inches(0.38)
+        bar = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, x, y, w, h)
+        bar.fill.solid()
+        bar.fill.fore_color.rgb = HEADER_BG
+        bar.line.fill.background()
+        tf = bar.text_frame
         tf.paragraphs[0].text = text
-        tf.paragraphs[0].font.size = Pt(11)
+        tf.paragraphs[0].font.size = Pt(12)
         tf.paragraphs[0].font.bold = True
         tf.paragraphs[0].font.color.rgb = WHITE
-        tf.paragraphs[0].alignment = PP_ALIGN.CENTER
+        tf.paragraphs[0].alignment = PP_ALIGN.LEFT
+        # Add left padding via space
+        tf.paragraphs[0].text = f"   {text}"
+        return h
 
-    add_header_bar(Inches(0.3), top_y, left_w, header_h, "Project Description/Goals")
-    add_header_bar(Inches(6.6), top_y, right_w, header_h, "Milestones")
+    # ── Helper: Add a status badge to a table cell ──
+    def style_status_cell(cell, code):
+        color = status_colors.get(code, GRAY)
+        cell.fill.solid()
+        cell.fill.fore_color.rgb = color
+        for p in cell.text_frame.paragraphs:
+            p.text = code
+            p.font.size = Pt(12)
+            p.font.bold = True
+            p.font.color.rgb = WHITE
+            p.alignment = PP_ALIGN.CENTER
 
-    # Goals content
-    goals_y = top_y + header_h + Inches(0.05)
-    txBox_g = slide.shapes.add_textbox(Inches(0.3), goals_y, left_w, Inches(1.5))
+    # ── Layout Constants ──
+    left_col_w = Inches(6.2)
+    right_col_w = Inches(6.5)
+    left_x = Inches(0.35)
+    right_x = Inches(6.7)
+    content_top = Inches(1.35)
+
+    # ══════════════════════════════════════
+    # TOP-LEFT: Project Description / Goals
+    # ══════════════════════════════════════
+    hdr_h = add_section_header(left_x, content_top, left_col_w, "Project Description / Goals")
+    goals_y = content_top + hdr_h + Inches(0.08)
+    txBox_g = slide.shapes.add_textbox(left_x + Inches(0.1), goals_y, left_col_w - Inches(0.2), Inches(1.6))
     tf_g = txBox_g.text_frame
     tf_g.word_wrap = True
-    for line in (doc.get("goals", "") or "").split("\n"):
-        if line.strip():
-            p = tf_g.add_paragraph() if tf_g.paragraphs[0].text else tf_g.paragraphs[0]
-            p.text = line
-            p.font.size = Pt(9)
-            p.font.color.rgb = DARK_GRAY
-            p.space_after = Pt(2)
+    goals_text = (doc.get("goals", "") or "").strip()
+    if goals_text:
+        for line in goals_text.split("\n"):
+            if line.strip():
+                p = tf_g.add_paragraph() if tf_g.paragraphs[0].text else tf_g.paragraphs[0]
+                p.text = f"\u2022  {line.strip()}" if not line.strip().startswith(("\u2022", "-", "*")) else f"  {line.strip()}"
+                p.font.size = Pt(11)
+                p.font.color.rgb = BODY_TEXT
+                p.space_after = Pt(4)
+    else:
+        tf_g.paragraphs[0].text = "No goals defined."
+        tf_g.paragraphs[0].font.size = Pt(11)
+        tf_g.paragraphs[0].font.color.rgb = SUBTLE
 
-    # Highlights and Upcoming
-    mid_y = Inches(3.0)
-    half_left = Inches(3.05)
+    # ══════════════════════════════════════
+    # TOP-RIGHT: Milestones Table
+    # ══════════════════════════════════════
+    add_section_header(right_x, content_top, right_col_w, "Milestones")
+    ms_y = content_top + hdr_h + Inches(0.08)
 
-    add_header_bar(Inches(0.3), mid_y, half_left, header_h, "Highlights / Major Accomplishments")
-    add_header_bar(Inches(3.4), mid_y, half_left, header_h, "Upcoming Activities")
-
-    hl_y = mid_y + header_h + Inches(0.05)
-    txBox_h = slide.shapes.add_textbox(Inches(0.3), hl_y, half_left, Inches(1.8))
-    tf_h = txBox_h.text_frame
-    tf_h.word_wrap = True
-    for hl in doc.get("highlights", []):
-        p = tf_h.add_paragraph() if tf_h.paragraphs[0].text else tf_h.paragraphs[0]
-        p.text = f"* {hl}"
-        p.font.size = Pt(9)
-        p.font.color.rgb = DARK_GRAY
-        p.space_after = Pt(2)
-
-    txBox_u = slide.shapes.add_textbox(Inches(3.4), hl_y, half_left, Inches(1.8))
-    tf_u = txBox_u.text_frame
-    tf_u.word_wrap = True
-    for up in doc.get("upcoming", []):
-        p = tf_u.add_paragraph() if tf_u.paragraphs[0].text else tf_u.paragraphs[0]
-        p.text = f"* {up}"
-        p.font.size = Pt(9)
-        p.font.color.rgb = DARK_GRAY
-        p.space_after = Pt(2)
-
-    # Milestones table
-    ms_y = top_y + header_h + Inches(0.05)
     if milestones:
         rows = len(milestones) + 1
-        table = slide.shapes.add_table(rows, 3, Inches(6.6), ms_y, right_w, Inches(0.3 * rows)).table
-        table.columns[0].width = Inches(3.5)
-        table.columns[1].width = Inches(1.2)
-        table.columns[2].width = Inches(1.1)
+        row_h = Inches(0.35)
+        tbl_shape = slide.shapes.add_table(rows, 3, right_x, ms_y, right_col_w, row_h * rows)
+        table = tbl_shape.table
+        table.columns[0].width = Inches(3.8)
+        table.columns[1].width = Inches(1.5)
+        table.columns[2].width = Inches(1.2)
+
+        # Header row
         for i, h in enumerate(["Milestone", "End Date", "Status"]):
             cell = table.cell(0, i)
             cell.text = h
             cell.fill.solid()
-            cell.fill.fore_color.rgb = RGBColor(230, 230, 230)
+            cell.fill.fore_color.rgb = TABLE_HEADER_BG
             for p in cell.text_frame.paragraphs:
-                p.font.size = Pt(9)
+                p.font.size = Pt(11)
                 p.font.bold = True
-                p.font.color.rgb = DARK_GRAY
+                p.font.color.rgb = WHITE
+                p.alignment = PP_ALIGN.CENTER if i > 0 else PP_ALIGN.LEFT
+
         ms_status_map = {"Completed": "C", "In Progress": "G", "At Risk": "Y", "Delayed": "R", "Off Track": "R", "Not Started": "N"}
         for idx, ms in enumerate(milestones):
-            table.cell(idx + 1, 0).text = ms.get("title", "")
-            table.cell(idx + 1, 1).text = ms.get("target_end", "")
-            ms_st = ms_status_map.get(ms.get("status", "Not Started"), "N")
-            table.cell(idx + 1, 2).text = ms_st
-            for col in range(3):
-                for p in table.cell(idx + 1, col).text_frame.paragraphs:
-                    p.font.size = Pt(8)
-                    p.font.color.rgb = DARK_GRAY
+            row_idx = idx + 1
+            # Alternate row bg
+            row_bg = TABLE_ALT_ROW if idx % 2 == 0 else WHITE
+            for col in range(2):
+                table.cell(row_idx, col).fill.solid()
+                table.cell(row_idx, col).fill.fore_color.rgb = row_bg
 
-    # Issues/Risks Table
+            # Milestone name
+            cell_name = table.cell(row_idx, 0)
+            cell_name.text = ms.get("title", "")
+            for p in cell_name.text_frame.paragraphs:
+                p.font.size = Pt(10)
+                p.font.color.rgb = BODY_TEXT
+
+            # End date
+            cell_date = table.cell(row_idx, 1)
+            cell_date.text = ms.get("target_end", "")
+            for p in cell_date.text_frame.paragraphs:
+                p.font.size = Pt(10)
+                p.font.color.rgb = BODY_TEXT
+                p.alignment = PP_ALIGN.CENTER
+
+            # Status — colored cell
+            ms_st = ms_status_map.get(ms.get("status", "Not Started"), "N")
+            style_status_cell(table.cell(row_idx, 2), ms_st)
+    else:
+        no_ms = slide.shapes.add_textbox(right_x + Inches(0.1), ms_y, right_col_w - Inches(0.2), Inches(0.4))
+        no_ms.text_frame.paragraphs[0].text = "No milestones selected."
+        no_ms.text_frame.paragraphs[0].font.size = Pt(11)
+        no_ms.text_frame.paragraphs[0].font.color.rgb = SUBTLE
+
+    # ══════════════════════════════════════
+    # MIDDLE-LEFT: Highlights + Upcoming (side by side)
+    # ══════════════════════════════════════
+    mid_y = Inches(3.4)
+    half_w = Inches(3.05)
+
+    add_section_header(left_x, mid_y, half_w, "Highlights")
+    add_section_header(left_x + half_w + Inches(0.1), mid_y, half_w, "Upcoming Activities")
+
+    hl_y = mid_y + hdr_h + Inches(0.08)
+
+    # Highlights
+    txBox_h = slide.shapes.add_textbox(left_x + Inches(0.1), hl_y, half_w - Inches(0.2), Inches(1.7))
+    tf_h = txBox_h.text_frame
+    tf_h.word_wrap = True
+    for hl in doc.get("highlights", []):
+        p = tf_h.add_paragraph() if tf_h.paragraphs[0].text else tf_h.paragraphs[0]
+        p.text = f"\u2022  {hl}"
+        p.font.size = Pt(10)
+        p.font.color.rgb = BODY_TEXT
+        p.space_after = Pt(4)
+    if not doc.get("highlights"):
+        tf_h.paragraphs[0].text = "No highlights."
+        tf_h.paragraphs[0].font.size = Pt(10)
+        tf_h.paragraphs[0].font.color.rgb = SUBTLE
+
+    # Upcoming
+    txBox_u = slide.shapes.add_textbox(left_x + half_w + Inches(0.2), hl_y, half_w - Inches(0.2), Inches(1.7))
+    tf_u = txBox_u.text_frame
+    tf_u.word_wrap = True
+    for up in doc.get("upcoming", []):
+        p = tf_u.add_paragraph() if tf_u.paragraphs[0].text else tf_u.paragraphs[0]
+        p.text = f"\u2022  {up}"
+        p.font.size = Pt(10)
+        p.font.color.rgb = BODY_TEXT
+        p.space_after = Pt(4)
+    if not doc.get("upcoming"):
+        tf_u.paragraphs[0].text = "No upcoming activities."
+        tf_u.paragraphs[0].font.size = Pt(10)
+        tf_u.paragraphs[0].font.color.rgb = SUBTLE
+
+    # ══════════════════════════════════════
+    # BOTTOM: Issues / Risks Table (full width)
+    # ══════════════════════════════════════
     issues = doc.get("issues", [])
-    issue_y = Inches(5.0)
-    add_header_bar(Inches(0.3), issue_y, Inches(12.1), header_h, "Issues/Risks")
+    issue_y = Inches(5.35)
+    full_w = Inches(12.6)
+    add_section_header(left_x, issue_y, full_w, "Issues / Risks")
 
     if issues:
         i_rows = len(issues) + 1
-        i_table = slide.shapes.add_table(i_rows, 5, Inches(0.3), issue_y + header_h + Inches(0.05), Inches(12.1), Inches(0.3 * i_rows)).table
+        row_h = Inches(0.35)
+        i_tbl_shape = slide.shapes.add_table(i_rows, 5, left_x, issue_y + hdr_h + Inches(0.08), full_w, row_h * i_rows)
+        i_table = i_tbl_shape.table
         i_table.columns[0].width = Inches(3.5)
         i_table.columns[1].width = Inches(1.5)
-        i_table.columns[2].width = Inches(4)
-        i_table.columns[3].width = Inches(1.2)
-        i_table.columns[4].width = Inches(1.9)
-        for i, h in enumerate(["Issue / Risks", "Owner(s)", "Mitigation / Next Steps", "Impact (H/M/L)", "Due Date"]):
+        i_table.columns[2].width = Inches(4.2)
+        i_table.columns[3].width = Inches(1.3)
+        i_table.columns[4].width = Inches(2.1)
+        for i, h in enumerate(["Issue / Risk", "Owner(s)", "Mitigation / Next Steps", "Impact", "Due Date"]):
             cell = i_table.cell(0, i)
             cell.text = h
             cell.fill.solid()
-            cell.fill.fore_color.rgb = RGBColor(230, 230, 230)
+            cell.fill.fore_color.rgb = TABLE_HEADER_BG
             for p in cell.text_frame.paragraphs:
-                p.font.size = Pt(9)
+                p.font.size = Pt(11)
                 p.font.bold = True
-                p.font.color.rgb = DARK_GRAY
+                p.font.color.rgb = WHITE
         for idx, issue in enumerate(issues):
-            i_table.cell(idx + 1, 0).text = issue.get("issue", "")
-            i_table.cell(idx + 1, 1).text = issue.get("owner", "")
-            i_table.cell(idx + 1, 2).text = issue.get("mitigation", "")
-            i_table.cell(idx + 1, 3).text = issue.get("impact", "")
-            i_table.cell(idx + 1, 4).text = issue.get("due_date", "")
-            for col in range(5):
-                for p in i_table.cell(idx + 1, col).text_frame.paragraphs:
-                    p.font.size = Pt(8)
-                    p.font.color.rgb = DARK_GRAY
+            row_bg = TABLE_ALT_ROW if idx % 2 == 0 else WHITE
+            vals = [
+                issue.get("issue", ""),
+                issue.get("owner", ""),
+                issue.get("mitigation", ""),
+                issue.get("impact", ""),
+                issue.get("due_date", ""),
+            ]
+            for col, val in enumerate(vals):
+                cell = i_table.cell(idx + 1, col)
+                cell.text = val
+                cell.fill.solid()
+                cell.fill.fore_color.rgb = row_bg
+                for p in cell.text_frame.paragraphs:
+                    p.font.size = Pt(10)
+                    p.font.color.rgb = BODY_TEXT
+    else:
+        no_iss = slide.shapes.add_textbox(left_x + Inches(0.1), issue_y + hdr_h + Inches(0.1), full_w, Inches(0.4))
+        no_iss.text_frame.paragraphs[0].text = "No issues or risks reported."
+        no_iss.text_frame.paragraphs[0].font.size = Pt(11)
+        no_iss.text_frame.paragraphs[0].font.color.rgb = SUBTLE
 
-    # Legend
-    legend_y = Inches(7.0)
-    txBox_l = slide.shapes.add_textbox(Inches(0.3), legend_y, Inches(10), Inches(0.3))
-    tf_l = txBox_l.text_frame
-    p_l = tf_l.paragraphs[0]
-    p_l.font.size = Pt(8)
-    legend_items = [("G", "On Track", GREEN), ("Y", "At Risk", YELLOW), ("R", "Off Track", RED), ("N", "Not Started", GRAY), ("C", "Complete", BLUE)]
+    # ══════════════════════════════════════
+    # LEGEND BAR (bottom of slide)
+    # ══════════════════════════════════════
+    legend_y = Inches(7.05)
+    legend_items = [
+        ("G", "On Track", GREEN),
+        ("Y", "At Risk", YELLOW),
+        ("R", "Off Track", RED),
+        ("N", "Not Started", GRAY),
+        ("C", "Complete", BLUE),
+    ]
+    dot_size = Inches(0.22)
+    x_cursor = Inches(0.5)
     for code, label, color in legend_items:
-        run = p_l.add_run()
-        run.text = f"  {code} {label}  "
-        run.font.size = Pt(8)
-        run.font.color.rgb = color
+        # Colored dot
+        dot = slide.shapes.add_shape(MSO_SHAPE.OVAL, x_cursor, legend_y, dot_size, dot_size)
+        dot.fill.solid()
+        dot.fill.fore_color.rgb = color
+        dot.line.fill.background()
+        tf_dot = dot.text_frame
+        tf_dot.paragraphs[0].alignment = PP_ALIGN.CENTER
+        run_d = tf_dot.paragraphs[0].add_run()
+        run_d.text = code
+        run_d.font.size = Pt(9)
+        run_d.font.bold = True
+        run_d.font.color.rgb = WHITE
+
+        # Label text
+        lbl = slide.shapes.add_textbox(x_cursor + dot_size + Inches(0.05), legend_y, Inches(1), dot_size)
+        lbl.text_frame.paragraphs[0].text = label
+        lbl.text_frame.paragraphs[0].font.size = Pt(9)
+        lbl.text_frame.paragraphs[0].font.color.rgb = BODY_TEXT
+        x_cursor += dot_size + Inches(0.05) + Inches(0.9)
 
     buffer = io.BytesIO()
     prs.save(buffer)
