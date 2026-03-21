@@ -285,7 +285,7 @@ export const StakeholderFeedbackPanel = () => {
           <CardContent className="p-5 flex items-center gap-4 flex-wrap">
             <div className="flex items-center gap-2">
               <MessageSquare className="w-4 h-4 text-slate-400" />
-              <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">{summary.total} Feedback{summary.total !== 1 ? " Items" : " Item"}</span>
+              <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">{summary.total} Item{summary.total !== 1 ? "s" : ""}</span>
             </div>
             <Separator orientation="vertical" className="h-5 dark:bg-slate-700" />
             <div className="flex items-center gap-2 flex-wrap">
