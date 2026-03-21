@@ -143,9 +143,15 @@ const GanttChart = ({ milestones, onMoveUp, onMoveDown }) => {
                       <ChevronDown className="w-3.5 h-3.5" />
                     </button>
                   </div>
-                  <div className="w-36 flex-shrink-0 pr-3 py-2">
-                    <p className="text-xs font-semibold text-slate-700 truncate">{m.title}</p>
+                  <div className="w-36 flex-shrink-0 pr-3 py-2 group relative">
+                    <p className="text-xs font-semibold text-slate-700 truncate cursor-default" title={m.title}>{m.title}</p>
                     <Badge className={`${cfg.bg} ${cfg.text} ${cfg.border} border text-[9px] mt-0.5`}>{m.status}</Badge>
+                    {/* Tooltip on hover */}
+                    <div className="absolute left-0 bottom-full mb-1 z-50 hidden group-hover:block">
+                      <div className="bg-slate-900 text-white text-xs px-2.5 py-1.5 rounded shadow-lg max-w-xs whitespace-normal break-words">
+                        {m.title}
+                      </div>
+                    </div>
                   </div>
                   <div className={`flex-1 relative h-12 rounded-md border ${lane.border} ${lane.bg}`}>
                     {/* Today line inside each bar row */}
