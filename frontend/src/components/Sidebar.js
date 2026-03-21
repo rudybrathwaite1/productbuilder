@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { LayoutDashboard, Eye, Users, AlertTriangle, GitMerge, Table2, Workflow, Sparkles, FlaskConical, ShieldCheck, MessageSquare, Milestone, FileDown, PanelLeftClose, PanelLeftOpen, BarChart3, Package, Settings, LogOut, ChevronLeft, ChevronUp, XCircle, CalendarDays } from "lucide-react";
+import { LayoutDashboard, Eye, Users, AlertTriangle, GitMerge, Table2, Workflow, Sparkles, FlaskConical, ShieldCheck, MessageSquare, Milestone, FileDown, PanelLeftClose, PanelLeftOpen, BarChart3, Package, Settings, LogOut, ChevronLeft, ChevronUp, XCircle, CalendarDays, UserCog } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -196,6 +196,17 @@ export const Sidebar = ({ activePanel, onNavigate, onExport, collapsed, onToggle
               >
                 <Package className="w-4 h-4" />
                 <span>My Products</span>
+              </button>
+
+              {/* Profile Settings */}
+              <button 
+                onClick={() => handleMenuItemClick('settings')} 
+                data-testid="nav-profile-settings"
+                className={`flex items-center gap-3 w-full px-4 py-3 text-sm font-medium transition-colors
+                  ${activePanel === 'settings' ? "bg-[#00D4C8]/20 text-[#00D4C8]" : "text-slate-300 hover:bg-slate-700/50 hover:text-white"}`}
+              >
+                <UserCog className="w-4 h-4" />
+                <span>Profile Settings</span>
               </button>
 
               {/* Admin Panel - Only for admins */}
