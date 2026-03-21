@@ -240,6 +240,7 @@ export const StakeholderFeedbackPanel = () => {
   const [stakeholders, setStakeholders] = useState([]);
   const [showTicketModal, setShowTicketModal] = useState(false);
   const [filterCategory, setFilterCategory] = useState(null);
+  const [showForm, setShowForm] = useState(false);
 
   const fetchFeedback = useCallback(async () => {
     try {
@@ -265,6 +266,7 @@ export const StakeholderFeedbackPanel = () => {
     try {
       await axios.post(`${API}/feedback`, { ...formData, role: formData.title || "Stakeholder", product_id: productId });
       setFormData({ stakeholder_name: "", title: "", category: "", comment: "" });
+      setShowForm(false);
       await fetchFeedback();
       if (category === "Bug" || category === "Enhancement") {
         setShowTicketModal(true);
@@ -307,64 +309,77 @@ export const StakeholderFeedbackPanel = () => {
         </Card>
       )}
 
-      <Card className="card-modern mb-8" data-testid="feedback-form-card">
-        <CardContent className="p-6">
-          <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100 font-['Outfit'] mb-5">Submit Communication</h3>
-          <form onSubmit={handleSubmit} className="space-y-4" data-testid="feedback-form">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 block">Stakeholder Name</label>
-                <Select value={formData.stakeholder_name} onValueChange={(val) => {
-                  const found = stakeholders.find(s => s.name === val);
-                  setFormData((prev) => ({ ...prev, stakeholder_name: val, title: found?.position || "" }));
-                }}>
-                  <SelectTrigger data-testid="input-stakeholder-name" className="dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"><SelectValue placeholder="Select stakeholder" /></SelectTrigger>
-                  <SelectContent className="dark:bg-slate-800 dark:border-slate-700">
-                    {stakeholders.map((s) => (<SelectItem key={s.id} value={s.name} className="dark:text-slate-100 dark:hover:bg-slate-700">{s.name}</SelectItem>))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 block">Title</label>
-                <Input value={formData.title} disabled className="bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300" data-testid="select-role" />
-              </div>
-              <div>
-                <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 block">Category</label>
-                <Select value={formData.category} onValueChange={(val) => setFormData((prev) => ({ ...prev, category: val }))}>
-                  <SelectTrigger data-testid="select-category" className="dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"><SelectValue placeholder="Select category" /></SelectTrigger>
-                  <SelectContent className="dark:bg-slate-800 dark:border-slate-700">
-                    <SelectItem value="Concern" className="dark:text-slate-100 dark:hover:bg-slate-700">Concern</SelectItem>
-                    <SelectItem value="Approval" className="dark:text-slate-100 dark:hover:bg-slate-700">Approval</SelectItem>
-                    <SelectItem value="Question" className="dark:text-slate-100 dark:hover:bg-slate-700">Question</SelectItem>
-                    <SelectItem value="Decision" className="dark:text-slate-100 dark:hover:bg-slate-700">Decision</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <div>
-              <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 block">Comment</label>
-              <Textarea data-testid="textarea-comment" placeholder="Share your feedback, concerns, or suggestions..." rows={4}
-                value={formData.comment} onChange={(e) => setFormData((prev) => ({ ...prev, comment: e.target.value }))} 
-                className="dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" />
-            </div>
-            <Button type="submit" disabled={submitting || !formData.stakeholder_name || !formData.category || !formData.comment}
-              className="bg-[#00D4C8] hover:bg-[#00B8AE] text-white font-semibold disabled:opacity-50" data-testid="submit-feedback-btn">
-              <Send className="w-4 h-4 mr-2" />{submitting ? "Submitting..." : "Submit"}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-
       <div className="flex flex-col gap-4" data-testid="feedback-cards-list">
         {(filterCategory ? feedbackItems.filter(item => item.category === filterCategory) : feedbackItems).map((item) => (
           <FeedbackCard key={item.id} item={item} stakeholders={stakeholders} onRefresh={fetchFeedback} />
         ))}
       </div>
 
-      {feedbackItems.length === 0 && (
+      {feedbackItems.length === 0 && !showForm && (
         <div className="text-center py-12 text-slate-400 dark:text-slate-500" data-testid="no-feedback">
           <MessageSquare className="w-10 h-10 mx-auto mb-3 opacity-40" />
-          <p className="text-sm">No feedback submitted yet. Use the form above to get started.</p>
+          <p className="text-sm">No communications yet. Click the button below to get started.</p>
+        </div>
+      )}
+
+      {showForm ? (
+        <Card className="card-modern mt-6" data-testid="feedback-form-card">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-5">
+              <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100 font-['Outfit']">Submit Communication</h3>
+              <button onClick={() => setShowForm(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors" data-testid="close-form-btn">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleSubmit} className="space-y-4" data-testid="feedback-form">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 block">Stakeholder Name</label>
+                  <Select value={formData.stakeholder_name} onValueChange={(val) => {
+                    const found = stakeholders.find(s => s.name === val);
+                    setFormData((prev) => ({ ...prev, stakeholder_name: val, title: found?.position || "" }));
+                  }}>
+                    <SelectTrigger data-testid="input-stakeholder-name" className="dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"><SelectValue placeholder="Select stakeholder" /></SelectTrigger>
+                    <SelectContent className="dark:bg-slate-800 dark:border-slate-700">
+                      {stakeholders.map((s) => (<SelectItem key={s.id} value={s.name} className="dark:text-slate-100 dark:hover:bg-slate-700">{s.name}</SelectItem>))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 block">Title</label>
+                  <Input value={formData.title} disabled className="bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300" data-testid="select-role" />
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 block">Category</label>
+                  <Select value={formData.category} onValueChange={(val) => setFormData((prev) => ({ ...prev, category: val }))}>
+                    <SelectTrigger data-testid="select-category" className="dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"><SelectValue placeholder="Select category" /></SelectTrigger>
+                    <SelectContent className="dark:bg-slate-800 dark:border-slate-700">
+                      <SelectItem value="Concern" className="dark:text-slate-100 dark:hover:bg-slate-700">Concern</SelectItem>
+                      <SelectItem value="Approval" className="dark:text-slate-100 dark:hover:bg-slate-700">Approval</SelectItem>
+                      <SelectItem value="Question" className="dark:text-slate-100 dark:hover:bg-slate-700">Question</SelectItem>
+                      <SelectItem value="Decision" className="dark:text-slate-100 dark:hover:bg-slate-700">Decision</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div>
+                <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 block">Comment</label>
+                <Textarea data-testid="textarea-comment" placeholder="Share your feedback, concerns, or suggestions..." rows={4}
+                  value={formData.comment} onChange={(e) => setFormData((prev) => ({ ...prev, comment: e.target.value }))} 
+                  className="dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" />
+              </div>
+              <Button type="submit" disabled={submitting || !formData.stakeholder_name || !formData.category || !formData.comment}
+                className="bg-[#00D4C8] hover:bg-[#00B8AE] text-white font-semibold disabled:opacity-50" data-testid="submit-feedback-btn">
+                <Send className="w-4 h-4 mr-2" />{submitting ? "Submitting..." : "Submit"}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="mt-6">
+          <Button onClick={() => setShowForm(true)} className="bg-[#00D4C8] hover:bg-[#00B8AE] text-white font-semibold" data-testid="add-new-comm-btn">
+            <Send className="w-4 h-4 mr-2" /> Add New Comm
+          </Button>
         </div>
       )}
 
