@@ -79,9 +79,20 @@ Multi-product management application (PLM tool) for University of St. Augustine 
 - [x] Backend modular refactoring (2470 lines → organized modules)
 - [x] Fix group_title data migration for old mapping records
 
+### Phase 7 - UI Modernization & User Settings (Completed - March 21, 2026)
+- [x] Full dark/light mode toggle in header (glassmorphism dark theme)
+- [x] User profile section in header (avatar, name, email, logout dropdown)
+- [x] Profile Settings page with profile update, password change, and preferences
+- [x] Theme preferences (light/dark/system) with persistence
+- [x] Notification preferences (in-app, email, compact view)
+- [x] ThemeContext for global theme state management
+
 ## API Endpoints
 ### Auth
 - POST /api/auth/login, GET /api/auth/me
+- PATCH /api/auth/profile (update name/email)
+- POST /api/auth/change-password (change password)
+- GET/PUT /api/auth/preferences (user preferences)
 
 ### Admin
 - GET/POST /api/admin/users, PATCH/DELETE /api/admin/users/{id}
@@ -109,15 +120,18 @@ Multi-product management application (PLM tool) for University of St. Augustine 
 ## Key Files
 - `/app/backend/server.py` - Main entry point (modular)
 - `/app/backend/routes/` - All API route handlers
+- `/app/backend/routes/auth.py` - Auth endpoints including profile/password/preferences
 - `/app/backend/models/` - Pydantic models
 - `/app/backend/core/` - Config, database, auth
-- `/app/frontend/src/components/AppHeader.js` - Header + notification bell
+- `/app/frontend/src/components/AppHeader.js` - Header + notification bell + user profile dropdown
+- `/app/frontend/src/components/ProfileSettings.js` - Profile settings page
 - `/app/frontend/src/components/AdminPanel.js` - Admin panel (Users, Products, Stakeholders)
 - `/app/frontend/src/components/CalendarPanel.js` - Calendar views
 - `/app/frontend/src/components/DashboardPanel.js` - Dashboard + My Tasks widget
 - `/app/frontend/src/components/Pagination.js` - Reusable pagination component
 - `/app/frontend/src/components/Sidebar.js` - Navigation (mobile responsive)
-- `/app/frontend/src/contexts/AuthContext.js` - Auth state
+- `/app/frontend/src/contexts/AuthContext.js` - Auth state + refreshUser
+- `/app/frontend/src/contexts/ThemeContext.js` - Dark/light mode state
 
 ## Backlog
 - **P2**: Deadline approaching notifications (WebSocket for real-time)
@@ -129,4 +143,5 @@ Multi-product management application (PLM tool) for University of St. Augustine 
 - Team Member (Business): kdube / Password123!
 
 ## Testing Reports
-- /app/test_reports/iteration_14.json - Latest (all tests passed)
+- /app/test_reports/iteration_15.json - Latest (Profile Settings - all tests passed)
+- /app/test_reports/iteration_14.json - Dashboard & Pagination
