@@ -13,9 +13,9 @@ import { Pagination } from "@/components/Pagination";
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const statusConfig = {
-  "Solution Out of Scope": { border: "border-l-[#FF6B6B]", badge: "bg-red-50 text-red-700 border-red-200", dot: "bg-red-500" },
-  "Solution In Scope": { border: "border-l-[#F5B731]", badge: "bg-amber-50 text-amber-700 border-amber-200", dot: "bg-amber-500" },
-  "Solution Completed": { border: "border-l-[#39D98A]", badge: "bg-green-50 text-green-700 border-green-200", dot: "bg-green-500" },
+  "Solution Out of Scope": { border: "border-l-[#FF6B6B]", badge: "bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 border-red-200 dark:border-red-800", dot: "bg-red-500" },
+  "Solution In Scope": { border: "border-l-[#F5B731]", badge: "bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800", dot: "bg-amber-500" },
+  "Solution Completed": { border: "border-l-[#39D98A]", badge: "bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800", dot: "bg-green-500" },
 };
 
 const statusCycle = { "Solution Out of Scope": "Solution In Scope", "Solution In Scope": "Solution Completed", "Solution Completed": "Solution Out of Scope" };
@@ -91,18 +91,18 @@ export const PainPointsPanel = () => {
       <p className="text-xs font-semibold tracking-widest uppercase text-[#FF6B6B] mb-3">
         Current Challenges
       </p>
-      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit']">
+      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-slate-100 font-['Outfit']">
         Pain Points
       </h1>
-      <p className="text-base text-slate-500 mt-2">
+      <p className="text-base text-slate-500 dark:text-slate-400 mt-2">
         Key friction areas in the current manual review workflow
       </p>
 
-      <Separator className="my-8 bg-slate-200" />
+      <Separator className="my-8 bg-slate-200 dark:bg-slate-700" />
 
       {/* Status counters */}
       <div className="flex items-center gap-3 mb-6 flex-wrap" data-testid="painpoint-counters">
-        <Badge className="bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-100">
+        <Badge className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
           {counts.total} Total
         </Badge>
         {["Solution Out of Scope", "Solution In Scope", "Solution Completed"].map((s) => {
@@ -127,19 +127,19 @@ export const PainPointsPanel = () => {
             return (
               <Card
                 key={point.id}
-                className={`border border-slate-200 shadow-sm bg-white border-l-4 ${cfg.border} hover:shadow-md transition-all duration-300`}
+                className={`card-modern border-l-4 ${cfg.border}`}
                 data-testid={`pain-point-card-${point.id}`}
               >
                 <CardContent className="p-6">
                   <div className="flex items-start gap-4">
-                    <span className="flex-shrink-0 w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-sm font-bold font-['Outfit']">
+                    <span className="flex-shrink-0 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center text-sm font-bold font-['Outfit']">
                       {i + 1}
                     </span>
                     <div className="flex-1 min-w-0">
-                      <h3 className="text-base font-semibold text-slate-800 font-['Outfit'] mb-2">
+                      <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100 font-['Outfit'] mb-2">
                         {point.title}
                       </h3>
-                      <p className="text-sm text-slate-500 leading-relaxed mb-3">
+                      <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-3">
                         {point.description}
                       </p>
                       <div className="flex items-center gap-2">
@@ -154,7 +154,7 @@ export const PainPointsPanel = () => {
                         </button>
                         <button
                           onClick={() => deletePoint(point.id)}
-                          className="p-1.5 rounded hover:bg-red-50 text-slate-300 hover:text-red-500 transition-colors"
+                          className="p-1.5 rounded text-slate-500 dark:text-slate-400 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors"
                           title="Delete"
                           data-testid={`painpoint-delete-${point.id}`}
                         >
@@ -175,14 +175,15 @@ export const PainPointsPanel = () => {
 
       {/* Add pain point */}
       {showForm ? (
-        <Card className="mt-6 border border-slate-200 shadow-sm bg-white" data-testid="add-painpoint-form">
+        <Card className="mt-6 card-modern" data-testid="add-painpoint-form">
           <CardContent className="p-6">
-            <h3 className="text-sm font-semibold text-slate-700 font-['Outfit'] mb-4">Add Pain Point</h3>
+            <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200 font-['Outfit'] mb-4">Add Pain Point</h3>
             <div className="space-y-3">
               <Input
                 placeholder="Pain point title"
                 value={formData.title}
                 onChange={(e) => setFormData((p) => ({ ...p, title: e.target.value }))}
+                className="dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"
                 data-testid="painpoint-title-input"
               />
               <Textarea
@@ -190,19 +191,20 @@ export const PainPointsPanel = () => {
                 rows={3}
                 value={formData.description}
                 onChange={(e) => setFormData((p) => ({ ...p, description: e.target.value }))}
+                className="dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"
                 data-testid="painpoint-description-input"
               />
               <div className="flex items-center gap-2">
                 <Button
                   onClick={addPoint}
                   disabled={submitting || !formData.title.trim() || !formData.description.trim()}
-                  className="bg-[#0F172A] hover:bg-slate-800 text-white"
+                  className="bg-slate-700 hover:bg-slate-600 text-white"
                   data-testid="painpoint-submit-btn"
                 >
                   <Plus className="w-4 h-4 mr-2" />
                   {submitting ? "Adding..." : "Add Pain Point"}
                 </Button>
-                <Button variant="outline" onClick={() => { setShowForm(false); setFormData({ title: "", description: "" }); }}>
+                <Button variant="outline" onClick={() => { setShowForm(false); setFormData({ title: "", description: "" }); }} className="dark:bg-slate-800 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700">
                   Cancel
                 </Button>
               </div>
@@ -212,7 +214,7 @@ export const PainPointsPanel = () => {
       ) : (
         <Button
           onClick={() => setShowForm(true)}
-          className="mt-6 bg-[#0F172A] hover:bg-slate-800 text-white shadow-sm"
+          className="mt-6 bg-slate-700 hover:bg-slate-600 text-white shadow-sm"
           data-testid="add-painpoint-btn"
         >
           <Plus className="w-4 h-4 mr-2" />
