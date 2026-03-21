@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FileDown, Plus, Trash2, Save, Check, Loader2, CalendarDays, X } from "lucide-react";
 import axios from "axios";
+import { useAuth } from "@/contexts/AuthContext";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -24,25 +25,31 @@ const getStatusConfig = (val) => statusOptions.find((s) => s.value === val) || s
 const msStatusMap = { Completed: "C", "In Progress": "G", "At Risk": "Y", Delayed: "R", "Off Track": "R", "Not Started": "N" };
 
 export const QuadChartPanel = () => {
+  const { selectedProduct } = useAuth();
+  const productId = selectedProduct?.id;
   const [data, setData] = useState(null);
   const [milestones, setMilestones] = useState([]);
   const [requirements, setRequirements] = useState([]);
+  const [stakeholders, setStakeholders] = useState([]);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [exporting, setExporting] = useState(false);
 
   const fetchData = useCallback(async () => {
     try {
-      const [qcRes, msRes, reqRes] = await Promise.all([
+      const params = productId ? { product_id: productId } : {};
+      const [qcRes, msRes, reqRes, shRes] = await Promise.all([
         axios.get(`${API}/quadchart`),
-        axios.get(`${API}/milestones`),
-        axios.get(`${API}/requirements`),
+        axios.get(`${API}/milestones`, { params }),
+        axios.get(`${API}/requirements`, { params }),
+        axios.get(`${API}/stakeholders`, { params }),
       ]);
       setData(qcRes.data);
       setMilestones(msRes.data);
       setRequirements(reqRes.data);
+      setStakeholders(shRes.data);
     } catch (e) { console.error(e); }
-  }, []);
+  }, [productId]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
@@ -145,7 +152,17 @@ export const QuadChartPanel = () => {
             </div>
             <div className="md:col-span-3">
               <label className="text-[10px] font-semibold tracking-widest uppercase text-slate-400 mb-1 block">Owner</label>
-              <Input value={data.owner || ""} onChange={(e) => updateField("owner", e.target.value)} data-testid="qc-owner" />
+              <Select value={data.owner || ""} onValueChange={(val) => updateField("owner", val)}>
+                <SelectTrigger data-testid="qc-owner"><SelectValue placeholder="Select IT stakeholder" /></SelectTrigger>
+                <SelectContent>
+                  {stakeholders.filter(s => s.type === "it" || s.type === "IT").map((s) => (
+                    <SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>
+                  ))}
+                  {stakeholders.filter(s => s.type === "it" || s.type === "IT").length === 0 && (
+                    <SelectItem value="__none" disabled>No IT stakeholders found</SelectItem>
+                  )}
+                </SelectContent>
+              </Select>
             </div>
             <div className="md:col-span-2">
               <label className="text-[10px] font-semibold tracking-widest uppercase text-slate-400 mb-1 block">Report Date</label>
