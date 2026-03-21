@@ -93,9 +93,13 @@ async def startup_tasks():
     await db.user_products.create_index([("user_id", 1), ("product_id", 1)])
     
     # Fix group_title for old mapping records (P2 task)
+    # Handle missing, null, and empty group_title by falling back to section field
     await db.mappings.update_many(
-        {"group_title": {"$exists": False}},
-        [{"$set": {"group_title": {"$ifNull": ["$section", ""]}}}]
+        {"$or": [
+            {"group_title": {"$exists": False}},
+            {"group_title": None},
+        ]},
+        [{"$set": {"group_title": {"$ifNull": ["$section", "Other"]}}}]
     )
     
     logging.info("Startup tasks completed")
