@@ -53,8 +53,8 @@ app.add_middleware(
 @app.on_event("startup")
 async def startup_tasks():
     """Initialize database and create default admin user."""
-    # Create admin user if not exists
-    admin_exists = await db.users.find_one({"username": "admin"})
+    # Create admin user if no admin exists at all (handles renamed admin)
+    admin_exists = await db.users.find_one({"role": "admin"})
     if not admin_exists:
         admin_user = User(
             username="admin",
@@ -63,8 +63,11 @@ async def startup_tasks():
             email="admin@productbuilder.com",
             role="admin"
         )
-        await db.users.insert_one(admin_user.model_dump())
-        logging.info("Admin user created: admin / Password123!")
+        try:
+            await db.users.insert_one(admin_user.model_dump())
+            logging.info("Admin user created: admin / Password123!")
+        except Exception as e:
+            logging.warning(f"Admin user creation skipped (may already exist): {e}")
     
     # Tag existing mappings without a program field as Program C
     await db.mappings.update_many({"program": {"$exists": False}}, {"$set": {"program": "Program C"}})

@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from datetime import datetime, timezone, timedelta
 import uuid
 import jwt
+import logging
 
 from core.database import db
 from core.auth import get_admin_user, get_current_user, hash_password, create_token
@@ -12,6 +13,7 @@ from models.product import Product, ProductCreate, ProductUpdate
 from models.stakeholder import GlobalStakeholder, GlobalStakeholderCreate, GlobalStakeholderUpdate, Stakeholder
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
 # ─── User Management ───
@@ -34,7 +36,14 @@ async def create_user(data: UserCreate, admin: dict = Depends(get_admin_user)):
         email=data.email,
         role=data.role
     )
-    await db.users.insert_one(user.model_dump())
+    try:
+        await db.users.insert_one(user.model_dump())
+    except Exception as e:
+        if "duplicate key" in str(e).lower():
+            raise HTTPException(status_code=400, detail="Username already exists")
+        logger.error(f"Failed to create user '{data.username}': {e}")
+        raise HTTPException(status_code=500, detail="Failed to create user")
+    logger.info(f"User created: username={data.username}, role={data.role}, by admin={admin['username']}")
     return {"id": user.id, "username": user.username, "name": user.name, "role": user.role}
 
 
@@ -50,6 +59,7 @@ async def update_user(user_id: str, data: UserUpdate, admin: dict = Depends(get_
     )
     if not result:
         raise HTTPException(status_code=404, detail="User not found")
+    logger.info(f"User updated: id={user_id}, fields={list(update_data.keys())}, by admin={admin['username']}")
     return result
 
 
@@ -57,11 +67,22 @@ async def update_user(user_id: str, data: UserUpdate, admin: dict = Depends(get_
 async def delete_user(user_id: str, admin: dict = Depends(get_admin_user)):
     if user_id == admin["id"]:
         raise HTTPException(status_code=400, detail="Cannot delete yourself")
+    # Prevent deleting the last admin
+    target = await db.users.find_one({"id": user_id}, {"_id": 0})
+    if not target:
+        raise HTTPException(status_code=404, detail="User not found")
+    if target.get("role") == "admin":
+        admin_count = await db.users.count_documents({"role": "admin"})
+        if admin_count <= 1:
+            raise HTTPException(status_code=400, detail="Cannot delete the last admin user")
     result = await db.users.delete_one({"id": user_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="User not found")
-    # Remove user from all product assignments
+    # Cascade: remove user from all product assignments
     await db.user_products.delete_many({"user_id": user_id})
+    # Cascade: clean up user's notifications
+    await db.notifications.delete_many({"user_id": user_id})
+    logger.info(f"User deleted: id={user_id}, username={target.get('username')}, by admin={admin['username']}")
     return {"status": "deleted"}
 
 
