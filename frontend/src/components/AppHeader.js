@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Bell, Check, CheckCheck, Trash2, Sparkles, FlaskConical, CalendarDays, Info, ExternalLink, Menu, X as XIcon, Sun, Moon } from "lucide-react";
+import { Bell, Check, CheckCheck, Trash2, Sparkles, FlaskConical, CalendarDays, Info, ExternalLink, Menu, X as XIcon, Sun, Moon, LogOut, ChevronDown, User } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { formatDistanceToNow, parseISO } from "date-fns";
 import axios from "axios";
@@ -21,13 +21,15 @@ const typeColors = {
 };
 
 export const AppHeader = ({ onNavigate, onMobileMenuToggle, mobileMenuOpen }) => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const [showDropdown, setShowDropdown] = useState(false);
+  const [showUserMenu, setShowUserMenu] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const dropdownRef = useRef(null);
+  const userMenuRef = useRef(null);
 
   const fetchUnreadCount = useCallback(async () => {
     try {
@@ -65,10 +67,18 @@ export const AppHeader = ({ onNavigate, onMobileMenuToggle, mobileMenuOpen }) =>
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
         setShowDropdown(false);
       }
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
+        setShowUserMenu(false);
+      }
     };
-    if (showDropdown) document.addEventListener("mousedown", handleClick);
+    if (showDropdown || showUserMenu) document.addEventListener("mousedown", handleClick);
     return () => document.removeEventListener("mousedown", handleClick);
-  }, [showDropdown]);
+  }, [showDropdown, showUserMenu]);
+
+  const handleLogout = () => {
+    setShowUserMenu(false);
+    logout();
+  };
 
   const markAsRead = async (id) => {
     try {
@@ -266,6 +276,70 @@ export const AppHeader = ({ onNavigate, onMobileMenuToggle, mobileMenuOpen }) =>
           </div>
         )}
       </div>
+
+        {/* User Profile Section */}
+        <div className="hidden sm:block h-8 w-px bg-slate-200 dark:bg-slate-700 mx-2" />
+        
+        <div ref={userMenuRef} className="relative hidden sm:block">
+          <button
+            onClick={() => setShowUserMenu(!showUserMenu)}
+            className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all btn-press group"
+            data-testid="user-menu-btn"
+          >
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#00D4C8] to-[#39D98A] flex items-center justify-center text-white font-semibold text-sm shadow-sm">
+              {user?.name?.charAt(0)?.toUpperCase() || "U"}
+            </div>
+            <div className="text-left">
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-tight">{user?.name || "User"}</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">{user?.email || user?.username || ""}</p>
+            </div>
+            <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${showUserMenu ? "rotate-180" : ""}`} />
+          </button>
+
+          {/* User Dropdown Menu */}
+          {showUserMenu && (
+            <div
+              className="absolute right-0 top-full mt-2 w-56 rounded-xl shadow-2xl border overflow-hidden scale-in"
+              style={{ 
+                boxShadow: "0 12px 48px rgba(0,0,0,0.15)",
+                background: "var(--theme-dropdown-bg)",
+                borderColor: "var(--theme-card-border)"
+              }}
+              data-testid="user-dropdown"
+            >
+              {/* User Info Header */}
+              <div className="px-4 py-3 border-b" style={{ borderColor: "var(--theme-card-border)", background: "var(--theme-hover-bg)" }}>
+                <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{user?.name || "User"}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{user?.email || user?.username || ""}</p>
+                <Badge className="mt-2 text-[10px] bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-0">
+                  {user?.role?.replace(/_/g, " ")?.replace(/\b\w/g, l => l.toUpperCase()) || "User"}
+                </Badge>
+              </div>
+              
+              {/* Menu Items */}
+              <div className="p-2">
+                <button
+                  onClick={handleLogout}
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors btn-press"
+                  data-testid="logout-btn"
+                >
+                  <LogOut className="w-4 h-4" />
+                  Sign Out
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Mobile User Avatar (just the initial) */}
+        <button
+          onClick={handleLogout}
+          className="sm:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-[#00D4C8] to-[#39D98A] flex items-center justify-center text-white font-semibold text-sm shadow-sm btn-press"
+          data-testid="mobile-logout-btn"
+          title="Sign Out"
+        >
+          {user?.name?.charAt(0)?.toUpperCase() || "U"}
+        </button>
     </div>
     </header>
   );
