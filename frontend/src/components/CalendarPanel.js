@@ -128,16 +128,16 @@ export const CalendarPanel = () => {
         {viewMode === "master" ? "All tasks and deadlines across products" : "Your assigned tasks and upcoming deadlines"}
       </p>
 
-      <Separator className="my-8 bg-slate-200" />
+      <Separator className="my-8 bg-slate-200 dark:bg-slate-700" />
 
       {/* Controls */}
       <div className="flex items-center gap-3 mb-6 flex-wrap" data-testid="calendar-controls">
         {isAdmin && (
-          <div className="flex items-center rounded-lg border border-slate-200 overflow-hidden">
+          <div className="flex items-center rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden">
             <button
               onClick={() => setViewMode("personal")}
               className={`px-4 py-2 text-xs font-semibold transition-colors ${
-                viewMode === "personal" ? "bg-slate-900 text-white" : "bg-white text-slate-600 hover:bg-slate-50"
+                viewMode === "personal" ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900" : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
               }`}
               data-testid="calendar-personal-btn"
             >
@@ -146,7 +146,7 @@ export const CalendarPanel = () => {
             <button
               onClick={() => setViewMode("master")}
               className={`px-4 py-2 text-xs font-semibold transition-colors ${
-                viewMode === "master" ? "bg-slate-900 text-white" : "bg-white text-slate-600 hover:bg-slate-50"
+                viewMode === "master" ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900" : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
               }`}
               data-testid="calendar-master-btn"
             >
@@ -160,7 +160,7 @@ export const CalendarPanel = () => {
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
-            className="h-8 px-3 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 cursor-pointer"
+            className="h-8 px-3 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
             data-testid="calendar-filter-type"
           >
             <option value="all">All Types</option>
@@ -175,7 +175,7 @@ export const CalendarPanel = () => {
           <select
             value={filterProduct}
             onChange={(e) => setFilterProduct(e.target.value)}
-            className="h-8 px-3 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 cursor-pointer"
+            className="h-8 px-3 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
             data-testid="calendar-filter-product"
           >
             <option value="all">All Products</option>
@@ -188,15 +188,15 @@ export const CalendarPanel = () => {
 
       {/* Summary Badges */}
       <div className="flex items-center gap-3 mb-6 flex-wrap" data-testid="calendar-summary">
-        <Badge className="bg-slate-100 text-slate-700 border border-slate-200">
+        <Badge className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
           {filteredTasks.length} Total Tasks
         </Badge>
         {overdueTasks.length > 0 && (
-          <Badge className="bg-red-50 text-red-700 border border-red-200">
+          <Badge className="bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800">
             {overdueTasks.length} Overdue
           </Badge>
         )}
-        <Badge className="bg-teal-50 text-teal-700 border border-teal-200">
+        <Badge className="bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
           {upcomingTasks.length} Upcoming
         </Badge>
       </div>
@@ -209,13 +209,13 @@ export const CalendarPanel = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Calendar widget */}
           <div className="lg:col-span-1">
-            <Card className="border border-slate-200 shadow-sm bg-white">
+            <Card className="card-modern">
               <CardContent className="p-4">
                 <Calendar
                   mode="single"
                   selected={selectedDate}
                   onSelect={handleDateSelect}
-                  className="w-full"
+                  className="w-full calendar-dark"
                   modifiers={{
                     hasTask: (date) => taskDates.has(format(date, "yyyy-MM-dd")),
                   }}
@@ -229,22 +229,22 @@ export const CalendarPanel = () => {
                   }}
                 />
                 {/* Selected date tasks */}
-                <div className="mt-4 border-t border-slate-100 pt-4">
-                  <h3 className="text-xs font-semibold text-slate-500 mb-3 uppercase tracking-wider">
+                <div className="mt-4 border-t border-slate-100 dark:border-slate-700 pt-4">
+                  <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-3 uppercase tracking-wider">
                     {format(selectedDate, "MMMM d, yyyy")}
                   </h3>
                   {selectedDateTasks.length === 0 ? (
-                    <p className="text-xs text-slate-400">No tasks on this date</p>
+                    <p className="text-xs text-slate-400 dark:text-slate-500">No tasks on this date</p>
                   ) : (
                     <div className="space-y-2">
                       {selectedDateTasks.map(task => {
                         const cfg = typeConfig[task.type] || typeConfig.requirement;
                         return (
-                          <div key={task.id} className="flex items-start gap-2 p-2 rounded-lg bg-slate-50 border border-slate-100">
+                          <div key={task.id} className="flex items-start gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700">
                             <div className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${cfg.color}`} />
                             <div className="min-w-0 flex-1">
-                              <p className="text-xs font-semibold text-slate-700 truncate">{task.title}</p>
-                              <p className="text-[10px] text-slate-400">{cfg.label} · {task.product_name}</p>
+                              <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">{task.title}</p>
+                              <p className="text-[10px] text-slate-400 dark:text-slate-500">{cfg.label} · {task.product_name}</p>
                             </div>
                           </div>
                         );
@@ -261,7 +261,7 @@ export const CalendarPanel = () => {
             {/* Overdue */}
             {overdueTasks.length > 0 && (
               <div>
-                <h3 className="text-sm font-semibold text-red-700 mb-3 flex items-center gap-2">
+                <h3 className="text-sm font-semibold text-red-700 dark:text-red-400 mb-3 flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4" /> Overdue Tasks
                 </h3>
                 <div className="space-y-2">
@@ -274,8 +274,8 @@ export const CalendarPanel = () => {
 
             {/* Upcoming */}
             <div>
-              <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-                <CalendarDays className="w-4 h-4 text-teal-600" /> Upcoming Deadlines
+              <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-3 flex items-center gap-2">
+                <CalendarDays className="w-4 h-4 text-teal-600 dark:text-teal-400" /> Upcoming Deadlines
               </h3>
               {upcomingTasks.length === 0 ? (
                 <Card className="border border-slate-200 bg-white">
@@ -314,21 +314,21 @@ const TaskCard = ({ task, isOverdue }) => {
 
   return (
     <Card
-      className={`border shadow-sm bg-white hover:shadow-md transition-all ${
-        isOverdue ? "border-red-200" : "border-slate-200"
+      className={`card-modern ${
+        isOverdue ? "border-red-200 dark:border-red-800" : ""
       } ${isCompletedStatus ? "opacity-60" : ""}`}
       data-testid={`calendar-task-${task.id}`}
     >
       <CardContent className="p-4">
         <div className="flex items-start gap-3">
           <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
-            isOverdue ? "bg-red-50" : "bg-slate-50"
+            isOverdue ? "bg-red-50 dark:bg-red-900/30" : "bg-slate-50 dark:bg-slate-800"
           }`}>
-            <Icon className={`w-4 h-4 ${isOverdue ? "text-red-500" : "text-slate-500"}`} />
+            <Icon className={`w-4 h-4 ${isOverdue ? "text-red-500 dark:text-red-400" : "text-slate-500 dark:text-slate-400"}`} />
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h4 className={`text-sm font-semibold ${isCompletedStatus ? "text-slate-400 line-through" : "text-slate-800"}`}>
+              <h4 className={`text-sm font-semibold ${isCompletedStatus ? "text-slate-400 dark:text-slate-500 line-through" : "text-slate-800 dark:text-slate-100"}`}>
                 {task.title}
               </h4>
               {task.priority && (
@@ -338,18 +338,18 @@ const TaskCard = ({ task, isOverdue }) => {
               )}
             </div>
             <div className="flex items-center gap-2 mt-1 flex-wrap">
-              <Badge className={`${cfg.badge} border text-[10px] py-0`}>
+              <Badge className={`${cfg.badge} dark:bg-opacity-20 border text-[10px] py-0`}>
                 {cfg.label}
               </Badge>
-              <span className="text-[11px] text-slate-400">{task.product_name}</span>
-              <span className={`text-[11px] font-medium ${isOverdue ? "text-red-600" : "text-slate-500"}`}>
+              <span className="text-[11px] text-slate-400 dark:text-slate-500">{task.product_name}</span>
+              <span className={`text-[11px] font-medium ${isOverdue ? "text-red-600 dark:text-red-400" : "text-slate-500 dark:text-slate-400"}`}>
                 Due: {dateStr}
               </span>
             </div>
             {task.assigned_to && task.assigned_to.length > 0 && (
               <div className="flex items-center gap-1 mt-1.5 flex-wrap">
                 {task.assigned_to.map((name, i) => (
-                  <span key={i} className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-full">
+                  <span key={i} className="text-[10px] bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-1.5 py-0.5 rounded-full">
                     {name}
                   </span>
                 ))}
@@ -357,9 +357,9 @@ const TaskCard = ({ task, isOverdue }) => {
             )}
           </div>
           <Badge className={`text-[10px] border flex-shrink-0 ${
-            isCompletedStatus ? "bg-green-50 text-green-700 border-green-200" : 
-            isOverdue ? "bg-red-50 text-red-700 border-red-200" :
-            "bg-slate-100 text-slate-600 border-slate-200"
+            isCompletedStatus ? "bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800" : 
+            isOverdue ? "bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 border-red-200 dark:border-red-800" :
+            "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700"
           }`}>
             {task.status}
           </Badge>

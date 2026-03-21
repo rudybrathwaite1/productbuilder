@@ -205,6 +205,35 @@ code {
                 inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
   }
   
+  /* Calendar dark mode styles */
+  .dark .calendar-dark {
+    --rdp-cell-size: 36px;
+  }
+  .dark .calendar-dark [role="grid"] {
+    color: #e2e8f0;
+  }
+  .dark .calendar-dark .rdp-caption_label,
+  .dark .calendar-dark .rdp-head_cell {
+    color: #94a3b8;
+  }
+  .dark .calendar-dark .rdp-button:hover:not([disabled]) {
+    background-color: rgba(71, 85, 105, 0.5);
+  }
+  .dark .calendar-dark .rdp-day_selected,
+  .dark .calendar-dark .rdp-day_selected:focus-visible,
+  .dark .calendar-dark .rdp-day_selected:hover {
+    background-color: #334155;
+    color: white;
+  }
+  .dark .calendar-dark .rdp-nav_button {
+    color: #94a3b8;
+    background-color: rgba(51, 65, 85, 0.5);
+    border: 1px solid rgba(71, 85, 105, 0.5);
+  }
+  .dark .calendar-dark .rdp-nav_button:hover {
+    background-color: rgba(71, 85, 105, 0.8);
+  }
+  
   /* Glass panel for dark mode */
   .glass-panel {
     @apply rounded-xl border transition-all duration-300;
