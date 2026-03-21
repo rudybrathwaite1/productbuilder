@@ -355,7 +355,7 @@ export const AppHeader = ({ onMobileMenuToggle, mobileMenuOpen, onNavigate, onEx
                   </button>
                 )}
 
-                {isAdmin && (
+                {isAdmin && selectedProduct && (
                   <>
                     <div className="h-px bg-slate-200 dark:bg-slate-600 mx-3 my-1" />
                     <button onClick={() => handleProfileNavigate('quadchart')} data-testid="nav-quadchart"
