@@ -20,6 +20,7 @@ import { QuadChartPanel } from "@/components/QuadChartPanel";
 import { AdminPanel } from "@/components/AdminPanel";
 import { MyProductsPanel } from "@/components/MyProductsPanel";
 import { CalendarPanel } from "@/components/CalendarPanel";
+import { ProfileSettings } from "@/components/ProfileSettings";
 import { AppHeader } from "@/components/AppHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,6 +44,7 @@ const panels = {
   admin: AdminPanel,
   myproducts: MyProductsPanel,
   calendar: CalendarPanel,
+  settings: ProfileSettings,
 };
 
 const LoginPage = () => {
@@ -126,7 +128,7 @@ function MainApp() {
   }
 
   const handleNavigate = (panel) => {
-    if (panel !== 'myproducts' && panel !== 'admin' && panel !== 'calendar' && !selectedProduct) {
+    if (panel !== 'myproducts' && panel !== 'admin' && panel !== 'calendar' && panel !== 'settings' && !selectedProduct) {
       setActivePanel('myproducts');
     } else {
       setActivePanel(panel);

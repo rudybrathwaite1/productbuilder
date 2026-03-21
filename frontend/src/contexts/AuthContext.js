@@ -131,6 +131,17 @@ export function AuthProvider({ children }) {
     }
   };
 
+  // Refresh user data from the server
+  const refreshUser = async () => {
+    if (!token) return;
+    try {
+      const response = await axios.get(`${API_URL}/api/auth/me`);
+      setUser(response.data);
+    } catch (error) {
+      console.error('Failed to refresh user data:', error);
+    }
+  };
+
   const isAdmin = user?.role === 'admin' && !emulatedBy;
   const isProductManager = user?.role === 'product_manager';
   const canManageProduct = isAdmin || isProductManager;
@@ -151,7 +162,8 @@ export function AuthProvider({ children }) {
       emulateUser,
       stopEmulating,
       isEmulating,
-      emulatedBy
+      emulatedBy,
+      refreshUser
     }}>
       {children}
     </AuthContext.Provider>

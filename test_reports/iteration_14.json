@@ -25,7 +25,7 @@
     "Backend: GET /api/admin/stakeholders returns 2 global stakeholders - 200 OK",
     "Backend: Admin endpoints require authentication (401/403)",
     "Backend: Admin endpoints require admin role (403 for team member)",
-    "Backend: GET /api/requirements?product_id=590d8bc2-5c05-451f-99d2-b001572ea7d2 returns 15 items - 200 OK",
+    "Backend: GET /api/requirements?product_id=user-prefs-2 returns 15 items - 200 OK",
     "Backend: GET /api/requirements (all) returns items - 200 OK",
     "Backend: GET /api/uat returns items - 200 OK",
     "Backend: GET /api/uat?product_id=... returns filtered items - 200 OK",

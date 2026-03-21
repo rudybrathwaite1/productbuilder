@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Bell, Check, CheckCheck, Trash2, Sparkles, FlaskConical, CalendarDays, Info, ExternalLink, Menu, X as XIcon, Sun, Moon, LogOut, ChevronDown, User } from "lucide-react";
+import { Bell, Check, CheckCheck, Trash2, Sparkles, FlaskConical, CalendarDays, Info, ExternalLink, Menu, X as XIcon, Sun, Moon, LogOut, ChevronDown, User, Settings } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { formatDistanceToNow, parseISO } from "date-fns";
 import axios from "axios";
@@ -318,6 +318,14 @@ export const AppHeader = ({ onNavigate, onMobileMenuToggle, mobileMenuOpen }) =>
               
               {/* Menu Items */}
               <div className="p-2">
+                <button
+                  onClick={() => { setShowUserMenu(false); onNavigate && onNavigate('settings'); }}
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors btn-press"
+                  data-testid="profile-settings-btn"
+                >
+                  <Settings className="w-4 h-4" />
+                  Profile Settings
+                </button>
                 <button
                   onClick={handleLogout}
                   className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors btn-press"
