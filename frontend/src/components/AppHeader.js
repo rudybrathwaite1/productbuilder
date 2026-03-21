@@ -20,7 +20,7 @@ const typeColors = {
   info: "text-blue-500",
 };
 
-export const AppHeader = ({ onMobileMenuToggle, mobileMenuOpen }) => {
+export const AppHeader = ({ onMobileMenuToggle, mobileMenuOpen, onNavigate }) => {
   const { user, token } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const [showDropdown, setShowDropdown] = useState(false);

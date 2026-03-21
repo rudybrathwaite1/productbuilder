@@ -194,7 +194,7 @@ function MainApp() {
         onMobileClose={() => setMobileMenuOpen(false)}
       />
       <main className={`flex-1 min-h-screen transition-all duration-300 ${collapsed ? "md:ml-16" : "md:ml-64"}`} style={{ background: "var(--theme-bg)" }}>
-        <AppHeader onMobileMenuToggle={() => setMobileMenuOpen((o) => !o)} mobileMenuOpen={mobileMenuOpen} />
+        <AppHeader onMobileMenuToggle={() => setMobileMenuOpen((o) => !o)} mobileMenuOpen={mobileMenuOpen} onNavigate={handleNavigate} />
         <div key={activePanel} className="panel-enter p-4 sm:p-6 md:p-8 lg:p-12 max-w-7xl">
           <ActiveComponent {...componentProps} />
         </div>
