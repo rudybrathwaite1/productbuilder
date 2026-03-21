@@ -345,8 +345,8 @@ export const MilestonesPanel = () => {
                         </div>
                       </div>
                       <div className="flex gap-1 flex-shrink-0">
-                        <button onClick={() => { setEditingId(m.id); setEditData({}); }} className="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-300 dark:text-slate-600 hover:text-slate-600 dark:hover:text-slate-300" data-testid={`milestone-edit-btn-${m.id}`}><Pencil className="w-3.5 h-3.5" /></button>
-                        <button onClick={() => deleteMilestone(m.id)} className="p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-900/30 text-slate-300 dark:text-slate-600 hover:text-red-500 dark:hover:text-red-400" data-testid={`milestone-delete-btn-${m.id}`}><Trash2 className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => { setEditingId(m.id); setEditData({}); }} className="p-1.5 rounded text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors" data-testid={`milestone-edit-btn-${m.id}`}><Pencil className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => deleteMilestone(m.id)} className="p-1.5 rounded text-slate-500 dark:text-slate-400 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors" data-testid={`milestone-delete-btn-${m.id}`}><Trash2 className="w-3.5 h-3.5" /></button>
                       </div>
                     </div>
                   )}
