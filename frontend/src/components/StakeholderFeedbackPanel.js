@@ -20,6 +20,7 @@ const categoryColors = {
   Approval: { bg: "bg-green-50 dark:bg-green-900/30", text: "text-green-700 dark:text-green-400", border: "border-green-200 dark:border-green-800" },
   Bug: { bg: "bg-red-50 dark:bg-red-900/30", text: "text-red-700 dark:text-red-400", border: "border-red-200 dark:border-red-800" },
   Question: { bg: "bg-purple-50 dark:bg-purple-900/30", text: "text-purple-700 dark:text-purple-400", border: "border-purple-200 dark:border-purple-800" },
+  Decision: { bg: "bg-indigo-50 dark:bg-indigo-900/30", text: "text-indigo-700 dark:text-indigo-400", border: "border-indigo-200 dark:border-indigo-800" },
 };
 
 const statusColors = {
@@ -124,6 +125,7 @@ const FeedbackCard = ({ item, stakeholders, onRefresh }) => {
                     <SelectItem value="Concern" className="dark:text-slate-100 dark:hover:bg-slate-700">Concern</SelectItem>
                     <SelectItem value="Approval" className="dark:text-slate-100 dark:hover:bg-slate-700">Approval</SelectItem>
                     <SelectItem value="Question" className="dark:text-slate-100 dark:hover:bg-slate-700">Question</SelectItem>
+                    <SelectItem value="Decision" className="dark:text-slate-100 dark:hover:bg-slate-700">Decision</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -235,7 +237,7 @@ export const StakeholderFeedbackPanel = () => {
   const productId = selectedProduct?.id;
   const [feedbackItems, setFeedbackItems] = useState([]);
   const [summary, setSummary] = useState({ total: 0, breakdown: {} });
-  const [formData, setFormData] = useState({ stakeholder_name: "", role: "Stakeholder", category: "", comment: "" });
+  const [formData, setFormData] = useState({ stakeholder_name: "", title: "", category: "", comment: "" });
   const [submitting, setSubmitting] = useState(false);
   const [stakeholders, setStakeholders] = useState([]);
   const [showTicketModal, setShowTicketModal] = useState(false);
@@ -262,8 +264,8 @@ export const StakeholderFeedbackPanel = () => {
     setSubmitting(true);
     const category = formData.category;
     try {
-      await axios.post(`${API}/feedback`, { ...formData, role: "Stakeholder", product_id: productId });
-      setFormData({ stakeholder_name: "", role: "Stakeholder", category: "", comment: "" });
+      await axios.post(`${API}/feedback`, { ...formData, role: formData.title || "Stakeholder", product_id: productId });
+      setFormData({ stakeholder_name: "", title: "", category: "", comment: "" });
       await fetchFeedback();
       if (category === "Bug" || category === "Enhancement") {
         setShowTicketModal(true);
@@ -275,7 +277,7 @@ export const StakeholderFeedbackPanel = () => {
   return (
     <div data-testid="feedback-panel">
       <p className="text-xs font-semibold tracking-widest uppercase text-[#00D4C8] mb-3">Validation</p>
-      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-slate-100 font-['Outfit']">Stakeholder Feedback</h1>
+      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-slate-100 font-['Outfit']">Stakeholder Comms</h1>
       <p className="text-base text-slate-500 dark:text-slate-400 mt-2">Stakeholder input and communications</p>
       <Separator className="my-8 bg-slate-200 dark:bg-slate-700" />
 
@@ -299,12 +301,15 @@ export const StakeholderFeedbackPanel = () => {
 
       <Card className="card-modern mb-8" data-testid="feedback-form-card">
         <CardContent className="p-6">
-          <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100 font-['Outfit'] mb-5">Submit Feedback</h3>
+          <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100 font-['Outfit'] mb-5">Submit Communication</h3>
           <form onSubmit={handleSubmit} className="space-y-4" data-testid="feedback-form">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 block">Stakeholder Name</label>
-                <Select value={formData.stakeholder_name} onValueChange={(val) => setFormData((prev) => ({ ...prev, stakeholder_name: val }))}>
+                <Select value={formData.stakeholder_name} onValueChange={(val) => {
+                  const found = stakeholders.find(s => s.name === val);
+                  setFormData((prev) => ({ ...prev, stakeholder_name: val, title: found?.position || "" }));
+                }}>
                   <SelectTrigger data-testid="input-stakeholder-name" className="dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"><SelectValue placeholder="Select stakeholder" /></SelectTrigger>
                   <SelectContent className="dark:bg-slate-800 dark:border-slate-700">
                     {stakeholders.map((s) => (<SelectItem key={s.id} value={s.name} className="dark:text-slate-100 dark:hover:bg-slate-700">{s.name}</SelectItem>))}
@@ -312,11 +317,11 @@ export const StakeholderFeedbackPanel = () => {
                 </Select>
               </div>
               <div>
-                <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 block">Role</label>
-                <Input value="Stakeholder" disabled className="bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300" data-testid="select-role" />
+                <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 block">Title</label>
+                <Input value={formData.title} disabled className="bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300" data-testid="select-role" />
               </div>
               <div>
-                <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 block">Feedback Category</label>
+                <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 block">Category</label>
                 <Select value={formData.category} onValueChange={(val) => setFormData((prev) => ({ ...prev, category: val }))}>
                   <SelectTrigger data-testid="select-category" className="dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"><SelectValue placeholder="Select category" /></SelectTrigger>
                   <SelectContent className="dark:bg-slate-800 dark:border-slate-700">
@@ -325,6 +330,7 @@ export const StakeholderFeedbackPanel = () => {
                     <SelectItem value="Concern" className="dark:text-slate-100 dark:hover:bg-slate-700">Concern</SelectItem>
                     <SelectItem value="Approval" className="dark:text-slate-100 dark:hover:bg-slate-700">Approval</SelectItem>
                     <SelectItem value="Question" className="dark:text-slate-100 dark:hover:bg-slate-700">Question</SelectItem>
+                    <SelectItem value="Decision" className="dark:text-slate-100 dark:hover:bg-slate-700">Decision</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -336,8 +342,8 @@ export const StakeholderFeedbackPanel = () => {
                 className="dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" />
             </div>
             <Button type="submit" disabled={submitting || !formData.stakeholder_name || !formData.category || !formData.comment}
-              className="bg-[#0F172A] hover:bg-slate-800 text-white dark:bg-[#00D4C8] dark:hover:bg-[#00B8AE] dark:text-slate-900" data-testid="submit-feedback-btn">
-              <Send className="w-4 h-4 mr-2" />{submitting ? "Submitting..." : "Submit Feedback"}
+              className="bg-[#00D4C8] hover:bg-[#00B8AE] text-white font-semibold disabled:opacity-50" data-testid="submit-feedback-btn">
+              <Send className="w-4 h-4 mr-2" />{submitting ? "Submitting..." : "Submit"}
             </Button>
           </form>
         </CardContent>
