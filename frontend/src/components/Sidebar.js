@@ -5,7 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 const productNavItems = [
   { id: "overview", label: "Overview", icon: Eye },
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { id: "calendar", label: "My Calendar", icon: CalendarDays },
+  { id: "calendar", label: "My Tasks", icon: CalendarDays },
   { id: "feedback", label: "Communications", icon: MessageSquare },
   { id: "milestones", label: "Milestones", icon: Milestone },
   { id: "stakeholders", label: "Stakeholders", icon: Users },
