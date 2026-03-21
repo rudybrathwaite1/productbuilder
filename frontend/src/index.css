@@ -151,19 +151,26 @@ code {
   }
 }
 
-/* Custom scrollbar */
+/* Custom scrollbar - Hidden but functional */
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 0px;
+  height: 0px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
-  border-radius: 3px;
+  background: transparent;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+
+/* For Firefox */
+* {
+  scrollbar-width: none;
+}
+
+/* For IE/Edge */
+* {
+  -ms-overflow-style: none;
 }
 
 /* Modern Card Styles */
