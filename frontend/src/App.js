@@ -73,9 +73,7 @@ const LoginPage = () => {
       <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiMyMDJjM2MiIGZpbGwtb3BhY2l0eT0iMC4zIj48cGF0aCBkPSJNMzYgMzRjMC0yIDItNCAyLTRzLTItMi00LTJjLTItMi00LTItNC0ydjRjMCAyIDIgNCAyIDRzMi0yIDQtMmMyIDAgNCAwIDQgMHoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-30" />
       <div className="w-full max-w-sm mx-4 relative z-10">
         <div className="text-center mb-8">
-          <div className="w-24 h-24 mx-auto mb-4 rounded-2xl bg-white/10 backdrop-blur-sm flex items-center justify-center p-3 shadow-2xl ring-1 ring-white/20">
-            <img src="/usahs-logo.png" alt="University of St. Augustine for Health Sciences" className="h-full w-full object-contain" data-testid="login-logo" />
-          </div>
+          <img src="/usahs-logo.png" alt="University of St. Augustine for Health Sciences" className="h-24 mx-auto mb-4 object-contain" data-testid="login-logo" />
           <h1 className="text-2xl font-bold text-white font-['Outfit'] tracking-tight">Product Builder</h1>
           <p className="text-sm text-slate-400 mt-1">Product Lifecycle Management</p>
         </div>

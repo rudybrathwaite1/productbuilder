@@ -127,7 +127,12 @@ export const AppHeader = ({ onNavigate, onMobileMenuToggle, mobileMenuOpen }) =>
         >
           {mobileMenuOpen ? <XIcon className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
-        <img src="/usahs-header-logo.png" alt="University of St. Augustine for Health Sciences" className="h-10 sm:h-12 object-contain dark:brightness-110" data-testid="header-logo" />
+        <img 
+          src={isDark ? "/usahs-logo-white-dark.png" : "/usahs-header-logo.png"} 
+          alt="University of St. Augustine for Health Sciences" 
+          className="h-10 sm:h-12 object-contain" 
+          data-testid="header-logo" 
+        />
       </div>
 
       {/* Right side: theme toggle + notification bell */}
