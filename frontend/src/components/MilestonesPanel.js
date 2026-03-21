@@ -399,7 +399,7 @@ export const MilestonesPanel = () => {
           </CardContent>
         </Card>
       ) : (
-        <Button onClick={() => setShowForm(true)} className="mt-6 shadow-sm bg-[#00D4C8] hover:bg-[#00B8AE] text-slate-900 font-medium" data-testid="add-milestone-btn"><Plus className="w-4 h-4 mr-2" />Add Milestone</Button>
+        <Button onClick={() => setShowForm(true)} className="mt-6 shadow-sm bg-slate-700 hover:bg-slate-600 text-white font-medium" data-testid="add-milestone-btn"><Plus className="w-4 h-4 mr-2" />Add Milestone</Button>
       )}
     </div>
   );
