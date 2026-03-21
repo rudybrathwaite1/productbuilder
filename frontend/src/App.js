@@ -112,7 +112,7 @@ function MainApp() {
   const { setDark } = useTheme();
   const [activePanel, setActivePanel] = useState("myproducts");
   const [showExportModal, setShowExportModal] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Load user's theme preference from backend after login
@@ -159,7 +159,7 @@ function MainApp() {
 
   const handleSelectProduct = (product) => {
     selectProduct(product);
-    setActivePanel('overview');
+    setActivePanel('dashboard');
   };
 
   const ActiveComponent = panels[activePanel];
