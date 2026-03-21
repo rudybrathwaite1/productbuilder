@@ -276,7 +276,7 @@ export const StakeholderFeedbackPanel = () => {
   return (
     <div data-testid="feedback-panel">
       <p className="text-xs font-semibold tracking-widest uppercase text-[#00D4C8] mb-3">Validation</p>
-      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-slate-100 font-['Outfit']">Stakeholder Comms</h1>
+      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-slate-100 font-['Outfit']">Communications</h1>
       <p className="text-base text-slate-500 dark:text-slate-400 mt-2">Stakeholder input and communications</p>
       <Separator className="my-8 bg-slate-200 dark:bg-slate-700" />
 
