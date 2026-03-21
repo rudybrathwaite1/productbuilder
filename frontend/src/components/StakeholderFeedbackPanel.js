@@ -15,17 +15,17 @@ import { useAuth } from "@/contexts/AuthContext";
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const categoryColors = {
-  Enhancement: { bg: "bg-blue-50", text: "text-blue-700", border: "border-blue-200" },
-  Concern: { bg: "bg-orange-50", text: "text-orange-700", border: "border-orange-200" },
-  Approval: { bg: "bg-green-50", text: "text-green-700", border: "border-green-200" },
-  Bug: { bg: "bg-red-50", text: "text-red-700", border: "border-red-200" },
-  Question: { bg: "bg-purple-50", text: "text-purple-700", border: "border-purple-200" },
+  Enhancement: { bg: "bg-blue-50 dark:bg-blue-900/30", text: "text-blue-700 dark:text-blue-400", border: "border-blue-200 dark:border-blue-800" },
+  Concern: { bg: "bg-orange-50 dark:bg-orange-900/30", text: "text-orange-700 dark:text-orange-400", border: "border-orange-200 dark:border-orange-800" },
+  Approval: { bg: "bg-green-50 dark:bg-green-900/30", text: "text-green-700 dark:text-green-400", border: "border-green-200 dark:border-green-800" },
+  Bug: { bg: "bg-red-50 dark:bg-red-900/30", text: "text-red-700 dark:text-red-400", border: "border-red-200 dark:border-red-800" },
+  Question: { bg: "bg-purple-50 dark:bg-purple-900/30", text: "text-purple-700 dark:text-purple-400", border: "border-purple-200 dark:border-purple-800" },
 };
 
 const statusColors = {
-  Open: { bg: "bg-slate-100", text: "text-slate-700" },
-  "In Review": { bg: "bg-amber-50", text: "text-amber-700" },
-  Resolved: { bg: "bg-green-50", text: "text-green-700" },
+  Open: { bg: "bg-slate-100 dark:bg-slate-800", text: "text-slate-700 dark:text-slate-300" },
+  "In Review": { bg: "bg-amber-50 dark:bg-amber-900/30", text: "text-amber-700 dark:text-amber-400" },
+  Resolved: { bg: "bg-green-50 dark:bg-green-900/30", text: "text-green-700 dark:text-green-400" },
 };
 
 const statusCycle = { Open: "In Review", "In Review": "Resolved", Resolved: "Open" };
@@ -101,75 +101,75 @@ const FeedbackCard = ({ item, stakeholders, onRefresh }) => {
   };
 
   return (
-    <Card className={`border shadow-sm bg-white hover:shadow-md transition-all duration-300 ${item.needs_response ? "border-red-300 border-l-4 border-l-red-500" : "border-slate-200"}`} data-testid={`feedback-card-${item.id}`}>
+    <Card className={`card-modern transition-all duration-300 ${item.needs_response ? "border-red-300 dark:border-red-700 border-l-4 border-l-red-500" : ""}`} data-testid={`feedback-card-${item.id}`}>
       <CardContent className="p-5">
         {editingId === item.id ? (
           <div className="space-y-3" data-testid={`feedback-edit-form-${item.id}`}>
             <div className="flex items-center justify-between">
-              <p className="text-sm font-semibold text-slate-800">Editing Feedback</p>
-              <button onClick={cancelEdit} className="text-slate-400 hover:text-slate-600"><X className="w-4 h-4" /></button>
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">Editing Feedback</p>
+              <button onClick={cancelEdit} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"><X className="w-4 h-4" /></button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-medium text-slate-500 mb-1 block">Name</label>
-                <Input value={editData.stakeholder_name} onChange={(e) => setEditData(p => ({ ...p, stakeholder_name: e.target.value }))} data-testid="feedback-edit-name" />
+                <label className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1 block">Name</label>
+                <Input value={editData.stakeholder_name} onChange={(e) => setEditData(p => ({ ...p, stakeholder_name: e.target.value }))} className="dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" data-testid="feedback-edit-name" />
               </div>
               <div>
-                <label className="text-xs font-medium text-slate-500 mb-1 block">Category</label>
+                <label className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1 block">Category</label>
                 <Select value={editData.category} onValueChange={(val) => setEditData(p => ({ ...p, category: val }))}>
-                  <SelectTrigger data-testid="feedback-edit-category"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Bug">Bug</SelectItem>
-                    <SelectItem value="Enhancement">Enhancement</SelectItem>
-                    <SelectItem value="Concern">Concern</SelectItem>
-                    <SelectItem value="Approval">Approval</SelectItem>
-                    <SelectItem value="Question">Question</SelectItem>
+                  <SelectTrigger data-testid="feedback-edit-category" className="dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"><SelectValue /></SelectTrigger>
+                  <SelectContent className="dark:bg-slate-800 dark:border-slate-700">
+                    <SelectItem value="Bug" className="dark:text-slate-100 dark:hover:bg-slate-700">Bug</SelectItem>
+                    <SelectItem value="Enhancement" className="dark:text-slate-100 dark:hover:bg-slate-700">Enhancement</SelectItem>
+                    <SelectItem value="Concern" className="dark:text-slate-100 dark:hover:bg-slate-700">Concern</SelectItem>
+                    <SelectItem value="Approval" className="dark:text-slate-100 dark:hover:bg-slate-700">Approval</SelectItem>
+                    <SelectItem value="Question" className="dark:text-slate-100 dark:hover:bg-slate-700">Question</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
-            <Textarea value={editData.comment} onChange={(e) => setEditData(p => ({ ...p, comment: e.target.value }))} rows={3} data-testid="feedback-edit-comment" />
+            <Textarea value={editData.comment} onChange={(e) => setEditData(p => ({ ...p, comment: e.target.value }))} rows={3} className="dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" data-testid="feedback-edit-comment" />
             <div className="flex gap-2">
-              <Button onClick={saveEdit} disabled={saving} size="sm" className="bg-[#0F172A] hover:bg-slate-800 text-white" data-testid="feedback-edit-save">
+              <Button onClick={saveEdit} disabled={saving} size="sm" className="bg-[#0F172A] hover:bg-slate-800 text-white dark:bg-[#00D4C8] dark:hover:bg-[#00B8AE] dark:text-slate-900" data-testid="feedback-edit-save">
                 <Check className="w-4 h-4 mr-1" />{saving ? "Saving..." : "Save"}
               </Button>
-              <Button onClick={cancelEdit} variant="outline" size="sm">Cancel</Button>
+              <Button onClick={cancelEdit} variant="outline" size="sm" className="dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700">Cancel</Button>
             </div>
           </div>
         ) : (
           <>
             <div className="flex items-start justify-between gap-4 mb-3">
               <div className="flex items-center gap-3 flex-wrap">
-                <span className="text-base font-semibold text-slate-800 font-['Outfit']">{item.stakeholder_name}</span>
-                <Badge className="bg-teal-50 text-teal-700 border-teal-200 border text-xs">Stakeholder</Badge>
+                <span className="text-base font-semibold text-slate-800 dark:text-slate-100 font-['Outfit']">{item.stakeholder_name}</span>
+                <Badge className="bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-400 border-teal-200 dark:border-teal-800 border text-xs">Stakeholder</Badge>
                 <Badge className={`${catColor.bg} ${catColor.text} ${catColor.border} border text-xs`}>{item.category}</Badge>
               </div>
               <div className="flex items-center gap-2">
                 <button onClick={toggleNeedsResponse}
-                  className={`p-1.5 rounded-md transition-all ${item.needs_response ? "text-red-500 bg-red-50 hover:bg-red-100" : "text-slate-400 hover:text-amber-600 hover:bg-amber-50"}`}
+                  className={`p-1.5 rounded-md transition-all ${item.needs_response ? "text-red-500 bg-red-50 dark:bg-red-900/30 hover:bg-red-100 dark:hover:bg-red-900/50" : "text-slate-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/30"}`}
                   title={item.needs_response ? "Marked as needs response — click to clear" : "Mark as needs response"}
                   data-testid={`feedback-needs-response-${item.id}`}>
                   <Bell className="w-3.5 h-3.5" />
                 </button>
-                <button onClick={startEdit} className="p-1.5 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all" data-testid={`feedback-edit-btn-${item.id}`}>
+                <button onClick={startEdit} className="p-1.5 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all" data-testid={`feedback-edit-btn-${item.id}`}>
                   <Pencil className="w-3.5 h-3.5" />
                 </button>
-                <button onClick={deleteFeedback} className="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all" data-testid={`feedback-delete-btn-${item.id}`}>
+                <button onClick={deleteFeedback} className="p-1.5 rounded-md text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition-all" data-testid={`feedback-delete-btn-${item.id}`}>
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
                 <button onClick={cycleStatus}
-                  className={`px-3 py-1 rounded-full text-xs font-semibold ${statColor.bg} ${statColor.text} flex items-center gap-1.5 border border-transparent hover:border-slate-300`}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold ${statColor.bg} ${statColor.text} flex items-center gap-1.5 border border-transparent hover:border-slate-300 dark:hover:border-slate-600`}
                   data-testid={`status-toggle-${item.id}`} title="Click to cycle status">
                   <RefreshCw className="w-3 h-3" />{item.status}
                 </button>
               </div>
             </div>
-            <p className="text-sm text-slate-600 leading-relaxed mb-3">{item.comment}</p>
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">{item.comment}</p>
             <div className="flex items-center justify-between">
-              <p className="text-xs text-slate-400">{formatTimestamp(item.timestamp)}</p>
+              <p className="text-xs text-slate-400 dark:text-slate-500">{formatTimestamp(item.timestamp)}</p>
               <div className="flex items-center gap-3">
                 {replies.length > 0 && (
-                  <button onClick={() => setShowReplies(!showReplies)} className="text-xs text-slate-500 hover:text-slate-700 flex items-center gap-1" data-testid={`toggle-replies-${item.id}`}>
+                  <button onClick={() => setShowReplies(!showReplies)} className="text-xs text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 flex items-center gap-1" data-testid={`toggle-replies-${item.id}`}>
                     <MessageSquare className="w-3 h-3" />
                     {replies.length} {replies.length === 1 ? "reply" : "replies"}
                   </button>
@@ -182,21 +182,21 @@ const FeedbackCard = ({ item, stakeholders, onRefresh }) => {
 
             {/* Replies */}
             {showReplies && replies.length > 0 && (
-              <div className="mt-4 ml-6 border-l-2 border-slate-100 pl-4 space-y-3" data-testid={`replies-list-${item.id}`}>
+              <div className="mt-4 ml-6 border-l-2 border-slate-100 dark:border-slate-700 pl-4 space-y-3" data-testid={`replies-list-${item.id}`}>
                 {replies.map((r) => (
                   <div key={r.id} className="flex items-start gap-2" data-testid={`reply-${r.id}`}>
-                    <CornerDownRight className="w-3.5 h-3.5 text-slate-300 mt-0.5 flex-shrink-0" />
+                    <CornerDownRight className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 mt-0.5 flex-shrink-0" />
                     <div className="flex-1">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-semibold text-slate-700">{r.author_name}</span>
-                          <span className="text-[10px] text-slate-400">{formatTimestamp(r.created_at)}</span>
+                          <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">{r.author_name}</span>
+                          <span className="text-[10px] text-slate-400 dark:text-slate-500">{formatTimestamp(r.created_at)}</span>
                         </div>
-                        <button onClick={() => deleteReply(r.id)} className="p-1 rounded text-slate-300 hover:text-red-500 hover:bg-red-50" data-testid={`delete-reply-${r.id}`}>
+                        <button onClick={() => deleteReply(r.id)} className="p-1 rounded text-slate-300 dark:text-slate-600 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30" data-testid={`delete-reply-${r.id}`}>
                           <Trash2 className="w-3 h-3" />
                         </button>
                       </div>
-                      <p className="text-xs text-slate-600 mt-0.5">{r.comment}</p>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">{r.comment}</p>
                     </div>
                   </div>
                 ))}
@@ -207,19 +207,19 @@ const FeedbackCard = ({ item, stakeholders, onRefresh }) => {
             {replyOpen && (
               <div className="mt-4 ml-6 border-l-2 border-[#00D4C8]/30 pl-4 space-y-2" data-testid={`reply-form-${item.id}`}>
                 <Select value={replyAuthor} onValueChange={setReplyAuthor}>
-                  <SelectTrigger className="h-8 text-xs" data-testid={`reply-author-${item.id}`}><SelectValue placeholder="Select your name" /></SelectTrigger>
-                  <SelectContent>
+                  <SelectTrigger className="h-8 text-xs dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" data-testid={`reply-author-${item.id}`}><SelectValue placeholder="Select your name" /></SelectTrigger>
+                  <SelectContent className="dark:bg-slate-800 dark:border-slate-700">
                     {stakeholders.map((s) => (
-                      <SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>
+                      <SelectItem key={s.id} value={s.name} className="dark:text-slate-100 dark:hover:bg-slate-700">{s.name}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
-                <Textarea placeholder="Write your reply..." rows={2} value={replyComment} onChange={(e) => setReplyComment(e.target.value)} className="text-xs" data-testid={`reply-comment-${item.id}`} />
+                <Textarea placeholder="Write your reply..." rows={2} value={replyComment} onChange={(e) => setReplyComment(e.target.value)} className="text-xs dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" data-testid={`reply-comment-${item.id}`} />
                 <div className="flex gap-2">
-                  <Button onClick={submitReply} disabled={replySubmitting || !replyAuthor || !replyComment.trim()} size="sm" className="h-7 bg-[#0F172A] hover:bg-slate-800 text-white text-xs" data-testid={`reply-submit-${item.id}`}>
+                  <Button onClick={submitReply} disabled={replySubmitting || !replyAuthor || !replyComment.trim()} size="sm" className="h-7 bg-[#0F172A] hover:bg-slate-800 text-white dark:bg-[#00D4C8] dark:hover:bg-[#00B8AE] dark:text-slate-900 text-xs" data-testid={`reply-submit-${item.id}`}>
                     <Send className="w-3 h-3 mr-1" />{replySubmitting ? "Sending..." : "Reply"}
                   </Button>
-                  <Button onClick={() => setReplyOpen(false)} variant="outline" size="sm" className="h-7 text-xs">Cancel</Button>
+                  <Button onClick={() => setReplyOpen(false)} variant="outline" size="sm" className="h-7 text-xs dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700">Cancel</Button>
                 </div>
               </div>
             )}
@@ -275,18 +275,18 @@ export const StakeholderFeedbackPanel = () => {
   return (
     <div data-testid="feedback-panel">
       <p className="text-xs font-semibold tracking-widest uppercase text-[#00D4C8] mb-3">Validation</p>
-      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit']">Stakeholder Feedback</h1>
-      <p className="text-base text-slate-500 mt-2">Stakeholder input and communications</p>
-      <Separator className="my-8 bg-slate-200" />
+      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-slate-100 font-['Outfit']">Stakeholder Feedback</h1>
+      <p className="text-base text-slate-500 dark:text-slate-400 mt-2">Stakeholder input and communications</p>
+      <Separator className="my-8 bg-slate-200 dark:bg-slate-700" />
 
       {summary.total > 0 && (
-        <Card className="border border-slate-200 shadow-sm bg-white mb-6" data-testid="feedback-summary">
+        <Card className="card-modern mb-6" data-testid="feedback-summary">
           <CardContent className="p-5 flex items-center gap-4 flex-wrap">
             <div className="flex items-center gap-2">
               <MessageSquare className="w-4 h-4 text-slate-400" />
-              <span className="text-sm font-semibold text-slate-700">{summary.total} Feedback{summary.total !== 1 ? " Items" : " Item"}</span>
+              <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">{summary.total} Feedback{summary.total !== 1 ? " Items" : " Item"}</span>
             </div>
-            <Separator orientation="vertical" className="h-5" />
+            <Separator orientation="vertical" className="h-5 dark:bg-slate-700" />
             <div className="flex items-center gap-2 flex-wrap">
               {Object.entries(summary.breakdown).map(([cat, count]) => {
                 const colors = categoryColors[cat] || categoryColors.Enhancement;
@@ -297,45 +297,46 @@ export const StakeholderFeedbackPanel = () => {
         </Card>
       )}
 
-      <Card className="border border-slate-200 shadow-sm bg-white mb-8" data-testid="feedback-form-card">
+      <Card className="card-modern mb-8" data-testid="feedback-form-card">
         <CardContent className="p-6">
-          <h3 className="text-lg font-semibold text-slate-800 font-['Outfit'] mb-5">Submit Feedback</h3>
+          <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100 font-['Outfit'] mb-5">Submit Feedback</h3>
           <form onSubmit={handleSubmit} className="space-y-4" data-testid="feedback-form">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label className="text-sm font-medium text-slate-700 mb-1.5 block">Stakeholder Name</label>
+                <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 block">Stakeholder Name</label>
                 <Select value={formData.stakeholder_name} onValueChange={(val) => setFormData((prev) => ({ ...prev, stakeholder_name: val }))}>
-                  <SelectTrigger data-testid="input-stakeholder-name"><SelectValue placeholder="Select stakeholder" /></SelectTrigger>
-                  <SelectContent>
-                    {stakeholders.map((s) => (<SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>))}
+                  <SelectTrigger data-testid="input-stakeholder-name" className="dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"><SelectValue placeholder="Select stakeholder" /></SelectTrigger>
+                  <SelectContent className="dark:bg-slate-800 dark:border-slate-700">
+                    {stakeholders.map((s) => (<SelectItem key={s.id} value={s.name} className="dark:text-slate-100 dark:hover:bg-slate-700">{s.name}</SelectItem>))}
                   </SelectContent>
                 </Select>
               </div>
               <div>
-                <label className="text-sm font-medium text-slate-700 mb-1.5 block">Role</label>
-                <Input value="Stakeholder" disabled className="bg-slate-50" data-testid="select-role" />
+                <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 block">Role</label>
+                <Input value="Stakeholder" disabled className="bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300" data-testid="select-role" />
               </div>
               <div>
-                <label className="text-sm font-medium text-slate-700 mb-1.5 block">Feedback Category</label>
+                <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 block">Feedback Category</label>
                 <Select value={formData.category} onValueChange={(val) => setFormData((prev) => ({ ...prev, category: val }))}>
-                  <SelectTrigger data-testid="select-category"><SelectValue placeholder="Select category" /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Bug">Bug</SelectItem>
-                    <SelectItem value="Enhancement">Enhancement</SelectItem>
-                    <SelectItem value="Concern">Concern</SelectItem>
-                    <SelectItem value="Approval">Approval</SelectItem>
-                    <SelectItem value="Question">Question</SelectItem>
+                  <SelectTrigger data-testid="select-category" className="dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"><SelectValue placeholder="Select category" /></SelectTrigger>
+                  <SelectContent className="dark:bg-slate-800 dark:border-slate-700">
+                    <SelectItem value="Bug" className="dark:text-slate-100 dark:hover:bg-slate-700">Bug</SelectItem>
+                    <SelectItem value="Enhancement" className="dark:text-slate-100 dark:hover:bg-slate-700">Enhancement</SelectItem>
+                    <SelectItem value="Concern" className="dark:text-slate-100 dark:hover:bg-slate-700">Concern</SelectItem>
+                    <SelectItem value="Approval" className="dark:text-slate-100 dark:hover:bg-slate-700">Approval</SelectItem>
+                    <SelectItem value="Question" className="dark:text-slate-100 dark:hover:bg-slate-700">Question</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
             <div>
-              <label className="text-sm font-medium text-slate-700 mb-1.5 block">Comment</label>
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 block">Comment</label>
               <Textarea data-testid="textarea-comment" placeholder="Share your feedback, concerns, or suggestions..." rows={4}
-                value={formData.comment} onChange={(e) => setFormData((prev) => ({ ...prev, comment: e.target.value }))} />
+                value={formData.comment} onChange={(e) => setFormData((prev) => ({ ...prev, comment: e.target.value }))} 
+                className="dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" />
             </div>
             <Button type="submit" disabled={submitting || !formData.stakeholder_name || !formData.category || !formData.comment}
-              className="bg-[#0F172A] hover:bg-slate-800 text-white" data-testid="submit-feedback-btn">
+              className="bg-[#0F172A] hover:bg-slate-800 text-white dark:bg-[#00D4C8] dark:hover:bg-[#00B8AE] dark:text-slate-900" data-testid="submit-feedback-btn">
               <Send className="w-4 h-4 mr-2" />{submitting ? "Submitting..." : "Submit Feedback"}
             </Button>
           </form>
@@ -349,7 +350,7 @@ export const StakeholderFeedbackPanel = () => {
       </div>
 
       {feedbackItems.length === 0 && (
-        <div className="text-center py-12 text-slate-400" data-testid="no-feedback">
+        <div className="text-center py-12 text-slate-400 dark:text-slate-500" data-testid="no-feedback">
           <MessageSquare className="w-10 h-10 mx-auto mb-3 opacity-40" />
           <p className="text-sm">No feedback submitted yet. Use the form above to get started.</p>
         </div>
@@ -358,19 +359,19 @@ export const StakeholderFeedbackPanel = () => {
       {/* Bug/Enhancement Ticket Modal */}
       {showTicketModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" data-testid="ticket-modal-overlay">
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full mx-4 p-6" data-testid="ticket-modal">
+          <div className="bg-white dark:bg-slate-800 rounded-xl shadow-xl max-w-md w-full mx-4 p-6 dark:border dark:border-slate-700" data-testid="ticket-modal">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-full bg-amber-50 flex items-center justify-center">
-                <AlertCircle className="w-5 h-5 text-amber-600" />
+              <div className="w-10 h-10 rounded-full bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center">
+                <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
               </div>
-              <h3 className="text-lg font-semibold text-slate-800 font-['Outfit']">Action Required</h3>
+              <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100 font-['Outfit']">Action Required</h3>
             </div>
-            <p className="text-sm text-slate-600 leading-relaxed mb-6">
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
               For bugs or enhancement requests, please submit a ticket to{" "}
               <a href="mailto:salesforce@usa.edu" className="text-[#00D4C8] font-semibold hover:underline">salesforce@usa.edu</a>.
               The IT team will review and prioritize the request based on urgency and impact.
             </p>
-            <Button onClick={() => setShowTicketModal(false)} className="w-full bg-[#0F172A] hover:bg-slate-800 text-white" data-testid="ticket-modal-agree-btn">
+            <Button onClick={() => setShowTicketModal(false)} className="w-full bg-[#0F172A] hover:bg-slate-800 text-white dark:bg-[#00D4C8] dark:hover:bg-[#00B8AE] dark:text-slate-900" data-testid="ticket-modal-agree-btn">
               Agree
             </Button>
           </div>
