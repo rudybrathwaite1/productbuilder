@@ -13,18 +13,18 @@ import { Pagination } from "@/components/Pagination";
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const statusConfig = {
-  "Not Started": { color: "#94a3b8", bg: "bg-slate-100", text: "text-slate-600", border: "border-slate-200" },
-  "On Time": { color: "#22c55e", bg: "bg-green-50", text: "text-green-700", border: "border-green-200" },
-  "At Risk": { color: "#eab308", bg: "bg-yellow-50", text: "text-yellow-700", border: "border-yellow-200" },
-  "Off Track": { color: "#ef4444", bg: "bg-red-50", text: "text-red-700", border: "border-red-200" },
-  "Completed": { color: "#3b82f6", bg: "bg-blue-50", text: "text-blue-700", border: "border-blue-200" },
+  "Not Started": { color: "#94a3b8", bg: "bg-slate-100 dark:bg-slate-800", text: "text-slate-600 dark:text-slate-300", border: "border-slate-200 dark:border-slate-700" },
+  "On Time": { color: "#22c55e", bg: "bg-green-50 dark:bg-green-900/30", text: "text-green-700 dark:text-green-400", border: "border-green-200 dark:border-green-800" },
+  "At Risk": { color: "#eab308", bg: "bg-yellow-50 dark:bg-yellow-900/30", text: "text-yellow-700 dark:text-yellow-400", border: "border-yellow-200 dark:border-yellow-800" },
+  "Off Track": { color: "#ef4444", bg: "bg-red-50 dark:bg-red-900/30", text: "text-red-700 dark:text-red-400", border: "border-red-200 dark:border-red-800" },
+  "Completed": { color: "#3b82f6", bg: "bg-blue-50 dark:bg-blue-900/30", text: "text-blue-700 dark:text-blue-400", border: "border-blue-200 dark:border-blue-800" },
 };
 
 const STATUS_OPTIONS = ["Not Started", "On Time", "At Risk", "Off Track", "Completed"];
 const MILESTONE_TYPES = [
-  { value: "business", label: "Business", icon: Briefcase, color: "text-blue-600", bg: "bg-blue-50", border: "border-blue-200" },
-  { value: "it", label: "IT", icon: Monitor, color: "text-purple-600", bg: "bg-purple-50", border: "border-purple-200" },
-  { value: "both", label: "Both", icon: null, color: "text-slate-600", bg: "bg-slate-100", border: "border-slate-200" },
+  { value: "business", label: "Business", icon: Briefcase, color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-50 dark:bg-blue-900/30", border: "border-blue-200 dark:border-blue-800" },
+  { value: "it", label: "IT", icon: Monitor, color: "text-purple-600 dark:text-purple-400", bg: "bg-purple-50 dark:bg-purple-900/30", border: "border-purple-200 dark:border-purple-800" },
+  { value: "both", label: "Both", icon: null, color: "text-slate-600 dark:text-slate-300", bg: "bg-slate-100 dark:bg-slate-800", border: "border-slate-200 dark:border-slate-700" },
 ];
 
 const fmt = (d) => {
@@ -33,12 +33,12 @@ const fmt = (d) => {
 };
 
 const laneColors = [
-  { bg: "bg-slate-50", border: "border-slate-100" },
-  { bg: "bg-blue-50/40", border: "border-blue-100/60" },
-  { bg: "bg-amber-50/30", border: "border-amber-100/50" },
-  { bg: "bg-emerald-50/30", border: "border-emerald-100/50" },
-  { bg: "bg-purple-50/30", border: "border-purple-100/50" },
-  { bg: "bg-rose-50/30", border: "border-rose-100/50" },
+  { bg: "bg-slate-50 dark:bg-slate-800/50", border: "border-slate-100 dark:border-slate-700" },
+  { bg: "bg-blue-50/40 dark:bg-blue-900/20", border: "border-blue-100/60 dark:border-blue-800/40" },
+  { bg: "bg-amber-50/30 dark:bg-amber-900/20", border: "border-amber-100/50 dark:border-amber-800/40" },
+  { bg: "bg-emerald-50/30 dark:bg-emerald-900/20", border: "border-emerald-100/50 dark:border-emerald-800/40" },
+  { bg: "bg-purple-50/30 dark:bg-purple-900/20", border: "border-purple-100/50 dark:border-purple-800/40" },
+  { bg: "bg-rose-50/30 dark:bg-rose-900/20", border: "border-rose-100/50 dark:border-rose-800/40" },
 ];
 
 const GanttChart = ({ milestones, onMoveUp, onMoveDown }) => {
@@ -88,10 +88,10 @@ const GanttChart = ({ milestones, onMoveUp, onMoveDown }) => {
   if (!milestones.length) return null;
 
   return (
-    <Card className="border border-slate-200 shadow-sm bg-white mb-8" data-testid="gantt-chart">
+    <Card className="card-modern mb-8" data-testid="gantt-chart">
       <CardContent className="p-6">
-        <h3 className="text-lg font-semibold text-slate-800 font-['Outfit'] mb-1">Timeline</h3>
-        <p className="text-[11px] text-slate-400 mb-5">Use arrows to reorder milestone priority</p>
+        <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100 font-['Outfit'] mb-1">Timeline</h3>
+        <p className="text-[11px] text-slate-400 dark:text-slate-500 mb-5">Use arrows to reorder milestone priority</p>
         <div>
           {/* Milestone rows with aligned headers */}
           <div className="pt-2">
@@ -99,9 +99,9 @@ const GanttChart = ({ milestones, onMoveUp, onMoveDown }) => {
             <div className="flex items-center gap-0 mb-2">
               <div className="w-7 flex-shrink-0" />
               <div className="w-36 flex-shrink-0 pr-3" />
-              <div className="flex-1 relative h-8 border-b border-slate-100">
+              <div className="flex-1 relative h-8 border-b border-slate-100 dark:border-slate-700">
                 {months.map((m, i) => (
-                  <div key={i} className="absolute text-[10px] font-semibold text-slate-400 uppercase tracking-wider" style={{ left: `${m.pct}%` }}>
+                  <div key={i} className="absolute text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider" style={{ left: `${m.pct}%` }}>
                     {m.label}
                   </div>
                 ))}
@@ -127,7 +127,7 @@ const GanttChart = ({ milestones, onMoveUp, onMoveDown }) => {
                     <button
                       onClick={() => onMoveUp(index)}
                       disabled={isFirst}
-                      className={`p-0.5 rounded transition-colors ${isFirst ? "text-slate-200 cursor-default" : "text-slate-400 hover:text-slate-700 hover:bg-slate-100"}`}
+                      className={`p-0.5 rounded transition-colors ${isFirst ? "text-slate-200 dark:text-slate-700 cursor-default" : "text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"}`}
                       title="Move up"
                       data-testid={`gantt-up-${m.id}`}
                     >
@@ -136,7 +136,7 @@ const GanttChart = ({ milestones, onMoveUp, onMoveDown }) => {
                     <button
                       onClick={() => onMoveDown(index)}
                       disabled={isLast}
-                      className={`p-0.5 rounded transition-colors ${isLast ? "text-slate-200 cursor-default" : "text-slate-400 hover:text-slate-700 hover:bg-slate-100"}`}
+                      className={`p-0.5 rounded transition-colors ${isLast ? "text-slate-200 dark:text-slate-700 cursor-default" : "text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"}`}
                       title="Move down"
                       data-testid={`gantt-down-${m.id}`}
                     >
@@ -144,7 +144,7 @@ const GanttChart = ({ milestones, onMoveUp, onMoveDown }) => {
                     </button>
                   </div>
                   <div className="w-36 flex-shrink-0 pr-3 py-2 group relative">
-                    <p className="text-xs font-semibold text-slate-700 truncate cursor-default" title={m.title}>{m.title}</p>
+                    <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate cursor-default" title={m.title}>{m.title}</p>
                     <Badge className={`${cfg.bg} ${cfg.text} ${cfg.border} border text-[9px] mt-0.5`}>{m.status}</Badge>
                     {/* Tooltip on hover */}
                     <div className="absolute left-0 bottom-full mb-1 z-50 hidden group-hover:block">
@@ -178,26 +178,26 @@ const GanttChart = ({ milestones, onMoveUp, onMoveDown }) => {
                 <div className="w-7 flex-shrink-0" />
                 <div className="w-36 flex-shrink-0 pr-3" />
                 <div className="flex-1 relative h-5">
-                  <div className="absolute -translate-x-1/2 text-[9px] font-bold text-red-500 bg-red-50 px-1.5 py-0.5 rounded whitespace-nowrap" style={{ left: `${todayPct}%` }}>TODAY {todayLabel}</div>
+                  <div className="absolute -translate-x-1/2 text-[9px] font-bold text-red-500 dark:text-red-400 bg-red-50 dark:bg-red-900/30 px-1.5 py-0.5 rounded whitespace-nowrap" style={{ left: `${todayPct}%` }}>TODAY {todayLabel}</div>
                 </div>
               </div>
             )}
           </div>
 
           {/* Legend */}
-          <div className="flex items-center gap-5 mt-6 pt-4 border-t border-slate-100 flex-wrap">
-            <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider mr-1">Status Bar:</span>
-            <div className="flex items-center gap-1.5"><div className="w-5 h-2.5 rounded-full bg-slate-400 opacity-90" /><span className="text-[10px] text-slate-500 font-medium">Not Started</span></div>
-            <div className="flex items-center gap-1.5"><div className="w-5 h-2.5 rounded-full bg-green-500 opacity-90" /><span className="text-[10px] text-slate-500 font-medium">On Time</span></div>
-            <div className="flex items-center gap-1.5"><div className="w-5 h-2.5 rounded-full bg-yellow-500 opacity-90" /><span className="text-[10px] text-slate-500 font-medium">At Risk</span></div>
-            <div className="flex items-center gap-1.5"><div className="w-5 h-2.5 rounded-full bg-red-500 opacity-90" /><span className="text-[10px] text-slate-500 font-medium">Off Track</span></div>
-            <div className="flex items-center gap-1.5"><div className="w-5 h-2.5 rounded-full bg-blue-500 opacity-90" /><span className="text-[10px] text-slate-500 font-medium">Completed</span></div>
-            <span className="text-slate-200 mx-1">|</span>
-            <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider mr-1">Actual:</span>
-            <div className="flex items-center gap-1.5"><div className="w-5 h-2.5 rounded-full bg-emerald-400 opacity-80" /><span className="text-[10px] text-slate-500 font-medium">Met Target</span></div>
-            <div className="flex items-center gap-1.5"><div className="w-5 h-2.5 rounded-full bg-red-400 opacity-80" /><span className="text-[10px] text-slate-500 font-medium">Passed Target</span></div>
-            <span className="text-slate-200 mx-1">|</span>
-            <div className="flex items-center gap-1.5"><div className="w-px h-4 bg-red-400" /><span className="text-[10px] text-slate-500 font-medium">Today</span></div>
+          <div className="flex items-center gap-5 mt-6 pt-4 border-t border-slate-100 dark:border-slate-700 flex-wrap">
+            <span className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold uppercase tracking-wider mr-1">Status Bar:</span>
+            <div className="flex items-center gap-1.5"><div className="w-5 h-2.5 rounded-full bg-slate-400 opacity-90" /><span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">Not Started</span></div>
+            <div className="flex items-center gap-1.5"><div className="w-5 h-2.5 rounded-full bg-green-500 opacity-90" /><span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">On Time</span></div>
+            <div className="flex items-center gap-1.5"><div className="w-5 h-2.5 rounded-full bg-yellow-500 opacity-90" /><span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">At Risk</span></div>
+            <div className="flex items-center gap-1.5"><div className="w-5 h-2.5 rounded-full bg-red-500 opacity-90" /><span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">Off Track</span></div>
+            <div className="flex items-center gap-1.5"><div className="w-5 h-2.5 rounded-full bg-blue-500 opacity-90" /><span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">Completed</span></div>
+            <span className="text-slate-200 dark:text-slate-700 mx-1">|</span>
+            <span className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold uppercase tracking-wider mr-1">Actual:</span>
+            <div className="flex items-center gap-1.5"><div className="w-5 h-2.5 rounded-full bg-emerald-400 opacity-80" /><span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">Met Target</span></div>
+            <div className="flex items-center gap-1.5"><div className="w-5 h-2.5 rounded-full bg-red-400 opacity-80" /><span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">Passed Target</span></div>
+            <span className="text-slate-200 dark:text-slate-700 mx-1">|</span>
+            <div className="flex items-center gap-1.5"><div className="w-px h-4 bg-red-400" /><span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">Today</span></div>
           </div>
         </div>
       </CardContent>
@@ -267,18 +267,18 @@ export const MilestonesPanel = () => {
   return (
     <div data-testid="milestones-panel">
       <p className="text-xs font-semibold tracking-widest uppercase text-[#F59E0B] mb-3">Planning</p>
-      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 font-['Outfit']">Milestones</h1>
-      <p className="text-base text-slate-500 mt-2">Launch dates, target completion, and actual end dates</p>
-      <Separator className="my-8 bg-slate-200" />
+      <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-slate-100 font-['Outfit']">Milestones</h1>
+      <p className="text-base text-slate-500 dark:text-slate-400 mt-2">Launch dates, target completion, and actual end dates</p>
+      <Separator className="my-8 bg-slate-200 dark:bg-slate-700" />
 
       {/* Summary */}
       <div className="flex items-center gap-3 mb-6 flex-wrap" data-testid="milestone-counters">
-        <Badge className="bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-100">{counts.total} Total</Badge>
-        {counts.notStarted > 0 && <Badge className="bg-slate-100 text-slate-600 border border-slate-200">{counts.notStarted} Not Started</Badge>}
-        {counts.onTime > 0 && <Badge className="bg-green-50 text-green-700 border border-green-200">{counts.onTime} On Time</Badge>}
-        {counts.atRisk > 0 && <Badge className="bg-yellow-50 text-yellow-700 border border-yellow-200">{counts.atRisk} At Risk</Badge>}
-        {counts.offTrack > 0 && <Badge className="bg-red-50 text-red-700 border border-red-200">{counts.offTrack} Off Track</Badge>}
-        {counts.completed > 0 && <Badge className="bg-blue-50 text-blue-700 border border-blue-200">{counts.completed} Completed</Badge>}
+        <Badge className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">{counts.total} Total</Badge>
+        {counts.notStarted > 0 && <Badge className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">{counts.notStarted} Not Started</Badge>}
+        {counts.onTime > 0 && <Badge className="bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800">{counts.onTime} On Time</Badge>}
+        {counts.atRisk > 0 && <Badge className="bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 border border-yellow-200 dark:border-yellow-800">{counts.atRisk} At Risk</Badge>}
+        {counts.offTrack > 0 && <Badge className="bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800">{counts.offTrack} Off Track</Badge>}
+        {counts.completed > 0 && <Badge className="bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800">{counts.completed} Completed</Badge>}
       </div>
 
       {/* Gantt Chart */}
@@ -291,35 +291,35 @@ export const MilestonesPanel = () => {
             const cfg = statusConfig[m.status] || statusConfig["Not Started"];
             const isEditing = editingId === m.id;
             return (
-              <Card key={m.id} className="border border-slate-200 shadow-sm bg-white hover:shadow-md transition-all" data-testid={`milestone-card-${m.id}`}>
+              <Card key={m.id} className="card-modern" data-testid={`milestone-card-${m.id}`}>
                 <CardContent className="p-5">
                   {isEditing ? (
                     <div className="space-y-3" data-testid={`milestone-edit-${m.id}`}>
-                      <Input value={editData.title ?? m.title} onChange={(e) => setEditData((p) => ({ ...p, title: e.target.value }))} className="font-semibold" data-testid="milestone-edit-title" />
+                      <Input value={editData.title ?? m.title} onChange={(e) => setEditData((p) => ({ ...p, title: e.target.value }))} className="font-semibold dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" data-testid="milestone-edit-title" />
                       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-                        <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Target Start</label><Input type="date" value={editData.target_start ?? m.target_start} onChange={(e) => setEditData((p) => ({ ...p, target_start: e.target.value }))} className="h-8 text-xs" /></div>
-                        <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Target End</label><Input type="date" value={editData.target_end ?? m.target_end} onChange={(e) => setEditData((p) => ({ ...p, target_end: e.target.value }))} className="h-8 text-xs" /></div>
-                        <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Actual End</label><Input type="date" value={editData.actual_end ?? m.actual_end} onChange={(e) => setEditData((p) => ({ ...p, actual_end: e.target.value }))} className="h-8 text-xs" /></div>
-                        <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Status</label>
+                        <div><label className="text-[10px] text-slate-500 dark:text-slate-400 font-medium block mb-1">Target Start</label><Input type="date" value={editData.target_start ?? m.target_start} onChange={(e) => setEditData((p) => ({ ...p, target_start: e.target.value }))} className="h-8 text-xs dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" /></div>
+                        <div><label className="text-[10px] text-slate-500 dark:text-slate-400 font-medium block mb-1">Target End</label><Input type="date" value={editData.target_end ?? m.target_end} onChange={(e) => setEditData((p) => ({ ...p, target_end: e.target.value }))} className="h-8 text-xs dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" /></div>
+                        <div><label className="text-[10px] text-slate-500 dark:text-slate-400 font-medium block mb-1">Actual End</label><Input type="date" value={editData.actual_end ?? m.actual_end} onChange={(e) => setEditData((p) => ({ ...p, actual_end: e.target.value }))} className="h-8 text-xs dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" /></div>
+                        <div><label className="text-[10px] text-slate-500 dark:text-slate-400 font-medium block mb-1">Status</label>
                           <Select value={editData.status ?? m.status} onValueChange={(val) => setEditData((p) => ({ ...p, status: val }))}>
-                            <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
-                            <SelectContent>{STATUS_OPTIONS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+                            <SelectTrigger className="h-8 text-xs dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"><SelectValue /></SelectTrigger>
+                            <SelectContent className="dark:bg-slate-800 dark:border-slate-700">{STATUS_OPTIONS.map((s) => <SelectItem key={s} value={s} className="dark:text-slate-100 dark:hover:bg-slate-700">{s}</SelectItem>)}</SelectContent>
                           </Select>
                         </div>
-                        <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Type</label>
+                        <div><label className="text-[10px] text-slate-500 dark:text-slate-400 font-medium block mb-1">Type</label>
                           <Select value={editData.milestone_type ?? m.milestone_type ?? "both"} onValueChange={(val) => setEditData((p) => ({ ...p, milestone_type: val }))}>
-                            <SelectTrigger className="h-8 text-xs" data-testid="milestone-edit-type"><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="business">Business</SelectItem>
-                              <SelectItem value="it">IT</SelectItem>
-                              <SelectItem value="both">Both</SelectItem>
+                            <SelectTrigger className="h-8 text-xs dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" data-testid="milestone-edit-type"><SelectValue /></SelectTrigger>
+                            <SelectContent className="dark:bg-slate-800 dark:border-slate-700">
+                              <SelectItem value="business" className="dark:text-slate-100 dark:hover:bg-slate-700">Business</SelectItem>
+                              <SelectItem value="it" className="dark:text-slate-100 dark:hover:bg-slate-700">IT</SelectItem>
+                              <SelectItem value="both" className="dark:text-slate-100 dark:hover:bg-slate-700">Both</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
                       </div>
                       <div className="flex gap-2">
                         <Button size="sm" onClick={() => saveEdit(m.id)} className="h-7 bg-green-600 hover:bg-green-700 text-white text-xs" data-testid="milestone-edit-save"><Check className="w-3.5 h-3.5 mr-1" />Save</Button>
-                        <Button size="sm" variant="outline" onClick={() => setEditingId(null)} className="h-7 text-xs"><X className="w-3.5 h-3.5 mr-1" />Cancel</Button>
+                        <Button size="sm" variant="outline" onClick={() => setEditingId(null)} className="h-7 text-xs dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"><X className="w-3.5 h-3.5 mr-1" />Cancel</Button>
                       </div>
                     </div>
                   ) : (
@@ -327,7 +327,7 @@ export const MilestonesPanel = () => {
                       <div className="flex-1">
                         <div className="flex items-center gap-2.5 mb-2">
                           <Milestone className="w-4 h-4" style={{ color: cfg.color }} />
-                          <h3 className="text-base font-semibold text-slate-800 font-['Outfit']">{m.title}</h3>
+                          <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100 font-['Outfit']">{m.title}</h3>
                           <Badge className={`${cfg.bg} ${cfg.text} ${cfg.border} border text-[11px]`}>{m.status}</Badge>
                           {(() => {
                             const mt = MILESTONE_TYPES.find(t => t.value === (m.milestone_type || "both"));
@@ -335,18 +335,18 @@ export const MilestonesPanel = () => {
                           })()}
                         </div>
                         <div className="flex items-center gap-5 flex-wrap">
-                          <div className="flex items-center gap-1.5"><CalendarDays className="w-3 h-3 text-slate-400" /><span className="text-xs text-slate-500">Target: <span className="font-medium text-slate-700">{fmt(m.target_start)} – {fmt(m.target_end)}</span></span></div>
+                          <div className="flex items-center gap-1.5"><CalendarDays className="w-3 h-3 text-slate-400 dark:text-slate-500" /><span className="text-xs text-slate-500 dark:text-slate-400">Target: <span className="font-medium text-slate-700 dark:text-slate-200">{fmt(m.target_start)} – {fmt(m.target_end)}</span></span></div>
                           {m.actual_end && (
                             <div className="flex items-center gap-1.5">
-                              <CalendarDays className="w-3 h-3 text-slate-400" />
-                              <span className={`text-xs ${new Date(m.actual_end) > new Date(m.target_end) ? "text-red-600 font-semibold" : "text-green-600 font-medium"}`}>Actual End: {fmt(m.actual_end)}</span>
+                              <CalendarDays className="w-3 h-3 text-slate-400 dark:text-slate-500" />
+                              <span className={`text-xs ${new Date(m.actual_end) > new Date(m.target_end) ? "text-red-600 dark:text-red-400 font-semibold" : "text-green-600 dark:text-green-400 font-medium"}`}>Actual End: {fmt(m.actual_end)}</span>
                             </div>
                           )}
                         </div>
                       </div>
                       <div className="flex gap-1 flex-shrink-0">
-                        <button onClick={() => { setEditingId(m.id); setEditData({}); }} className="p-1.5 rounded hover:bg-slate-100 text-slate-300 hover:text-slate-600" data-testid={`milestone-edit-btn-${m.id}`}><Pencil className="w-3.5 h-3.5" /></button>
-                        <button onClick={() => deleteMilestone(m.id)} className="p-1.5 rounded hover:bg-red-50 text-slate-300 hover:text-red-500" data-testid={`milestone-delete-btn-${m.id}`}><Trash2 className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => { setEditingId(m.id); setEditData({}); }} className="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-300 dark:text-slate-600 hover:text-slate-600 dark:hover:text-slate-300" data-testid={`milestone-edit-btn-${m.id}`}><Pencil className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => deleteMilestone(m.id)} className="p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-900/30 text-slate-300 dark:text-slate-600 hover:text-red-500 dark:hover:text-red-400" data-testid={`milestone-delete-btn-${m.id}`}><Trash2 className="w-3.5 h-3.5" /></button>
                       </div>
                     </div>
                   )}
@@ -358,48 +358,48 @@ export const MilestonesPanel = () => {
       )}
 
       {milestones.length === 0 && !loading && (
-        <div className="text-center py-12 text-slate-400"><Milestone className="w-10 h-10 mx-auto mb-3 opacity-40" /><p className="text-sm">No milestones yet. Add your first launch date milestone.</p></div>
+        <div className="text-center py-12 text-slate-400 dark:text-slate-500"><Milestone className="w-10 h-10 mx-auto mb-3 opacity-40" /><p className="text-sm">No milestones yet. Add your first launch date milestone.</p></div>
       )}
       {!loading && milestones.length > 0 && (
         <Pagination currentPage={msPage} totalItems={milestones.length} pageSize={MS_PAGE_SIZE} onPageChange={setMsPage} />
       )}
 
       {showForm ? (
-        <Card className="mt-6 border border-slate-200 shadow-sm bg-white" data-testid="add-milestone-form">
+        <Card className="mt-6 card-modern" data-testid="add-milestone-form">
           <CardContent className="p-6">
-            <h3 className="text-sm font-semibold text-slate-700 font-['Outfit'] mb-4">Add Milestone</h3>
+            <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200 font-['Outfit'] mb-4">Add Milestone</h3>
             <div className="space-y-3">
-              <Input placeholder="Milestone title (e.g. UAT Sign-off, Go-Live)" value={formData.title} onChange={(e) => setFormData((p) => ({ ...p, title: e.target.value }))} data-testid="milestone-title-input" />
+              <Input placeholder="Milestone title (e.g. UAT Sign-off, Go-Live)" value={formData.title} onChange={(e) => setFormData((p) => ({ ...p, title: e.target.value }))} className="dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" data-testid="milestone-title-input" />
               <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-                <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Target Start</label><Input type="date" value={formData.target_start} onChange={(e) => setFormData((p) => ({ ...p, target_start: e.target.value }))} className="h-8 text-xs" data-testid="milestone-start-input" /></div>
-                <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Target End</label><Input type="date" value={formData.target_end} onChange={(e) => setFormData((p) => ({ ...p, target_end: e.target.value }))} className="h-8 text-xs" data-testid="milestone-end-input" /></div>
-                <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Actual End</label><Input type="date" value={formData.actual_end} onChange={(e) => setFormData((p) => ({ ...p, actual_end: e.target.value }))} className="h-8 text-xs" data-testid="milestone-actual-input" /></div>
-                <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Status</label>
+                <div><label className="text-[10px] text-slate-500 dark:text-slate-400 font-medium block mb-1">Target Start</label><Input type="date" value={formData.target_start} onChange={(e) => setFormData((p) => ({ ...p, target_start: e.target.value }))} className="h-8 text-xs dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" data-testid="milestone-start-input" /></div>
+                <div><label className="text-[10px] text-slate-500 dark:text-slate-400 font-medium block mb-1">Target End</label><Input type="date" value={formData.target_end} onChange={(e) => setFormData((p) => ({ ...p, target_end: e.target.value }))} className="h-8 text-xs dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" data-testid="milestone-end-input" /></div>
+                <div><label className="text-[10px] text-slate-500 dark:text-slate-400 font-medium block mb-1">Actual End</label><Input type="date" value={formData.actual_end} onChange={(e) => setFormData((p) => ({ ...p, actual_end: e.target.value }))} className="h-8 text-xs dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" data-testid="milestone-actual-input" /></div>
+                <div><label className="text-[10px] text-slate-500 dark:text-slate-400 font-medium block mb-1">Status</label>
                   <Select value={formData.status} onValueChange={(val) => setFormData((p) => ({ ...p, status: val }))}>
-                    <SelectTrigger className="h-8 text-xs" data-testid="milestone-status-select"><SelectValue /></SelectTrigger>
-                    <SelectContent>{STATUS_OPTIONS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+                    <SelectTrigger className="h-8 text-xs dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" data-testid="milestone-status-select"><SelectValue /></SelectTrigger>
+                    <SelectContent className="dark:bg-slate-800 dark:border-slate-700">{STATUS_OPTIONS.map((s) => <SelectItem key={s} value={s} className="dark:text-slate-100 dark:hover:bg-slate-700">{s}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
-                <div><label className="text-[10px] text-slate-500 font-medium block mb-1">Type</label>
+                <div><label className="text-[10px] text-slate-500 dark:text-slate-400 font-medium block mb-1">Type</label>
                   <Select value={formData.milestone_type} onValueChange={(val) => setFormData((p) => ({ ...p, milestone_type: val }))}>
-                    <SelectTrigger className="h-8 text-xs" data-testid="milestone-type-select"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="business">Business</SelectItem>
-                      <SelectItem value="it">IT</SelectItem>
-                      <SelectItem value="both">Both</SelectItem>
+                    <SelectTrigger className="h-8 text-xs dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" data-testid="milestone-type-select"><SelectValue /></SelectTrigger>
+                    <SelectContent className="dark:bg-slate-800 dark:border-slate-700">
+                      <SelectItem value="business" className="dark:text-slate-100 dark:hover:bg-slate-700">Business</SelectItem>
+                      <SelectItem value="it" className="dark:text-slate-100 dark:hover:bg-slate-700">IT</SelectItem>
+                      <SelectItem value="both" className="dark:text-slate-100 dark:hover:bg-slate-700">Both</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               </div>
               <div className="flex gap-2">
-                <Button onClick={addMilestone} disabled={!formData.title || !formData.target_start || !formData.target_end} className="bg-[#0F172A] hover:bg-slate-800 text-white" data-testid="milestone-submit-btn"><Plus className="w-4 h-4 mr-2" />Add Milestone</Button>
-                <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
+                <Button onClick={addMilestone} disabled={!formData.title || !formData.target_start || !formData.target_end} className="bg-[#0F172A] hover:bg-slate-800 text-white dark:bg-[#00D4C8] dark:hover:bg-[#00B8AE] dark:text-slate-900" data-testid="milestone-submit-btn"><Plus className="w-4 h-4 mr-2" />Add Milestone</Button>
+                <Button variant="outline" onClick={() => setShowForm(false)} className="dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700">Cancel</Button>
               </div>
             </div>
           </CardContent>
         </Card>
       ) : (
-        <Button onClick={() => setShowForm(true)} className="mt-6 bg-[#0F172A] hover:bg-slate-800 text-white shadow-sm" data-testid="add-milestone-btn"><Plus className="w-4 h-4 mr-2" />Add Milestone</Button>
+        <Button onClick={() => setShowForm(true)} className="mt-6 bg-[#0F172A] hover:bg-slate-800 text-white dark:bg-[#00D4C8] dark:hover:bg-[#00B8AE] dark:text-slate-900 shadow-sm" data-testid="add-milestone-btn"><Plus className="w-4 h-4 mr-2" />Add Milestone</Button>
       )}
     </div>
   );
