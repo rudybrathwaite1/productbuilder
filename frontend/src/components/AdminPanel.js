@@ -250,19 +250,19 @@ export function AdminPanel() {
     <div className="space-y-8" data-testid="admin-panel">
       <div>
         <p className="text-xs font-semibold tracking-widest text-[#00D4C8] uppercase mb-2">Administration</p>
-        <h1 className="text-3xl font-bold text-slate-900 font-['Outfit']">Admin Panel</h1>
-        <p className="text-slate-500 mt-1">Manage users, products, and access permissions</p>
+        <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100 font-['Outfit']">Admin Panel</h1>
+        <p className="text-slate-500 dark:text-slate-400 mt-1">Manage users, products, and access permissions</p>
       </div>
 
       <Tabs defaultValue="users" className="w-full">
-        <TabsList className="mb-6">
-          <TabsTrigger value="users" className="flex items-center gap-2" data-testid="users-tab">
+        <TabsList className="mb-6 bg-slate-100 dark:bg-slate-800/60 border dark:border-slate-700">
+          <TabsTrigger value="users" className="flex items-center gap-2 data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 dark:text-slate-300 dark:data-[state=active]:text-white" data-testid="users-tab">
             <Users className="w-4 h-4" /> Users ({users.length})
           </TabsTrigger>
-          <TabsTrigger value="products" className="flex items-center gap-2" data-testid="products-tab">
+          <TabsTrigger value="products" className="flex items-center gap-2 data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 dark:text-slate-300 dark:data-[state=active]:text-white" data-testid="products-tab">
             <Package className="w-4 h-4" /> Products ({products.length})
           </TabsTrigger>
-          <TabsTrigger value="stakeholders" className="flex items-center gap-2" data-testid="stakeholders-tab">
+          <TabsTrigger value="stakeholders" className="flex items-center gap-2 data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 dark:text-slate-300 dark:data-[state=active]:text-white" data-testid="stakeholders-tab">
             <UserCheck className="w-4 h-4" /> Stakeholders ({globalStakeholders.length})
           </TabsTrigger>
         </TabsList>
@@ -270,7 +270,7 @@ export function AdminPanel() {
         {/* Users Tab */}
         <TabsContent value="users">
           <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-semibold text-slate-800">User Management</h2>
+            <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-100">User Management</h2>
             <Button onClick={() => { setEditingUser(null); setUserForm({ username: "", password: "", name: "", email: "", role: "team_member_business" }); setShowUserModal(true); }} data-testid="add-user-btn">
               <Plus className="w-4 h-4 mr-2" /> Add User
             </Button>
@@ -279,31 +279,31 @@ export function AdminPanel() {
             {users.map((u) => {
               const RoleIcon = ROLE_ICONS[u.role] || User;
               return (
-                <Card key={u.id} className="hover:shadow-md transition-shadow" data-testid={`user-card-${u.id}`}>
+                <Card key={u.id} className="card-modern" data-testid={`user-card-${u.id}`}>
                   <CardContent className="p-4 flex items-center justify-between">
                     <div className="flex items-center gap-4">
-                      <div className={`w-10 h-10 rounded-full flex items-center justify-center ${u.role === 'admin' ? 'bg-purple-100 text-purple-600' : u.role === 'product_manager' ? 'bg-blue-100 text-blue-600' : 'bg-slate-100 text-slate-600'}`}>
+                      <div className={`w-10 h-10 rounded-full flex items-center justify-center ${u.role === 'admin' ? 'bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400' : u.role === 'product_manager' ? 'bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>
                         <RoleIcon className="w-5 h-5" />
                       </div>
                       <div>
-                        <p className="font-medium text-slate-800">{u.name}</p>
-                        <p className="text-sm text-slate-500">@{u.username} • {ROLE_LABELS[u.role]}</p>
+                        <p className="font-medium text-slate-800 dark:text-slate-100">{u.name}</p>
+                        <p className="text-sm text-slate-500 dark:text-slate-400">@{u.username} • {ROLE_LABELS[u.role]}</p>
                       </div>
                     </div>
                     <div className="flex gap-2">
                       {u.id !== user.id && (
-                        <Button variant="ghost" size="sm" onClick={() => handleEmulateUser(u.id)} disabled={emulating} title="View as this user" data-testid={`emulate-user-${u.id}`}>
+                        <Button variant="ghost" size="sm" onClick={() => handleEmulateUser(u.id)} disabled={emulating} title="View as this user" data-testid={`emulate-user-${u.id}`} className="dark:text-slate-300 dark:hover:bg-slate-700">
                           <Eye className="w-4 h-4" />
                         </Button>
                       )}
-                      <Button variant="ghost" size="sm" onClick={() => openUserProductsModal(u)} title="Assign to products" data-testid={`assign-products-${u.id}`}>
+                      <Button variant="ghost" size="sm" onClick={() => openUserProductsModal(u)} title="Assign to products" data-testid={`assign-products-${u.id}`} className="dark:text-slate-300 dark:hover:bg-slate-700">
                         <FolderPlus className="w-4 h-4" />
                       </Button>
-                      <Button variant="ghost" size="sm" onClick={() => openEditUser(u)} data-testid={`edit-user-${u.id}`}>
+                      <Button variant="ghost" size="sm" onClick={() => openEditUser(u)} data-testid={`edit-user-${u.id}`} className="dark:text-slate-300 dark:hover:bg-slate-700">
                         <Edit2 className="w-4 h-4" />
                       </Button>
                       {u.id !== user.id && (
-                        <Button variant="ghost" size="sm" className="text-red-500 hover:text-red-700" onClick={() => handleDeleteUser(u.id)} data-testid={`delete-user-${u.id}`}>
+                        <Button variant="ghost" size="sm" className="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-900/30" onClick={() => handleDeleteUser(u.id)} data-testid={`delete-user-${u.id}`}>
                           <Trash2 className="w-4 h-4" />
                         </Button>
                       )}
@@ -318,30 +318,30 @@ export function AdminPanel() {
         {/* Products Tab */}
         <TabsContent value="products">
           <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-semibold text-slate-800">Product Management</h2>
+            <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-100">Product Management</h2>
             <Button onClick={() => { setEditingProduct(null); setProductForm({ name: "", description: "" }); setShowProductModal(true); }} data-testid="add-product-btn">
               <Plus className="w-4 h-4 mr-2" /> Add Product
             </Button>
           </div>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {products.map((p) => (
-              <Card key={p.id} className="hover:shadow-md transition-shadow" data-testid={`product-card-${p.id}`}>
+              <Card key={p.id} className="card-modern" data-testid={`product-card-${p.id}`}>
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-lg flex items-center gap-2">
+                  <CardTitle className="text-lg flex items-center gap-2 dark:text-slate-100">
                     <Package className="w-5 h-5 text-[#00D4C8]" />
                     {p.name}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-sm text-slate-500 mb-4 line-clamp-2">{p.description || "No description"}</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400 mb-4 line-clamp-2">{p.description || "No description"}</p>
                   <div className="flex gap-2">
-                    <Button variant="outline" size="sm" onClick={() => openAssignModal(p)} data-testid={`assign-users-${p.id}`}>
+                    <Button variant="outline" size="sm" onClick={() => openAssignModal(p)} data-testid={`assign-users-${p.id}`} className="dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700">
                       <UserPlus className="w-4 h-4 mr-1" /> Assign Users
                     </Button>
-                    <Button variant="ghost" size="sm" onClick={() => openEditProduct(p)} data-testid={`edit-product-${p.id}`}>
+                    <Button variant="ghost" size="sm" onClick={() => openEditProduct(p)} data-testid={`edit-product-${p.id}`} className="dark:text-slate-300 dark:hover:bg-slate-700">
                       <Edit2 className="w-4 h-4" />
                     </Button>
-                    <Button variant="ghost" size="sm" className="text-red-500 hover:text-red-700" onClick={() => handleDeleteProduct(p.id)} data-testid={`delete-product-${p.id}`}>
+                    <Button variant="ghost" size="sm" className="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-900/30" onClick={() => handleDeleteProduct(p.id)} data-testid={`delete-product-${p.id}`}>
                       <Trash2 className="w-4 h-4" />
                     </Button>
                   </div>
@@ -349,7 +349,7 @@ export function AdminPanel() {
               </Card>
             ))}
             {products.length === 0 && (
-              <div className="col-span-full text-center py-12 text-slate-500">
+              <div className="col-span-full text-center py-12 text-slate-500 dark:text-slate-400">
                 No products yet. Click "Add Product" to create one.
               </div>
             )}
@@ -360,8 +360,8 @@ export function AdminPanel() {
         <TabsContent value="stakeholders">
           <div className="flex justify-between items-center mb-4">
             <div>
-              <h2 className="text-lg font-semibold text-slate-800">Stakeholder Directory</h2>
-              <p className="text-sm text-slate-500 mt-0.5">Global list of stakeholders. Import them into any product.</p>
+              <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-100">Stakeholder Directory</h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Global list of stakeholders. Import them into any product.</p>
             </div>
             <Button onClick={() => { setEditingStakeholder(null); setStakeholderForm({ name: "", position: "", type: "business", email: "" }); setShowStakeholderModal(true); }} data-testid="add-stakeholder-btn">
               <Plus className="w-4 h-4 mr-2" /> Add Stakeholder
@@ -370,29 +370,29 @@ export function AdminPanel() {
 
           {/* Business Stakeholders */}
           <div className="mb-6">
-            <h3 className="text-sm font-semibold text-slate-600 mb-3 flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-slate-600 dark:text-slate-300 mb-3 flex items-center gap-2">
               <Briefcase className="w-4 h-4 text-blue-500" /> Business Stakeholders ({globalStakeholders.filter(s => s.type !== "it").length})
             </h3>
             <div className="grid gap-3">
               {globalStakeholders.filter(s => s.type !== "it").map(s => (
-                <Card key={s.id} className="hover:shadow-md transition-shadow" data-testid={`global-stakeholder-${s.id}`}>
+                <Card key={s.id} className="card-modern" data-testid={`global-stakeholder-${s.id}`}>
                   <CardContent className="p-4 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 font-bold text-sm">
+                      <div className="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-900/40 flex items-center justify-center text-blue-600 dark:text-blue-400 font-bold text-sm">
                         {s.name.charAt(0).toUpperCase()}
                       </div>
                       <div>
-                        <p className="font-medium text-slate-800">{s.name}</p>
-                        <p className="text-xs text-slate-500">
+                        <p className="font-medium text-slate-800 dark:text-slate-100">{s.name}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
                           {s.position || "No position"}{s.email ? ` · ${s.email}` : ""}
                         </p>
                       </div>
                     </div>
                     <div className="flex gap-1">
-                      <Button variant="ghost" size="sm" onClick={() => openEditStakeholder(s)} data-testid={`edit-stakeholder-${s.id}`}>
+                      <Button variant="ghost" size="sm" onClick={() => openEditStakeholder(s)} data-testid={`edit-stakeholder-${s.id}`} className="dark:text-slate-300 dark:hover:bg-slate-700">
                         <Edit2 className="w-4 h-4" />
                       </Button>
-                      <Button variant="ghost" size="sm" className="text-red-500 hover:text-red-700" onClick={() => handleDeleteStakeholder(s.id)} data-testid={`delete-stakeholder-${s.id}`}>
+                      <Button variant="ghost" size="sm" className="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-900/30" onClick={() => handleDeleteStakeholder(s.id)} data-testid={`delete-stakeholder-${s.id}`}>
                         <Trash2 className="w-4 h-4" />
                       </Button>
                     </div>
@@ -407,29 +407,29 @@ export function AdminPanel() {
 
           {/* IT Stakeholders */}
           <div>
-            <h3 className="text-sm font-semibold text-slate-600 mb-3 flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-slate-600 dark:text-slate-300 mb-3 flex items-center gap-2">
               <User className="w-4 h-4 text-purple-500" /> IT Stakeholders ({globalStakeholders.filter(s => s.type === "it").length})
             </h3>
             <div className="grid gap-3">
               {globalStakeholders.filter(s => s.type === "it").map(s => (
-                <Card key={s.id} className="hover:shadow-md transition-shadow" data-testid={`global-stakeholder-${s.id}`}>
+                <Card key={s.id} className="card-modern" data-testid={`global-stakeholder-${s.id}`}>
                   <CardContent className="p-4 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-purple-50 flex items-center justify-center text-purple-600 font-bold text-sm">
+                      <div className="w-10 h-10 rounded-full bg-purple-50 dark:bg-purple-900/40 flex items-center justify-center text-purple-600 dark:text-purple-400 font-bold text-sm">
                         {s.name.charAt(0).toUpperCase()}
                       </div>
                       <div>
-                        <p className="font-medium text-slate-800">{s.name}</p>
-                        <p className="text-xs text-slate-500">
+                        <p className="font-medium text-slate-800 dark:text-slate-100">{s.name}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
                           {s.position || "No position"}{s.email ? ` · ${s.email}` : ""}
                         </p>
                       </div>
                     </div>
                     <div className="flex gap-1">
-                      <Button variant="ghost" size="sm" onClick={() => openEditStakeholder(s)} data-testid={`edit-stakeholder-${s.id}`}>
+                      <Button variant="ghost" size="sm" onClick={() => openEditStakeholder(s)} data-testid={`edit-stakeholder-${s.id}`} className="dark:text-slate-300 dark:hover:bg-slate-700">
                         <Edit2 className="w-4 h-4" />
                       </Button>
-                      <Button variant="ghost" size="sm" className="text-red-500 hover:text-red-700" onClick={() => handleDeleteStakeholder(s.id)} data-testid={`delete-stakeholder-${s.id}`}>
+                      <Button variant="ghost" size="sm" className="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-900/30" onClick={() => handleDeleteStakeholder(s.id)} data-testid={`delete-stakeholder-${s.id}`}>
                         <Trash2 className="w-4 h-4" />
                       </Button>
                     </div>
@@ -437,7 +437,7 @@ export function AdminPanel() {
                 </Card>
               ))}
               {globalStakeholders.filter(s => s.type === "it").length === 0 && (
-                <p className="text-sm text-slate-400 py-4 text-center">No IT stakeholders yet</p>
+                <p className="text-sm text-slate-400 dark:text-slate-500 py-4 text-center">No IT stakeholders yet</p>
               )}
             </div>
           </div>
@@ -446,34 +446,34 @@ export function AdminPanel() {
 
       {/* User Modal */}
       <Dialog open={showUserModal} onOpenChange={setShowUserModal}>
-        <DialogContent data-testid="user-modal">
+        <DialogContent data-testid="user-modal" className="dark:bg-slate-800 dark:border-slate-700">
           <DialogHeader>
-            <DialogTitle>{editingUser ? "Edit User" : "Create User"}</DialogTitle>
+            <DialogTitle className="dark:text-slate-100">{editingUser ? "Edit User" : "Create User"}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleCreateUser} className="space-y-4">
             <div>
-              <label className="text-sm font-medium text-slate-700">Username</label>
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Username</label>
               <Input value={userForm.username} onChange={(e) => setUserForm({ ...userForm, username: e.target.value })} required disabled={!!editingUser} data-testid="user-username" />
             </div>
             <div>
-              <label className="text-sm font-medium text-slate-700">{editingUser ? "New Password (leave blank to keep)" : "Password"}</label>
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">{editingUser ? "New Password (leave blank to keep)" : "Password"}</label>
               <Input type="password" value={userForm.password} onChange={(e) => setUserForm({ ...userForm, password: e.target.value })} required={!editingUser} data-testid="user-password" />
             </div>
             <div>
-              <label className="text-sm font-medium text-slate-700">Full Name</label>
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Full Name</label>
               <Input value={userForm.name} onChange={(e) => setUserForm({ ...userForm, name: e.target.value })} required data-testid="user-name" />
             </div>
             <div>
-              <label className="text-sm font-medium text-slate-700">Email</label>
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Email</label>
               <Input type="email" value={userForm.email} onChange={(e) => setUserForm({ ...userForm, email: e.target.value })} data-testid="user-email" />
             </div>
             <div>
-              <label className="text-sm font-medium text-slate-700">Role</label>
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Role</label>
               <Select value={userForm.role} onValueChange={(v) => setUserForm({ ...userForm, role: v })}>
-                <SelectTrigger data-testid="user-role">
+                <SelectTrigger data-testid="user-role" className="dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="dark:bg-slate-800 dark:border-slate-700">
                   <SelectItem value="admin">Admin</SelectItem>
                   <SelectItem value="product_manager">Product Manager</SelectItem>
                   <SelectItem value="team_member_business">Team Member (Business)</SelectItem>
@@ -482,7 +482,7 @@ export function AdminPanel() {
               </Select>
             </div>
             <div className="flex gap-2 justify-end">
-              <Button type="button" variant="outline" onClick={() => setShowUserModal(false)}>Cancel</Button>
+              <Button type="button" variant="outline" onClick={() => setShowUserModal(false)} className="dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700">Cancel</Button>
               <Button type="submit" data-testid="save-user-btn">{editingUser ? "Update" : "Create"}</Button>
             </div>
           </form>
@@ -491,21 +491,21 @@ export function AdminPanel() {
 
       {/* Product Modal */}
       <Dialog open={showProductModal} onOpenChange={setShowProductModal}>
-        <DialogContent data-testid="product-modal">
+        <DialogContent data-testid="product-modal" className="dark:bg-slate-800 dark:border-slate-700">
           <DialogHeader>
-            <DialogTitle>{editingProduct ? "Edit Product" : "Create Product"}</DialogTitle>
+            <DialogTitle className="dark:text-slate-100">{editingProduct ? "Edit Product" : "Create Product"}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleCreateProduct} className="space-y-4">
             <div>
-              <label className="text-sm font-medium text-slate-700">Product Name</label>
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Product Name</label>
               <Input value={productForm.name} onChange={(e) => setProductForm({ ...productForm, name: e.target.value })} required data-testid="product-name" />
             </div>
             <div>
-              <label className="text-sm font-medium text-slate-700">Description</label>
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Description</label>
               <Input value={productForm.description} onChange={(e) => setProductForm({ ...productForm, description: e.target.value })} data-testid="product-description" />
             </div>
             <div className="flex gap-2 justify-end">
-              <Button type="button" variant="outline" onClick={() => setShowProductModal(false)}>Cancel</Button>
+              <Button type="button" variant="outline" onClick={() => setShowProductModal(false)} className="dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700">Cancel</Button>
               <Button type="submit" data-testid="save-product-btn">{editingProduct ? "Update" : "Create"}</Button>
             </div>
           </form>
@@ -514,18 +514,18 @@ export function AdminPanel() {
 
       {/* Assign Users Modal */}
       <Dialog open={showAssignModal} onOpenChange={setShowAssignModal}>
-        <DialogContent className="max-w-lg" data-testid="assign-modal">
+        <DialogContent className="max-w-lg dark:bg-slate-800 dark:border-slate-700" data-testid="assign-modal">
           <DialogHeader>
-            <DialogTitle>Assign Users to {selectedProductForAssign?.name}</DialogTitle>
+            <DialogTitle className="dark:text-slate-100">Assign Users to {selectedProductForAssign?.name}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <label className="text-sm font-medium text-slate-700 mb-2 block">Add User</label>
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2 block">Add User</label>
               <Select onValueChange={(userId) => handleAssignUser(userId)}>
-                <SelectTrigger data-testid="assign-user-select">
+                <SelectTrigger data-testid="assign-user-select" className="dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100">
                   <SelectValue placeholder="Select a user to add..." />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="dark:bg-slate-800 dark:border-slate-700">
                   {users.filter(u => !assignedUsers.find(au => au.id === u.id)).map(u => (
                     <SelectItem key={u.id} value={u.id}>{u.name} (@{u.username})</SelectItem>
                   ))}
@@ -533,26 +533,26 @@ export function AdminPanel() {
               </Select>
             </div>
             <div>
-              <label className="text-sm font-medium text-slate-700 mb-2 block">Assigned Users ({assignedUsers.length})</label>
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2 block">Assigned Users ({assignedUsers.length})</label>
               <div className="space-y-2 max-h-64 overflow-y-auto">
                 {assignedUsers.map(u => (
-                  <div key={u.id} className="flex items-center justify-between p-2 bg-slate-50 rounded-lg" data-testid={`assigned-user-${u.id}`}>
+                  <div key={u.id} className="flex items-center justify-between p-2 bg-slate-50 dark:bg-slate-700/50 rounded-lg" data-testid={`assigned-user-${u.id}`}>
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-sm font-medium">
+                      <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-600 flex items-center justify-center text-sm font-medium dark:text-slate-200">
                         {u.name.charAt(0)}
                       </div>
                       <div>
-                        <p className="text-sm font-medium">{u.name}</p>
-                        <p className="text-xs text-slate-500">{ROLE_LABELS[u.role]}</p>
+                        <p className="text-sm font-medium dark:text-slate-100">{u.name}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{ROLE_LABELS[u.role]}</p>
                       </div>
                     </div>
-                    <Button variant="ghost" size="sm" className="text-red-500" onClick={() => handleRemoveUser(u.id)} data-testid={`remove-user-${u.id}`}>
+                    <Button variant="ghost" size="sm" className="text-red-500 dark:text-red-400 dark:hover:bg-red-900/30" onClick={() => handleRemoveUser(u.id)} data-testid={`remove-user-${u.id}`}>
                       <X className="w-4 h-4" />
                     </Button>
                   </div>
                 ))}
                 {assignedUsers.length === 0 && (
-                  <p className="text-sm text-slate-500 text-center py-4">No users assigned yet</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400 text-center py-4">No users assigned yet</p>
                 )}
               </div>
             </div>
@@ -562,32 +562,32 @@ export function AdminPanel() {
 
       {/* User Products Assignment Modal */}
       <Dialog open={showUserProductsModal} onOpenChange={setShowUserProductsModal}>
-        <DialogContent className="max-w-lg" data-testid="user-products-modal">
+        <DialogContent className="max-w-lg dark:bg-slate-800 dark:border-slate-700" data-testid="user-products-modal">
           <DialogHeader>
-            <DialogTitle>Assign {selectedUserForProducts?.name} to Products</DialogTitle>
+            <DialogTitle className="dark:text-slate-100">Assign {selectedUserForProducts?.name} to Products</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <p className="text-sm text-slate-500">Select the products this user should have access to:</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">Select the products this user should have access to:</p>
             <div className="space-y-2 max-h-80 overflow-y-auto">
               {products.map(p => {
                 const isAssigned = userAssignedProducts.includes(p.id);
                 return (
                   <div 
                     key={p.id} 
-                    className={`flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-all ${isAssigned ? 'bg-[#00D4C8]/10 border-[#00D4C8]' : 'bg-white border-slate-200 hover:border-slate-300'}`}
+                    className={`flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-all ${isAssigned ? 'bg-[#00D4C8]/10 border-[#00D4C8] dark:bg-[#00D4C8]/20' : 'bg-white dark:bg-slate-700/50 border-slate-200 dark:border-slate-600 hover:border-slate-300 dark:hover:border-slate-500'}`}
                     onClick={() => toggleUserProduct(p.id)}
                     data-testid={`toggle-product-${p.id}`}
                   >
                     <div className="flex items-center gap-3">
-                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${isAssigned ? 'bg-[#00D4C8]/20' : 'bg-slate-100'}`}>
-                        <Package className={`w-5 h-5 ${isAssigned ? 'text-[#00D4C8]' : 'text-slate-400'}`} />
+                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${isAssigned ? 'bg-[#00D4C8]/20' : 'bg-slate-100 dark:bg-slate-600'}`}>
+                        <Package className={`w-5 h-5 ${isAssigned ? 'text-[#00D4C8]' : 'text-slate-400 dark:text-slate-300'}`} />
                       </div>
                       <div>
-                        <p className={`font-medium ${isAssigned ? 'text-[#00D4C8]' : 'text-slate-800'}`}>{p.name}</p>
-                        <p className="text-xs text-slate-500 truncate max-w-[200px]">{p.description || 'No description'}</p>
+                        <p className={`font-medium ${isAssigned ? 'text-[#00D4C8]' : 'text-slate-800 dark:text-slate-100'}`}>{p.name}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[200px]">{p.description || 'No description'}</p>
                       </div>
                     </div>
-                    <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${isAssigned ? 'bg-[#00D4C8] border-[#00D4C8]' : 'border-slate-300'}`}>
+                    <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${isAssigned ? 'bg-[#00D4C8] border-[#00D4C8]' : 'border-slate-300 dark:border-slate-500'}`}>
                       {isAssigned && (
                         <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -598,11 +598,11 @@ export function AdminPanel() {
                 );
               })}
               {products.length === 0 && (
-                <p className="text-sm text-slate-500 text-center py-4">No products created yet</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400 text-center py-4">No products created yet</p>
               )}
             </div>
-            <div className="pt-2 border-t">
-              <p className="text-xs text-slate-500">
+            <div className="pt-2 border-t dark:border-slate-600">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 {userAssignedProducts.length} of {products.length} products assigned
               </p>
             </div>
@@ -611,37 +611,37 @@ export function AdminPanel() {
       </Dialog>
       {/* Stakeholder Modal */}
       <Dialog open={showStakeholderModal} onOpenChange={setShowStakeholderModal}>
-        <DialogContent data-testid="stakeholder-modal">
+        <DialogContent data-testid="stakeholder-modal" className="dark:bg-slate-800 dark:border-slate-700">
           <DialogHeader>
-            <DialogTitle>{editingStakeholder ? "Edit Stakeholder" : "Add Stakeholder"}</DialogTitle>
+            <DialogTitle className="dark:text-slate-100">{editingStakeholder ? "Edit Stakeholder" : "Add Stakeholder"}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleCreateStakeholder} className="space-y-4">
             <div>
-              <label className="text-sm font-medium text-slate-700">Full Name</label>
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Full Name</label>
               <Input value={stakeholderForm.name} onChange={(e) => setStakeholderForm({ ...stakeholderForm, name: e.target.value })} required data-testid="stakeholder-name" />
             </div>
             <div>
-              <label className="text-sm font-medium text-slate-700">Position / Title</label>
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Position / Title</label>
               <Input value={stakeholderForm.position} onChange={(e) => setStakeholderForm({ ...stakeholderForm, position: e.target.value })} placeholder="e.g. Director, Manager" data-testid="stakeholder-position" />
             </div>
             <div>
-              <label className="text-sm font-medium text-slate-700">Email</label>
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Email</label>
               <Input type="email" value={stakeholderForm.email} onChange={(e) => setStakeholderForm({ ...stakeholderForm, email: e.target.value })} placeholder="Optional" data-testid="stakeholder-email" />
             </div>
             <div>
-              <label className="text-sm font-medium text-slate-700">Type</label>
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Type</label>
               <Select value={stakeholderForm.type} onValueChange={(v) => setStakeholderForm({ ...stakeholderForm, type: v })}>
-                <SelectTrigger data-testid="stakeholder-type">
+                <SelectTrigger data-testid="stakeholder-type" className="dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="dark:bg-slate-800 dark:border-slate-700">
                   <SelectItem value="business">Business</SelectItem>
                   <SelectItem value="it">IT</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="flex gap-2 justify-end">
-              <Button type="button" variant="outline" onClick={() => setShowStakeholderModal(false)}>Cancel</Button>
+              <Button type="button" variant="outline" onClick={() => setShowStakeholderModal(false)} className="dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700">Cancel</Button>
               <Button type="submit" data-testid="save-stakeholder-btn">{editingStakeholder ? "Update" : "Add"}</Button>
             </div>
           </form>
